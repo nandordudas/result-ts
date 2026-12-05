@@ -4,7 +4,8 @@
   "private": true,
   "description": "Typed Result<T, E> for TypeScript: generator do-notation, using/await using cleanup, tagged errors",
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

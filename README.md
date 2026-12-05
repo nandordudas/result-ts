@@ -7,12 +7,30 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - Early exit closes the generator, so `using` / `await using` resources are disposed and `finally` blocks run.
 - Tagged errors (`{ type: "NotFound", ... }`): `catchTag` removes a handled variant from the error type; `matchTag` is an exhaustive match.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result.
-- No dependencies and no build step: the source uses only erasable syntax and runs directly on Node's type stripping.
+- No runtime dependencies. About 1.9 kB gzip (1.4 kB minified). One ESM file for Node and browsers.
+- The source uses only erasable syntax, so Node runs it directly with type stripping (no build step needed in development).
 
 ## Requirements
 
-- Node.js ≥ 24 (`using`, `DisposableStack`, `Promise.try`, iterator helpers, `Error.isError`)
-- TypeScript ≥ 5.8 with `strict`, `"lib": ["esnext"]` (tested with 7.0)
+- **Node.js ≥ 24.** ESM only; `require()` of the package works on Node ≥ 22.12.
+- **Browsers:** any with `Promise.try` (Chrome 128, Firefox 134, Safari 18.2). `Error.isError` is used when present, otherwise `instanceof Error`. The output syntax is ES2022.
+- **TypeScript ≥ 5.8** with `strict` and `"lib": ["esnext"]`; tested with 7.0. `using` / `DisposableStack` are only needed for your own code (as in the examples), not by the library.
+
+## Install
+
+```sh
+pnpm add result-ts   # private for now: install from git or a workspace
+```
+
+```ts
+import { err, ok, Result } from 'result-ts' // dist/result.js + dist/result.d.ts
+```
+
+Without a bundler, `dist/result.min.js` (the `unpkg` / `jsdelivr` entry) works as `<script type="module">`.
+
+## Agent skill
+
+`skills/result-ts/` is an agent skill with the library's conventions (expected failures vs defects, tagged errors, boundaries, gotchas) plus recipes. It is included in the npm package. To use it, symlink or copy it into a project's `.claude/skills/`, as this repository does.
 
 ## Example
 
@@ -87,10 +105,19 @@ More examples, each covered by tests:
 
 ```sh
 pnpm install
-pnpm check     # tsc (strict, includes type-level tests) + vitest with 100% coverage gate
+pnpm check   # fmt:check → lint → typecheck → build → test (100% coverage gate) → size budget
+pnpm bench   # vitest benchmarks (bench/)
 ```
 
-Tests: `src/result.test.ts` (runtime), `src/result.type-test.ts` (compile-time), `examples/examples.test.ts`.
+| Tool                           | Role                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 7 (`tsc`)           | typecheck, including the compile-time tests in `src/result.type-test.ts`                                                                                         |
+| vitest + `@vitest/coverage-v8` | runtime tests in `src/`, `examples/`, and `test/dist.test.ts` (imports the built package through its `exports` map); benchmarks                                  |
+| Rslib                          | `dist/result.js` (ESM, dead code removed), `dist/result.min.js`, declarations via `tsgo`                                                                         |
+| oxlint                         | the rules of `@antfu/eslint-config`, migrated with `@oxlint/migrate --type-aware`, plus its ESLint plugins as oxlint JS plugins; type-aware rules via `tsgolint` |
+| oxfmt                          | formatting in antfu style (single quotes, no semicolons), import sorting                                                                                         |
+
+ESLint itself is not used: typescript-eslint needs the TypeScript JS API, which TypeScript 7 no longer ships. VS Code settings and recommended extensions are in `.vscode/`.
 
 ## Prior art
 
