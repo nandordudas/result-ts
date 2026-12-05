@@ -25,8 +25,8 @@ Expected failures travel as typed `Err` values; defects keep throwing. Diagram s
 
 ## Requirements
 
-- **Node.js ≥ 24.** ESM only; `require()` of the package works on Node ≥ 22.12.
-- **Browsers:** any with `Promise.try` (Chrome 128, Firefox 134, Safari 18.2). `Error.isError` is used when present, otherwise `instanceof Error`. The output syntax is ES2022.
+- **Node.js ≥ 22.** ESM only; `require()` of the package works on Node ≥ 22.12. CI installs the published package on Node 22, 24 and 26.
+- **Browsers:** any ES2022 browser (Chrome 94, Firefox 93, Safari 16.4). `Error.isError` is used when present, otherwise `instanceof Error`. The library uses no newer runtime APIs.
 - **TypeScript ≥ 5.8** with `strict` and `"lib": ["esnext"]`; tested with 7.0. `using` / `DisposableStack` are only needed for your own code (as in the examples), not by the library.
 
 ## Install

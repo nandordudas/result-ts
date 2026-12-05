@@ -326,8 +326,9 @@ function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E | Error = toError,
 ): AsyncResult<Awaited<T>, E | Error> {
-  // Promise.try (ES2025): a synchronous throw inside f becomes a rejection instead of escaping.
-  return Promise.try(f).then(
+  // Same semantics as Promise.try (ES2025) without requiring it: the executor runs f
+  // synchronously, so a throw before the first await becomes a rejection instead of escaping.
+  return new Promise<Awaited<T>>(resolve => resolve(f() as Awaited<T> | PromiseLike<Awaited<T>>)).then(
     value => new Ok(value),
     (thrown: unknown) => new Err(onReject(thrown)),
   )

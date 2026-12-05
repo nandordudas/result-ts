@@ -184,7 +184,7 @@ describe('Result.fromAsync', () => {
     expect(r.unwrapErr().message).toBe('down')
   })
 
-  it('synchronous throw before any await → Err (Promise.try)', async () => {
+  it('synchronous throw before any await → Err (same as Promise.try)', async () => {
     const r = await Result.fromAsync((): Promise<number> => {
       throw new TypeError('sync')
     })

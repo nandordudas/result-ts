@@ -13,5 +13,6 @@ jobs:
   unit-test:
     uses: sxzz/workflows/.github/workflows/unit-test.yml@v1
     with:
-      # engines: node >= 24 (using, DisposableStack, Promise.try, iterator helpers)
+      # The library supports node >= 22; tests and examples use `using`, DisposableStack
+      # and iterator helpers, so they run on >= 24. install-test.yml covers Node 22.
       node-versions: '24,26'
