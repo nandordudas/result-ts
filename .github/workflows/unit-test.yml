@@ -1,0 +1,17 @@
+name: Unit Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-test:
+    uses: sxzz/workflows/.github/workflows/unit-test.yml@v1
+    with:
+      # engines: node >= 24 (using, DisposableStack, Promise.try, iterator helpers)
+      node-versions: '24,26'
