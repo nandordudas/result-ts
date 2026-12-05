@@ -7,7 +7,8 @@ export type Field = "email" | "password" | "age";
 export type InvalidField = { type: "InvalidField"; field: Field; reason: string };
 export type ValidSignup = { email: string; password: string; age: number };
 
-const invalid = (field: Field, reason: string): Result<never, InvalidField> => err({ type: "InvalidField", field, reason });
+const invalid = (field: Field, reason: string): Result<never, InvalidField> =>
+  err({ type: "InvalidField", field, reason });
 
 const email = (v: unknown): Result<string, InvalidField> => {
   const normalized = typeof v === "string" ? v.trim().toLowerCase() : "";
@@ -18,7 +19,7 @@ const password = (v: unknown): Result<string, InvalidField> =>
   typeof v !== "string" || v.length < 12 ? invalid("password", "must be at least 12 characters") : ok(v);
 
 const age = (v: unknown): Result<number, InvalidField> =>
-  Number.isInteger(v) && (v as number) >= 18 ? ok(v as number) : invalid("age", "must be an integer ≥ 18");
+  typeof v === "number" && Number.isInteger(v) && v >= 18 ? ok(v) : invalid("age", "must be an integer ≥ 18");
 
 const fields = (input: Record<string, unknown>) => ({
   email: email(input.email),

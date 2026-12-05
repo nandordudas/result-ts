@@ -1,5 +1,6 @@
 // Worker entry: runs directly on Node's type stripping (erasable syntax only).
 import { parentPort } from "node:worker_threads";
+
 import { err, ok, type Result } from "../src/result.ts";
 
 export type ComputeError =

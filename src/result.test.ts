@@ -1,9 +1,12 @@
-import { describe, it, vi } from "vitest";
 import assert from "node:assert/strict";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+
+import { describe, it, vi } from "vitest";
+
+import type * as ResultModule from "./result.ts";
 import { Err, Ok, Result, UnwrapError, assertErr, assertOk, err, isResultJSON, isTagged, ok } from "./result.ts";
 
 const parseNum = (raw: string): Result<number, string> => {
@@ -61,16 +64,22 @@ describe("Ok", () => {
     assert.equal(r.unwrap(), 21);
     assert.equal(r.expect("must parse"), 21);
     assert.equal(r.unwrapOr(0), 21);
-    assert.equal(r.unwrapOrElse(() => 0), 21);
+    assert.equal(
+      r.unwrapOrElse(() => 0),
+      21,
+    );
   });
 
   it("unwrapErr throws UnwrapError with the value as cause", () => {
-    assert.throws(() => r.unwrapErr(), (e: unknown) => {
-      assert.ok(e instanceof UnwrapError);
-      assert.equal(e.name, "UnwrapError");
-      assert.equal(e.cause, 21);
-      return true;
-    });
+    assert.throws(
+      () => r.unwrapErr(),
+      (e: unknown) => {
+        assert.ok(e instanceof UnwrapError);
+        assert.equal(e.name, "UnwrapError");
+        assert.equal(e.cause, 21);
+        return true;
+      },
+    );
   });
 
   it("toJSON", () => {
@@ -109,7 +118,10 @@ describe("Err", () => {
   it("match / fallbacks", () => {
     assert.equal(r.match({ ok: (v) => `ok:${v}`, err: (e) => `err:${e}` }), "err:NaN: x");
     assert.equal(r.unwrapOr(-1), -1);
-    assert.equal(r.unwrapOrElse((e) => e.length), 6);
+    assert.equal(
+      r.unwrapOrElse((e) => e.length),
+      6,
+    );
     assert.equal(r.unwrapErr(), "NaN: x");
   });
 
@@ -151,14 +163,19 @@ describe("Result.try", () => {
   });
 
   it("default mapper wraps non-Error throws, keeping the original as cause", () => {
-    const e = Result.try(() => { throw "plain string"; }).unwrapErr();
+    const e = Result.try(() => {
+      throw "plain string";
+    }).unwrapErr();
     assert.ok(e instanceof Error);
     assert.equal(e.message, "plain string");
     assert.equal(e.cause, "plain string");
   });
 
   it("custom mapper", () => {
-    const r = Result.try(() => JSON.parse("{bad"), () => "invalid-json" as const);
+    const r = Result.try(
+      () => JSON.parse("{bad"),
+      () => "invalid-json" as const,
+    );
     assert.equal(r.unwrapErr(), "invalid-json");
   });
 });
@@ -175,12 +192,17 @@ describe("Result.fromAsync", () => {
   });
 
   it("synchronous throw before any await → Err (Promise.try)", async () => {
-    const r = await Result.fromAsync((): Promise<number> => { throw new TypeError("sync"); });
+    const r = await Result.fromAsync((): Promise<number> => {
+      throw new TypeError("sync");
+    });
     assert.ok(r.unwrapErr() instanceof TypeError);
   });
 
   it("custom mapper", async () => {
-    const r = await Result.fromAsync(() => Promise.reject(new Error("x")), () => ({ type: "network" as const }));
+    const r = await Result.fromAsync(
+      () => Promise.reject(new Error("x")),
+      () => ({ type: "network" as const }),
+    );
     assert.deepEqual(r.unwrapErr(), { type: "network" });
   });
 });
@@ -256,10 +278,11 @@ describe("Result.gen", () => {
 
   it("does not catch exceptions (defects propagate)", () => {
     assert.throws(
-      () => Result.gen(function* () {
-        yield* parseNum("1");
-        throw new RangeError("bug");
-      }),
+      () =>
+        Result.gen(function* () {
+          yield* parseNum("1");
+          throw new RangeError("bug");
+        }),
       RangeError,
     );
   });
@@ -324,7 +347,9 @@ describe("catchTag", () => {
   });
 
   it("handler may fail with a new error", () => {
-    const r = failWith({ type: "Conflict", version: 3 }).catchTag("Conflict", (e) => err({ type: "Stale", at: e.version }));
+    const r = failWith({ type: "Conflict", version: 3 }).catchTag("Conflict", (e) =>
+      err({ type: "Stale", at: e.version }),
+    );
     assert.deepEqual(r.unwrapErr(), { type: "Stale", at: 3 });
   });
 
@@ -365,7 +390,10 @@ describe("Result.wrap / wrapAsync", () => {
 
   it("wrap with a custom mapper", () => {
     const div = Result.wrap(
-      (a: number, b: number) => { if (b === 0) throw new RangeError("div by zero"); return a / b; },
+      (a: number, b: number) => {
+        if (b === 0) throw new RangeError("div by zero");
+        return a / b;
+      },
       () => ({ type: "DivByZero" }) as const,
     );
     assert.equal(div(6, 3).unwrap(), 2);
@@ -379,7 +407,10 @@ describe("Result.wrap / wrapAsync", () => {
     });
     assert.deepEqual((await fetchUser(1)).unwrap(), { id: 1 });
     assert.equal((await fetchUser(-1)).unwrapErr().message, "bad id");
-    const mapped = Result.wrapAsync(() => Promise.reject(new Error("x")), () => "mapped" as const);
+    const mapped = Result.wrapAsync(
+      () => Promise.reject(new Error("x")),
+      () => "mapped" as const,
+    );
     assert.equal((await mapped()).unwrapErr(), "mapped");
   });
 });
@@ -403,14 +434,15 @@ describe("Result.all (record)", () => {
 describe("gen guard: yield* inside finally", () => {
   it("gen throws instead of leaving cleanup suspended", () => {
     assert.throws(
-      () => Result.gen(function* () {
-        try {
-          yield* err("first");
-          return ok(1);
-        } finally {
-          yield* err("during cleanup");
-        }
-      }),
+      () =>
+        Result.gen(function* () {
+          try {
+            yield* err("first");
+            return ok(1);
+          } finally {
+            yield* err("during cleanup");
+          }
+        }),
       /cleanup did not finish/,
     );
   });
@@ -437,7 +469,7 @@ describe("brand: instanceof across module copies", () => {
     const dir = await mkdtemp(join(tmpdir(), "result-copy-"));
     const path = join(dir, "result.ts");
     await copyFile(new URL("./result.ts", import.meta.url), path);
-    const copy = (await import(pathToFileURL(path).href)) as typeof import("./result.ts");
+    const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule;
     await rm(dir, { recursive: true });
     assert.notEqual(copy.Ok, Ok);
     assert.ok(copy.ok(1) instanceof Ok);
@@ -456,6 +488,7 @@ describe("brand: instanceof across module copies", () => {
   it("brand is invisible to JSON, spread and keys", () => {
     assert.deepEqual(Object.keys(ok(1)), ["ok", "value"]);
     assert.deepEqual(Object.getOwnPropertySymbols(ok(1)), []);
+    // oxlint-disable-next-line typescript/no-misused-spread -- verifying what spread copies
     assert.deepEqual({ ...err("e") }, { ok: false, error: "e" });
   });
 });

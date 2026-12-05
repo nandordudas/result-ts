@@ -2,6 +2,7 @@
 // Shows: fromAsync around fetch, AbortSignal.timeout/any, Result.try for parsing,
 // decoding unknown JSON into a typed value, and a generic retry helper driven by the error type.
 import { setTimeout as sleep } from "node:timers/promises";
+
 import { Result, err, ok, type AsyncResult } from "../src/result.ts";
 
 export type HttpError =
@@ -14,7 +15,10 @@ export type DecodeError = { type: "Decode"; path: string; expected: string };
 
 export type GetJsonOptions = { timeoutMs?: number; signal?: AbortSignal };
 
-export function getJson(url: string, { timeoutMs = 5_000, signal }: GetJsonOptions = {}): AsyncResult<unknown, HttpError> {
+export function getJson(
+  url: string,
+  { timeoutMs = 5_000, signal }: GetJsonOptions = {},
+): AsyncResult<unknown, HttpError> {
   // One deadline for the whole exchange (headers + body), optionally linked to the caller's signal.
   const deadline = AbortSignal.timeout(timeoutMs);
   const combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
@@ -30,7 +34,7 @@ export function getJson(url: string, { timeoutMs = 5_000, signal }: GetJsonOptio
     const text = yield* await Result.fromAsync(() => res.text(), failure);
     return Result.try(
       () => JSON.parse(text) as unknown,
-      (e): HttpError => ({ type: "InvalidJson", url, message: (e as Error).message }),
+      (e): HttpError => ({ type: "InvalidJson", url, message: String(e) }),
     );
   });
 }
@@ -47,7 +51,7 @@ const isString = (v: unknown): v is string => typeof v === "string";
 
 export function decodeUser(json: unknown): Result<User, DecodeError> {
   if (typeof json !== "object" || json === null) return err({ type: "Decode", path: "$", expected: "object" });
-  const obj = json as Record<string, unknown>;
+  const obj: Record<string, unknown> = { ...json };
   return Result.all({
     id: field(obj, "id", isNumber, "number"),
     name: field(obj, "name", isString, "string"),
@@ -72,7 +76,10 @@ export type RetryOptions<E> = {
 export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options: RetryOptions<E>): AsyncResult<T, E> {
   let result = await attempt();
   for (let i = 0; i < options.retries && result.isErr() && options.isRetryable(result.error); i++) {
+    // Sequential by design: each attempt waits for the previous one and the backoff.
+    // oxlint-disable-next-line no-await-in-loop
     await sleep(options.baseDelayMs * 2 ** i);
+    // oxlint-disable-next-line no-await-in-loop
     result = await attempt();
   }
   return result;
@@ -80,6 +87,4 @@ export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options:
 
 /** Transient failures: network, timeout, 5xx and 429. Client errors and bad payloads are final. */
 export const isTransient = (e: HttpError | DecodeError): boolean =>
-  e.type === "Network" ||
-  e.type === "Timeout" ||
-  (e.type === "HttpStatus" && (e.status >= 500 || e.status === 429));
+  e.type === "Network" || e.type === "Timeout" || (e.type === "HttpStatus" && (e.status >= 500 || e.status === 429));

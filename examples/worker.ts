@@ -3,7 +3,8 @@
 // client validates with `Result.isJSON` before `Result.fromJSON`.
 // Shows: Promise.withResolvers for request/response correlation, `await using` for the worker.
 import type { Worker } from "node:worker_threads";
-import { Result, err, type AsyncResult } from "../src/result.ts";
+
+import { Result, err, type AsyncResult, type ResultJSON } from "../src/result.ts";
 import type { ComputeError } from "./worker.thread.ts";
 
 export type ClientError =
@@ -25,7 +26,9 @@ export class FactorialClient implements AsyncDisposable {
       this.#pending.delete(msg.id);
       reply?.(
         Result.isJSON(msg.result)
-          ? Result.fromJSON(msg.result as Parameters<typeof Result.fromJSON<number, ComputeError>>[0])
+          ? // Shape checked above; payload types are the worker's contract (same repo, same types).
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+            Result.fromJSON(msg.result as ResultJSON<number, ComputeError>)
           : err({ type: "Protocol", received: msg.result }),
       );
     });

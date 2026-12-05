@@ -13,29 +13,31 @@ export type Result<T, E = Error> = Ok<T, E> | Err<T, E>;
 export type AsyncResult<T, E = Error> = Promise<Result<T, E>>;
 
 /** Plain-object form for JSON / structuredClone / postMessage boundaries (class instances lose their methods there). */
-export type ResultJSON<T, E> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+export type ResultJSON<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };
 
 /**
  * Success type of a Result, a Promise of one, or a function returning either.
  * @example type Receipt = OkOf<typeof transfer>
  */
-export type OkOf<R> =
-  R extends (...args: any) => infer X ? OkOf<X>
-  : R extends PromiseLike<infer X> ? OkOf<X>
-  : R extends Ok<infer T, any> ? T
-  : never;
+export type OkOf<R> = R extends (...args: any) => infer X
+  ? OkOf<X>
+  : R extends PromiseLike<infer X>
+    ? OkOf<X>
+    : R extends Ok<infer T, unknown>
+      ? T
+      : never;
 
 /**
  * Error type of a Result, a Promise of one, or a function returning either.
  * @example type TransferError = ErrOf<typeof transfer>
  */
-export type ErrOf<R> =
-  R extends (...args: any) => infer X ? ErrOf<X>
-  : R extends PromiseLike<infer X> ? ErrOf<X>
-  : R extends Err<any, infer E> ? E
-  : never;
+export type ErrOf<R> = R extends (...args: any) => infer X
+  ? ErrOf<X>
+  : R extends PromiseLike<infer X>
+    ? ErrOf<X>
+    : R extends Err<unknown, infer E>
+      ? E
+      : never;
 
 /** Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors. */
 export type TagOf<E> = E extends { readonly type: infer K extends PropertyKey } ? K : never;
@@ -106,13 +108,25 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
     this.value = value;
   }
 
-  isOk(): this is Ok<T, E> { return true; }
-  isErr(): this is Err<T, E> { return false; }
+  isOk(): this is Ok<T, E> {
+    return true;
+  }
+  isErr(): this is Err<T, E> {
+    return false;
+  }
 
-  map<U>(f: (value: T) => U): Result<U, E> { return new Ok(f(this.value)); }
-  mapErr<F>(_f: (error: E) => F): Result<T, F> { return new Ok(this.value); }
-  andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F> { return f(this.value); }
-  orElse<U, F>(_f: (error: E) => Result<U, F>): Result<T | U, F> { return new Ok(this.value); }
+  map<U>(f: (value: T) => U): Result<U, E> {
+    return new Ok(f(this.value));
+  }
+  mapErr<F>(_f: (error: E) => F): Result<T, F> {
+    return new Ok(this.value);
+  }
+  andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F> {
+    return f(this.value);
+  }
+  orElse<U, F>(_f: (error: E) => Result<U, F>): Result<T | U, F> {
+    return new Ok(this.value);
+  }
   catchTag<K extends TagOf<E>, U, F = never>(
     _tag: K,
     _f: (error: ByTag<E, K>) => Result<U, F>,
@@ -120,22 +134,40 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
     return new Ok(this.value);
   }
 
-  inspect(f: (value: T) => void): this { f(this.value); return this; }
-  inspectErr(_f: (error: E) => void): this { return this; }
+  inspect(f: (value: T) => void): this {
+    f(this.value);
+    return this;
+  }
+  inspectErr(_f: (error: E) => void): this {
+    return this;
+  }
 
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): A | B {
     return handlers.ok(this.value);
   }
 
-  unwrap(): T { return this.value; }
-  expect(_message: string): T { return this.value; }
-  unwrapErr(): never { throw new UnwrapError("Called unwrapErr on Ok", { cause: this.value }); }
-  unwrapOr<U>(_fallback: U): T | U { return this.value; }
-  unwrapOrElse<U>(_f: (error: E) => U): T | U { return this.value; }
+  unwrap(): T {
+    return this.value;
+  }
+  expect(_message: string): T {
+    return this.value;
+  }
+  unwrapErr(): never {
+    throw new UnwrapError("Called unwrapErr on Ok", { cause: this.value });
+  }
+  unwrapOr<U>(_fallback: U): T | U {
+    return this.value;
+  }
+  unwrapOrElse<U>(_f: (error: E) => U): T | U {
+    return this.value;
+  }
 
-  toJSON(): ResultJSON<T, E> { return { ok: true, value: this.value }; }
+  toJSON(): ResultJSON<T, E> {
+    return { ok: true, value: this.value };
+  }
 
   /** `yield* ok` inside `Result.gen` evaluates to the value without suspending. */
+  // oxlint-disable-next-line require-yield -- an Ok never suspends the driver
   *[Symbol.iterator](): Generator<Err<never, E>, T> {
     return this.value;
   }
@@ -154,36 +186,63 @@ export class Err<T, E> implements ResultApi<T, E> {
     this.error = error;
   }
 
-  isOk(): this is Ok<T, E> { return false; }
-  isErr(): this is Err<T, E> { return true; }
+  isOk(): this is Ok<T, E> {
+    return false;
+  }
+  isErr(): this is Err<T, E> {
+    return true;
+  }
 
-  map<U>(_f: (value: T) => U): Result<U, E> { return new Err(this.error); }
-  mapErr<F>(f: (error: E) => F): Result<T, F> { return new Err(f(this.error)); }
-  andThen<U, F>(_f: (value: T) => Result<U, F>): Result<U, E | F> { return new Err(this.error); }
-  orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F> { return f(this.error); }
+  map<U>(_f: (value: T) => U): Result<U, E> {
+    return new Err(this.error);
+  }
+  mapErr<F>(f: (error: E) => F): Result<T, F> {
+    return new Err(f(this.error));
+  }
+  andThen<U, F>(_f: (value: T) => Result<U, F>): Result<U, E | F> {
+    return new Err(this.error);
+  }
+  orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F> {
+    return f(this.error);
+  }
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
   ): Result<T | U, Exclude<E, { readonly type: K }> | F> {
-    return isTagged(this.error, tag)
-      ? f(this.error as ByTag<E, K>)
-      : new Err(this.error as Exclude<E, { readonly type: K }>);
+    return isTagged(this.error, tag) ? f(this.error) : new Err(this.error as Exclude<E, { readonly type: K }>);
   }
 
-  inspect(_f: (value: T) => void): this { return this; }
-  inspectErr(f: (error: E) => void): this { f(this.error); return this; }
+  inspect(_f: (value: T) => void): this {
+    return this;
+  }
+  inspectErr(f: (error: E) => void): this {
+    f(this.error);
+    return this;
+  }
 
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): A | B {
     return handlers.err(this.error);
   }
 
-  unwrap(): never { throw new UnwrapError("Called unwrap on Err", { cause: this.error }); }
-  expect(message: string): never { throw new UnwrapError(message, { cause: this.error }); }
-  unwrapErr(): E { return this.error; }
-  unwrapOr<U>(fallback: U): T | U { return fallback; }
-  unwrapOrElse<U>(f: (error: E) => U): T | U { return f(this.error); }
+  unwrap(): never {
+    throw new UnwrapError("Called unwrap on Err", { cause: this.error });
+  }
+  expect(message: string): never {
+    throw new UnwrapError(message, { cause: this.error });
+  }
+  unwrapErr(): E {
+    return this.error;
+  }
+  unwrapOr<U>(fallback: U): T | U {
+    return fallback;
+  }
+  unwrapOrElse<U>(f: (error: E) => U): T | U {
+    return f(this.error);
+  }
 
-  toJSON(): ResultJSON<T, E> { return { ok: false, error: this.error }; }
+  toJSON(): ResultJSON<T, E> {
+    return { ok: false, error: this.error };
+  }
 
   /** `yield* err` inside `Result.gen` hands this Err to the driver, which stops the generator. */
   *[Symbol.iterator](): Generator<Err<never, E>, never> {
@@ -245,7 +304,7 @@ export function matchTag<
 // Error.isError (ES2026) also recognizes Errors from other realms (vm, iframes).
 const toError = (e: unknown): Error => (Error.isError(e) ? e : new Error(String(e), { cause: e }));
 
-function tryCatch<T>(f: () => T): Result<T, Error>;
+function tryCatch<T>(f: () => T): Result<T>;
 function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>;
 function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
   try {
@@ -255,7 +314,7 @@ function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = to
   }
 }
 
-function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>, Error>;
+function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>;
 function fromAsync<T, E>(f: () => T | PromiseLike<T>, onReject: (thrown: unknown) => E): AsyncResult<Awaited<T>, E>;
 function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
@@ -273,7 +332,7 @@ function fromAsync<T, E>(
  * Generic or overloaded functions are lifted at their last signature; wrap a typed arrow if that matters.
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
  */
-function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T, Error>;
+function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>;
 function wrap<A extends readonly unknown[], T, E>(
   f: (...args: A) => T,
   onThrow: (thrown: unknown) => E,
@@ -288,7 +347,7 @@ function wrap<A extends readonly unknown[], T, E>(
 /** Async counterpart of `wrap`: the returned function never rejects. */
 function wrapAsync<A extends readonly unknown[], T>(
   f: (...args: A) => T | PromiseLike<T>,
-): (...args: A) => AsyncResult<Awaited<T>, Error>;
+): (...args: A) => AsyncResult<Awaited<T>>;
 function wrapAsync<A extends readonly unknown[], T, E>(
   f: (...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
@@ -318,7 +377,7 @@ function all<const R extends Readonly<Record<string, AnyResult>>>(
 function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
   if (Symbol.iterator in results) {
     const values: unknown[] = [];
-    for (const r of results as Iterable<AnyResult>) {
+    for (const r of results) {
       if (r.isErr()) return new Err(r.error);
       values.push(r.value);
     }
@@ -382,7 +441,8 @@ export const Result = {
    * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
    */
   fromJSON: <T, E>(json: ResultJSON<T, E>): Result<T, E> => {
-    if (!isResultJSON(json)) throw new TypeError("Result.fromJSON: expected { ok: true, value } or { ok: false, error }");
+    if (!isResultJSON(json))
+      throw new TypeError("Result.fromJSON: expected { ok: true, value } or { ok: false, error }");
     return json.ok ? new Ok(json.value) : new Err(json.error);
   },
   isTagged,

@@ -1,11 +1,13 @@
-import { afterAll, beforeAll, describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Db, describeError, transfer, transferOrPark } from "./transfer.ts";
+
+import { afterAll, beforeAll, describe, it } from "vitest";
+
 import { loadConfig } from "./config.ts";
 import { handleRequest, openServices } from "./resources.ts";
+import { Db, describeError, transfer, transferOrPark } from "./transfer.ts";
 
 describe("transfer (await using + genAsync)", () => {
   it("commits on success", async () => {
@@ -81,10 +83,12 @@ describe("loadConfig (await using FileHandle + genAsync + Result.all)", () => {
       ['{"name":"x","ports":"80"}', "ports"],
       ['{"name":"x","ports":[80,70000,-1]}', "ports[1]"],
     ];
-    for (const [i, [content, field]] of cases.entries()) {
-      const e = (await loadConfig(await file(`v${i}.json`, content))).unwrapErr();
-      assert.equal(e.type === "Invalid" && e.field, field, content);
-    }
+    await Promise.all(
+      cases.map(async ([content, field], i) => {
+        const e = (await loadConfig(await file(`v${i}.json`, content))).unwrapErr();
+        assert.equal(e.type === "Invalid" && e.field, field, content);
+      }),
+    );
   });
 });
 
@@ -95,7 +99,15 @@ describe("openServices (DisposableStack + gen)", () => {
       using services = openServices(log).unwrap();
       log.push(`use ${services.cache.target}`);
     }
-    assert.deepEqual(log, ["open db", "open cache", "open queue", "use cache", "close queue", "close cache", "close db"]);
+    assert.deepEqual(log, [
+      "open db",
+      "open cache",
+      "open queue",
+      "use cache",
+      "close queue",
+      "close cache",
+      "close db",
+    ]);
   });
 
   it("partial failure: already-opened connections are closed, nothing leaks", () => {
@@ -110,17 +122,30 @@ describe("handleRequest (nested using across gen boundaries)", () => {
   it("success: services closed before the span ends", () => {
     const log: string[] = [];
     assert.equal(handleRequest(log).unwrap(), "200 OK");
-    assert.deepEqual(log.map((l) => l.replace(/ \(\d+ms\)$/, "")), [
-      "span start handleRequest", "open db", "open cache", "open queue",
-      "query db", "close queue", "close cache", "close db", "span end handleRequest",
-    ]);
+    assert.deepEqual(
+      log.map((l) => l.replace(/ \(\d+ms\)$/, "")),
+      [
+        "span start handleRequest",
+        "open db",
+        "open cache",
+        "open queue",
+        "query db",
+        "close queue",
+        "close cache",
+        "close db",
+        "span end handleRequest",
+      ],
+    );
   });
 
   it("failure: span still ends", () => {
     const log: string[] = [];
     const r = handleRequest(log, new Set(["db"]));
     assert.equal(r.isErr(), true);
-    assert.deepEqual(log.map((l) => l.replace(/ \(\d+ms\)$/, "")), ["span start handleRequest", "span end handleRequest"]);
+    assert.deepEqual(
+      log.map((l) => l.replace(/ \(\d+ms\)$/, "")),
+      ["span start handleRequest", "span end handleRequest"],
+    );
   });
 });
 

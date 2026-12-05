@@ -25,7 +25,7 @@ type TransferError =
 
 function transfer(db: Db, from: string, to: string, amount: number) {
   return Result.genAsync(async function* () {
-    await using tx = await db.begin();            // rolls back on any exit unless committed
+    await using tx = await db.begin(); // rolls back on any exit unless committed
     const src = yield* await tx.getAccount(from); // Err → stop here, tx disposed
     const dst = yield* await tx.getAccount(to);
     const remaining = yield* debit(src, amount);
@@ -40,14 +40,16 @@ function transfer(db: Db, from: string, to: string, amount: number) {
 const r = await transfer(db, "alice", "bob", 30);
 const message = r.match({
   ok: (receipt) => `sent ${receipt.amount}`,
-  err: (e) => Result.matchTag(e, {
-    AccountNotFound: (e) => `no account ${e.id}`,
-    InsufficientFunds: (e) => `balance ${e.balance} < ${e.amount}`,
-  }),
+  err: (e) =>
+    Result.matchTag(e, {
+      AccountNotFound: (e) => `no account ${e.id}`,
+      InsufficientFunds: (e) => `balance ${e.balance} < ${e.amount}`,
+    }),
 });
 ```
 
 More examples, each covered by tests:
+
 - [`examples/transfer.ts`](examples/transfer.ts): transaction with `await using`, `catchTag` recovery, types read with `OkOf` / `ErrOf`
 - [`examples/config.ts`](examples/config.ts): file loading with an auto-closed `FileHandle`, JSON parsing, validation with `Result.all`
 - [`examples/resources.ts`](examples/resources.ts): opening several resources with `DisposableStack` + `stack.move()`, plus a scoped span with `using`
@@ -57,20 +59,20 @@ More examples, each covered by tests:
 
 ## API
 
-| | |
-|---|---|
-| **Create** | `ok(value)`, `ok()`, `err(error)` (keeps literal types), `Result.fromJSON(json)` (checks the shape, throws `TypeError` if malformed) |
-| **Check** | `r.ok`, `r.isOk()`, `r.isErr()`, `x instanceof Ok`, `Result.is(x)`, `isTagged(error, tag)` |
-| **Assert** | `assertOk(r, msg?)`, `assertErr(r, msg?)`: TypeScript assertion functions that throw `UnwrapError` and narrow `r` afterwards |
-| **Transform** | `map`, `mapErr`, `andThen`, `orElse`, `catchTag(tag, f)` |
-| **Side effects** | `inspect`, `inspectErr` |
-| **Extract** | `match({ ok, err })`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect(msg)`, `unwrapErr` (the last three throw `UnwrapError`, with the payload as `cause`) |
-| **Throwing code** | `Result.try(f, onThrow?)`, `Result.fromAsync(f, onReject?)`, `Result.wrap(fn, onThrow?)`, `Result.wrapAsync(fn, onReject?)` |
-| **Collections** | `Result.all(tuple \| iterable \| record)`: the first `Err`, or all values in the input's shape |
-| **Do-notation** | `Result.gen(function* () {...})`, `Result.genAsync(async function* () {...})` |
-| **Tagged errors** | `Result.matchTag(error, handlers)`, `isTagged(error, tag)`, `TagOf<E>`, `ByTag<E, K>` |
-| **Serialization** | `r.toJSON()`, `Result.fromJSON(json)`, `isResultJSON(x)` / `Result.isJSON(x)` |
-| **Types** | `Result<T, E>`, `AsyncResult<T, E>`, `OkOf<X>`, `ErrOf<X>`, `ResultJSON<T, E>` |
+|                   |                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Create**        | `ok(value)`, `ok()`, `err(error)` (keeps literal types), `Result.fromJSON(json)` (checks the shape, throws `TypeError` if malformed)                     |
+| **Check**         | `r.ok`, `r.isOk()`, `r.isErr()`, `x instanceof Ok`, `Result.is(x)`, `isTagged(error, tag)`                                                               |
+| **Assert**        | `assertOk(r, msg?)`, `assertErr(r, msg?)`: TypeScript assertion functions that throw `UnwrapError` and narrow `r` afterwards                             |
+| **Transform**     | `map`, `mapErr`, `andThen`, `orElse`, `catchTag(tag, f)`                                                                                                 |
+| **Side effects**  | `inspect`, `inspectErr`                                                                                                                                  |
+| **Extract**       | `match({ ok, err })`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect(msg)`, `unwrapErr` (the last three throw `UnwrapError`, with the payload as `cause`) |
+| **Throwing code** | `Result.try(f, onThrow?)`, `Result.fromAsync(f, onReject?)`, `Result.wrap(fn, onThrow?)`, `Result.wrapAsync(fn, onReject?)`                              |
+| **Collections**   | `Result.all(tuple \| iterable \| record)`: the first `Err`, or all values in the input's shape                                                           |
+| **Do-notation**   | `Result.gen(function* () {...})`, `Result.genAsync(async function* () {...})`                                                                            |
+| **Tagged errors** | `Result.matchTag(error, handlers)`, `isTagged(error, tag)`, `TagOf<E>`, `ByTag<E, K>`                                                                    |
+| **Serialization** | `r.toJSON()`, `Result.fromJSON(json)`, `isResultJSON(x)` / `Result.isJSON(x)`                                                                            |
+| **Types**         | `Result<T, E>`, `AsyncResult<T, E>`, `OkOf<X>`, `ErrOf<X>`, `ResultJSON<T, E>`                                                                           |
 
 ## Rules of thumb
 

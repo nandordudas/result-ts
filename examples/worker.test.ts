@@ -1,6 +1,8 @@
-import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { Worker } from "node:worker_threads";
+
+import { describe, it } from "vitest";
+
 import { FactorialClient } from "./worker.ts";
 
 const realWorker = () => new Worker(new URL("./worker.thread.ts", import.meta.url));
@@ -38,7 +40,9 @@ describe("FactorialClient", () => {
   });
 
   it("dispose → WorkerClosed for calls still in flight", async () => {
-    const client = new FactorialClient(evalWorker(`require("node:worker_threads").parentPort.on("message", () => {});`));
+    const client = new FactorialClient(
+      evalWorker(`require("node:worker_threads").parentPort.on("message", () => {});`),
+    );
     const pending = client.factorial(3);
     await client[Symbol.asyncDispose]();
     assert.deepEqual((await pending).unwrapErr(), { type: "WorkerClosed" });

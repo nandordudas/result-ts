@@ -2,20 +2,21 @@
 // `await using` closes the FileHandle (Node's FileHandle implements Symbol.asyncDispose)
 // whether parsing succeeds, fails validation, or the read itself fails.
 import { open } from "node:fs/promises";
+
 import { Result, err, ok } from "../src/result.ts";
 
 export type Config = { name: string; ports: number[] };
 
 export type ConfigError =
-  | { type: "Io"; path: string; cause: Error }
+  | { type: "Io"; path: string; cause: unknown }
   | { type: "Syntax"; path: string; message: string }
   | { type: "Invalid"; path: string; field: string; reason: string };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const parsePort = (path: string, raw: unknown, i: number): Result<number, ConfigError> =>
-  Number.isInteger(raw) && (raw as number) > 0 && (raw as number) < 65_536
-    ? ok(raw as number)
+  typeof raw === "number" && Number.isInteger(raw) && raw > 0 && raw < 65_536
+    ? ok(raw)
     : err({ type: "Invalid", path, field: `ports[${i}]`, reason: `not a TCP port: ${JSON.stringify(raw)}` });
 
 export function validate(path: string, json: unknown): Result<Config, ConfigError> {
@@ -36,15 +37,15 @@ export function loadConfig(path: string) {
   return Result.genAsync(async function* () {
     await using file = yield* await Result.fromAsync(
       () => open(path, "r"),
-      (cause): ConfigError => ({ type: "Io", path, cause: cause as Error }),
+      (cause): ConfigError => ({ type: "Io", path, cause }),
     );
     const text = yield* await Result.fromAsync(
       () => file.readFile("utf8"),
-      (cause): ConfigError => ({ type: "Io", path, cause: cause as Error }),
+      (cause): ConfigError => ({ type: "Io", path, cause }),
     );
     const json = yield* Result.try(
       () => JSON.parse(text) as unknown,
-      (e): ConfigError => ({ type: "Syntax", path, message: (e as Error).message }),
+      (e): ConfigError => ({ type: "Syntax", path, message: String(e) }),
     );
     return validate(path, json);
   });

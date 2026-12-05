@@ -19,7 +19,7 @@ if (num.isErr()) expectType<Equal<typeof num.error, "nan">>(true);
 // error types accumulate through andThen, are replaced by mapErr/orElse
 const chained = num.andThen((n): Result<string, "empty"> => (n > 0 ? ok(String(n)) : err("empty")));
 expectType<Equal<typeof chained, Result<string, "nan" | "empty">>>(true);
-expectType<Equal<ReturnType<typeof num.mapErr<Error>>, Result<number, Error>>>(true);
+expectType<Equal<ReturnType<typeof num.mapErr<Error>>, Result<number>>>(true);
 expectType<Equal<ReturnType<typeof num.orElse<string, never>>, Result<number | string, never>>>(true);
 
 // ok() without a value is Result<void>
@@ -89,9 +89,9 @@ Result.matchTag(de, { NotFound: (e) => e.id });
 
 // wrap keeps parameters
 const div = Result.wrap((a: number, b: number) => a / b);
-expectType<Equal<typeof div, (a: number, b: number) => Result<number, Error>>>(true);
+expectType<Equal<typeof div, (a: number, b: number) => Result<number>>>(true);
 const load = Result.wrapAsync(async (id: string) => ({ id }));
-expectType<Equal<typeof load, (id: string) => AsyncResult<{ id: string }, Error>>>(true);
+expectType<Equal<typeof load, (id: string) => AsyncResult<{ id: string }>>>(true);
 
 // all over a record keeps keys
 const rec = Result.all({ n: num, s: str });

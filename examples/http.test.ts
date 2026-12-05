@@ -1,8 +1,10 @@
-import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { createServer, type RequestListener } from "node:http";
 import { once } from "node:events";
+import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
+
+import { describe, it } from "vitest";
+
 import { getJson, getUser, isTransient, withRetry } from "./http.ts";
 
 /** Local HTTP server; `await using` shuts it down, dropping in-flight requests (e.g. the slow one). */
@@ -21,9 +23,11 @@ async function serve(handler: RequestListener) {
   };
 }
 
-const json = (status: number, body: string): RequestListener => (_req, res) => {
-  res.writeHead(status, { "content-type": "application/json" }).end(body);
-};
+const json =
+  (status: number, body: string): RequestListener =>
+  (_req, res) => {
+    res.writeHead(status, { "content-type": "application/json" }).end(body);
+  };
 
 describe("getJson", () => {
   it("parses a 200 body", async () => {
@@ -43,7 +47,11 @@ describe("getJson", () => {
 
   it("slow server → Timeout", async () => {
     await using server = await serve(() => {}); // never responds
-    assert.deepEqual((await getJson(server.url, { timeoutMs: 50 })).unwrapErr(), { type: "Timeout", url: server.url, ms: 50 });
+    assert.deepEqual((await getJson(server.url, { timeoutMs: 50 })).unwrapErr(), {
+      type: "Timeout",
+      url: server.url,
+      ms: 50,
+    });
   });
 
   it("caller abort → Network (not Timeout), with the abort reason as cause", async () => {
@@ -57,7 +65,10 @@ describe("getJson", () => {
 
   it("refused connection → Network", async () => {
     let url: string;
-    { await using server = await serve(json(200, "{}")); url = server.url; } // closed: port now refuses
+    {
+      await using server = await serve(json(200, "{}"));
+      url = server.url;
+    } // closed: port now refuses
     assert.equal((await getJson(url)).unwrapErr().type, "Network");
   });
 });
@@ -94,7 +105,10 @@ describe("withRetry", () => {
 
   it("returns final errors immediately", async () => {
     let calls = 0;
-    await using server = await serve((_req, res) => { calls++; res.writeHead(404).end(); });
+    await using server = await serve((_req, res) => {
+      calls++;
+      res.writeHead(404).end();
+    });
     const r = await withRetry(() => getUser(server.url, 1), { retries: 3, baseDelayMs: 1, isRetryable: isTransient });
     assert.equal(r.unwrapErr().type, "HttpStatus");
     assert.equal(calls, 1);
@@ -102,7 +116,10 @@ describe("withRetry", () => {
 
   it("gives up after `retries` extra attempts", async () => {
     let calls = 0;
-    await using server = await serve((_req, res) => { calls++; res.writeHead(429).end(); });
+    await using server = await serve((_req, res) => {
+      calls++;
+      res.writeHead(429).end();
+    });
     const r = await withRetry(() => getJson(server.url), { retries: 2, baseDelayMs: 1, isRetryable: isTransient });
     assert.deepEqual(r.unwrapErr(), { type: "HttpStatus", url: server.url, status: 429 });
     assert.equal(calls, 3);
