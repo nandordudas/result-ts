@@ -1,16 +1,50 @@
 name: Release
 
+# Publishes to npm via trusted publishing (OIDC, provenance). npm's trusted
+# publisher is bound to this file name: renaming it breaks publishing.
 on:
   push:
     tags:
       - 'v*'
 
+permissions: {}
+
 jobs:
   release:
-    uses: sxzz/workflows/.github/workflows/release.yml@v1
-    with:
-      publish: true
-      build: pnpm run build
+    runs-on: ubuntu-latest
     permissions:
-      contents: write # GitHub release + changelog (changelogithub)
-      id-token: write # npm trusted publishing (OIDC) with provenance
+      contents: write # GitHub release with changelogithub notes
+      id-token: write # npm trusted publishing + provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # changelogithub needs history and tags
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # No dependency cache in the publishing job: caches are writable by other
+          # workflow runs, so a poisoned cache could reach the published package.
+          package-manager-cache: false
+      - name: Tag matches package.json version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - name: Publish to npm
+        run: pnpm publish --access public --no-git-checks
+      - name: GitHub release notes
+        run: pnpm dlx changelogithub@15.0.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  install-test:
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/install-test.yml
+    with:
+      version: ${{ github.ref_name }}

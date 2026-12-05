@@ -4,9 +4,13 @@ name: Install Test
 # require(), TypeScript types and (npm) provenance. Runs after each successful
 # release, or on demand for any version.
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  # Called by release.yml after a successful publish.
+  workflow_call:
+    inputs:
+      version:
+        description: Version or tag to test
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       version:
@@ -19,24 +23,22 @@ permissions:
 
 jobs:
   install:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: [24, 26]
+        node: [22, 24, 26]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6 # version from packageManager
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
       - name: Install from npm and verify
         shell: bash
         env:
-          # workflow_run: the release tag (v1.2.3); workflow_dispatch: the input.
-          VERSION: ${{ github.event.workflow_run.head_branch || inputs.version }}
+          VERSION: ${{ inputs.version }} # a tag (v1.2.3), a version, or latest
         run: node scripts/install-test.ts "$VERSION"
