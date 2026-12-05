@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "examples", "scripts", "test", "vitest.config.ts", "rslib.config.ts"]
+  "include": ["src", "examples", "scripts", "test", "bench", "vitest.config.ts", "rslib.config.ts"]
 }

@@ -28,7 +28,8 @@
     "test:watch": "vitest",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm size",
     "build": "rslib build",
-    "size": "node scripts/size.ts"
+    "size": "node scripts/size.ts",
+    "bench": "vitest bench --run"
   },
   "devDependencies": {
     "@rslib/core": "^1.1.1",
