@@ -1,9 +1,8 @@
-import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getJson, getUser, isTransient, withRetry } from "./http.ts";
 
@@ -32,22 +31,22 @@ const json =
 describe("getJson", () => {
   it("parses a 200 body", async () => {
     await using server = await serve(json(200, '{"ok":1}'));
-    assert.deepEqual((await getJson(server.url)).unwrap(), { ok: 1 });
+    expect((await getJson(server.url)).unwrap()).toStrictEqual({ ok: 1 });
   });
 
   it("non-2xx → HttpStatus", async () => {
     await using server = await serve(json(404, "{}"));
-    assert.deepEqual((await getJson(server.url)).unwrapErr(), { type: "HttpStatus", url: server.url, status: 404 });
+    expect((await getJson(server.url)).unwrapErr()).toStrictEqual({ type: "HttpStatus", url: server.url, status: 404 });
   });
 
   it("malformed body → InvalidJson", async () => {
     await using server = await serve(json(200, "{oops"));
-    assert.equal((await getJson(server.url)).unwrapErr().type, "InvalidJson");
+    expect((await getJson(server.url)).unwrapErr().type).toBe("InvalidJson");
   });
 
   it("slow server → Timeout", async () => {
     await using server = await serve(() => {}); // never responds
-    assert.deepEqual((await getJson(server.url, { timeoutMs: 50 })).unwrapErr(), {
+    expect((await getJson(server.url, { timeoutMs: 50 })).unwrapErr()).toStrictEqual({
       type: "Timeout",
       url: server.url,
       ms: 50,
@@ -60,7 +59,7 @@ describe("getJson", () => {
     const pending = getJson(server.url, { signal: controller.signal });
     controller.abort();
     const e = (await pending).unwrapErr();
-    assert.equal(e.type, "Network");
+    expect(e.type).toBe("Network");
   });
 
   it("refused connection → Network", async () => {
@@ -69,24 +68,28 @@ describe("getJson", () => {
       await using server = await serve(json(200, "{}"));
       url = server.url;
     } // closed: port now refuses
-    assert.equal((await getJson(url)).unwrapErr().type, "Network");
+    expect((await getJson(url)).unwrapErr().type).toBe("Network");
   });
 });
 
 describe("getUser (fetch + decode)", () => {
   it("decodes a valid user", async () => {
     await using server = await serve(json(200, '{"id":1,"name":"Ada","email":"ada@example.com"}'));
-    assert.deepEqual((await getUser(server.url, 1)).unwrap(), { id: 1, name: "Ada", email: "ada@example.com" });
+    expect((await getUser(server.url, 1)).unwrap()).toStrictEqual({ id: 1, name: "Ada", email: "ada@example.com" });
   });
 
   it("reports the first bad field", async () => {
     await using server = await serve(json(200, '{"id":"1","name":"Ada"}'));
-    assert.deepEqual((await getUser(server.url, 1)).unwrapErr(), { type: "Decode", path: "$.id", expected: "number" });
+    expect((await getUser(server.url, 1)).unwrapErr()).toStrictEqual({
+      type: "Decode",
+      path: "$.id",
+      expected: "number",
+    });
   });
 
   it("non-object payload", async () => {
     await using server = await serve(json(200, "null"));
-    assert.deepEqual((await getUser(server.url, 1)).unwrapErr(), { type: "Decode", path: "$", expected: "object" });
+    expect((await getUser(server.url, 1)).unwrapErr()).toStrictEqual({ type: "Decode", path: "$", expected: "object" });
   });
 });
 
@@ -99,8 +102,8 @@ describe("withRetry", () => {
       else res.writeHead(200).end('{"id":7,"name":"Lin","email":"lin@example.com"}');
     });
     const r = await withRetry(() => getUser(server.url, 7), { retries: 3, baseDelayMs: 1, isRetryable: isTransient });
-    assert.equal(r.unwrap().name, "Lin");
-    assert.equal(calls, 3);
+    expect(r.unwrap().name).toBe("Lin");
+    expect(calls).toBe(3);
   });
 
   it("returns final errors immediately", async () => {
@@ -110,8 +113,8 @@ describe("withRetry", () => {
       res.writeHead(404).end();
     });
     const r = await withRetry(() => getUser(server.url, 1), { retries: 3, baseDelayMs: 1, isRetryable: isTransient });
-    assert.equal(r.unwrapErr().type, "HttpStatus");
-    assert.equal(calls, 1);
+    expect(r.unwrapErr().type).toBe("HttpStatus");
+    expect(calls).toBe(1);
   });
 
   it("gives up after `retries` extra attempts", async () => {
@@ -121,7 +124,7 @@ describe("withRetry", () => {
       res.writeHead(429).end();
     });
     const r = await withRetry(() => getJson(server.url), { retries: 2, baseDelayMs: 1, isRetryable: isTransient });
-    assert.deepEqual(r.unwrapErr(), { type: "HttpStatus", url: server.url, status: 429 });
-    assert.equal(calls, 3);
+    expect(r.unwrapErr()).toStrictEqual({ type: "HttpStatus", url: server.url, status: 429 });
+    expect(calls).toBe(3);
   });
 });

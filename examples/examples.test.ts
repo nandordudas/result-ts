@@ -1,9 +1,8 @@
-import assert from "node:assert/strict";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadConfig } from "./config.ts";
 import { handleRequest, openServices } from "./resources.ts";
@@ -13,31 +12,31 @@ describe("transfer (await using + genAsync)", () => {
   it("commits on success", async () => {
     const db = new Db({ alice: 100, bob: 0 });
     const r = await transfer(db, "alice", "bob", 30);
-    assert.deepEqual(r.unwrap(), { from: "alice", to: "bob", amount: 30 });
-    assert.deepEqual(Object.fromEntries(db.accounts), { alice: 70, bob: 30 });
-    assert.deepEqual(db.log, ["begin", "commit"]);
+    expect(r.unwrap()).toStrictEqual({ from: "alice", to: "bob", amount: 30 });
+    expect(Object.fromEntries(db.accounts)).toStrictEqual({ alice: 70, bob: 30 });
+    expect(db.log).toStrictEqual(["begin", "commit"]);
   });
 
   it("rolls back on insufficient funds; balances untouched", async () => {
     const db = new Db({ alice: 10, bob: 0 });
     const r = await transfer(db, "alice", "bob", 30);
-    assert.equal(r.match({ ok: () => "", err: describeError }), "account alice has 10, needs 30");
-    assert.deepEqual(Object.fromEntries(db.accounts), { alice: 10, bob: 0 });
-    assert.deepEqual(db.log, ["begin", "rollback"]);
+    expect(r.match({ ok: () => "", err: describeError })).toBe("account alice has 10, needs 30");
+    expect(Object.fromEntries(db.accounts)).toStrictEqual({ alice: 10, bob: 0 });
+    expect(db.log).toStrictEqual(["begin", "rollback"]);
   });
 
   it("rolls back on unknown account", async () => {
     const db = new Db({ alice: 10 });
     const r = await transfer(db, "alice", "carol", 5);
-    assert.equal(describeError(r.unwrapErr()), "account carol does not exist");
-    assert.deepEqual(db.log, ["begin", "rollback"]);
+    expect(describeError(r.unwrapErr())).toBe("account carol does not exist");
+    expect(db.log).toStrictEqual(["begin", "rollback"]);
   });
 
   it("invalid amount fails before a transaction is opened", async () => {
     const db = new Db({ alice: 10, bob: 0 });
     const r = await transfer(db, "alice", "bob", -5);
-    assert.equal(describeError(r.unwrapErr()), "invalid amount: -5");
-    assert.deepEqual(db.log, []);
+    expect(describeError(r.unwrapErr())).toBe("invalid amount: -5");
+    expect(db.log).toStrictEqual([]);
   });
 });
 
@@ -57,23 +56,23 @@ describe("loadConfig (await using FileHandle + genAsync + Result.all)", () => {
 
   it("loads a valid file", async () => {
     const r = await loadConfig(await file("ok.json", '{"name":"api","ports":[80,443]}'));
-    assert.deepEqual(r.unwrap(), { name: "api", ports: [80, 443] });
+    expect(r.unwrap()).toStrictEqual({ name: "api", ports: [80, 443] });
   });
 
   it("missing file → Io error", async () => {
     const e = (await loadConfig(join(dir, "missing.json"))).unwrapErr();
-    assert.equal(e.type, "Io");
-    assert.equal(e.type === "Io" && (e.cause as NodeJS.ErrnoException).code, "ENOENT");
+    expect(e.type).toBe("Io");
+    expect(e.type === "Io" && (e.cause as NodeJS.ErrnoException).code).toBe("ENOENT");
   });
 
   it("reading a directory → Io error (file was opened, then closed by await using)", async () => {
     const e = (await loadConfig(dir)).unwrapErr();
-    assert.equal(e.type, "Io");
+    expect(e.type).toBe("Io");
   });
 
   it("bad JSON → Syntax error", async () => {
     const e = (await loadConfig(await file("bad.json", "{nope"))).unwrapErr();
-    assert.equal(e.type, "Syntax");
+    expect(e.type).toBe("Syntax");
   });
 
   it("validation errors point at the field", async () => {
@@ -86,7 +85,7 @@ describe("loadConfig (await using FileHandle + genAsync + Result.all)", () => {
     await Promise.all(
       cases.map(async ([content, field], i) => {
         const e = (await loadConfig(await file(`v${i}.json`, content))).unwrapErr();
-        assert.equal(e.type === "Invalid" && e.field, field, content);
+        expect(e.type === "Invalid" && e.field, content).toBe(field);
       }),
     );
   });
@@ -99,7 +98,7 @@ describe("openServices (DisposableStack + gen)", () => {
       using services = openServices(log).unwrap();
       log.push(`use ${services.cache.target}`);
     }
-    assert.deepEqual(log, [
+    expect(log).toStrictEqual([
       "open db",
       "open cache",
       "open queue",
@@ -113,39 +112,36 @@ describe("openServices (DisposableStack + gen)", () => {
   it("partial failure: already-opened connections are closed, nothing leaks", () => {
     const log: string[] = [];
     const r = openServices(log, new Set(["queue"]));
-    assert.deepEqual(r.unwrapErr(), { type: "ConnectFailed", target: "queue" });
-    assert.deepEqual(log, ["open db", "open cache", "close cache", "close db"]);
+    expect(r.unwrapErr()).toStrictEqual({ type: "ConnectFailed", target: "queue" });
+    expect(log).toStrictEqual(["open db", "open cache", "close cache", "close db"]);
   });
 });
 
 describe("handleRequest (nested using across gen boundaries)", () => {
   it("success: services closed before the span ends", () => {
     const log: string[] = [];
-    assert.equal(handleRequest(log).unwrap(), "200 OK");
-    assert.deepEqual(
-      log.map((l) => l.replace(/ \(\d+ms\)$/, "")),
-      [
-        "span start handleRequest",
-        "open db",
-        "open cache",
-        "open queue",
-        "query db",
-        "close queue",
-        "close cache",
-        "close db",
-        "span end handleRequest",
-      ],
-    );
+    expect(handleRequest(log).unwrap()).toBe("200 OK");
+    expect(log.map((l) => l.replace(/ \(\d+ms\)$/, ""))).toStrictEqual([
+      "span start handleRequest",
+      "open db",
+      "open cache",
+      "open queue",
+      "query db",
+      "close queue",
+      "close cache",
+      "close db",
+      "span end handleRequest",
+    ]);
   });
 
   it("failure: span still ends", () => {
     const log: string[] = [];
     const r = handleRequest(log, new Set(["db"]));
-    assert.equal(r.isErr(), true);
-    assert.deepEqual(
-      log.map((l) => l.replace(/ \(\d+ms\)$/, "")),
-      ["span start handleRequest", "span end handleRequest"],
-    );
+    expect(r.isErr()).toBe(true);
+    expect(log.map((l) => l.replace(/ \(\d+ms\)$/, ""))).toStrictEqual([
+      "span start handleRequest",
+      "span end handleRequest",
+    ]);
   });
 });
 
@@ -153,13 +149,13 @@ describe("transferOrPark (catchTag)", () => {
   it("unknown destination is recovered as a parked payment", async () => {
     const db = new Db({ alice: 10 });
     const r = await transferOrPark(db, "alice", "carol", 5);
-    assert.deepEqual(r.unwrap(), { parked: true, missing: "carol", amount: 5 });
-    assert.deepEqual(db.log, ["begin", "rollback"]);
+    expect(r.unwrap()).toStrictEqual({ parked: true, missing: "carol", amount: 5 });
+    expect(db.log).toStrictEqual(["begin", "rollback"]);
   });
 
   it("other errors pass through", async () => {
     const db = new Db({ alice: 1, bob: 0 });
     const r = await transferOrPark(db, "alice", "bob", 5);
-    assert.equal(r.unwrapErr().type, "InsufficientFunds");
+    expect(r.unwrapErr().type).toBe("InsufficientFunds");
   });
 });

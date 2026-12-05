@@ -30,7 +30,13 @@
     "no-console": "error",
     "no-shadow": "off",
     "no-underscore-dangle": "off",
-    "vitest/require-mock-type-parameters": "off"
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/valid-expect": [
+      "error",
+      {
+        "maxArgs": 2
+      }
+    ]
   },
   "overrides": [
     {

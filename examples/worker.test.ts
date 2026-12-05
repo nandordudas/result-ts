@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
 import { Worker } from "node:worker_threads";
 
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { FactorialClient } from "./worker.ts";
 
@@ -17,10 +16,10 @@ describe("FactorialClient", () => {
       client.factorial(171),
       client.factorial(1.5),
     ]);
-    assert.equal(five.unwrap(), 120);
-    assert.deepEqual(negative.unwrapErr(), { type: "Negative", n: -1 });
-    assert.deepEqual(huge.unwrapErr(), { type: "Overflow", n: 171, max: 170 });
-    assert.equal(half.unwrapErr().type, "NotAnInteger");
+    expect(five.unwrap()).toBe(120);
+    expect(negative.unwrapErr()).toStrictEqual({ type: "Negative", n: -1 });
+    expect(huge.unwrapErr()).toStrictEqual({ type: "Overflow", n: 171, max: 170 });
+    expect(half.unwrapErr().type).toBe("NotAnInteger");
   });
 
   it("malformed reply → Protocol error", async () => {
@@ -28,7 +27,7 @@ describe("FactorialClient", () => {
       evalWorker(`const { parentPort } = require("node:worker_threads");
         parentPort.on("message", ({ id }) => parentPort.postMessage({ id, result: "garbage" }));`),
     );
-    assert.deepEqual((await client.factorial(3)).unwrapErr(), { type: "Protocol", received: "garbage" });
+    expect((await client.factorial(3)).unwrapErr()).toStrictEqual({ type: "Protocol", received: "garbage" });
   });
 
   it("worker crash → WorkerFailed for pending calls", async () => {
@@ -36,7 +35,7 @@ describe("FactorialClient", () => {
       evalWorker(`require("node:worker_threads").parentPort.on("message", () => { throw new Error("boom"); });`),
     );
     const e = (await client.factorial(3)).unwrapErr();
-    assert.equal(e.type, "WorkerFailed");
+    expect(e.type).toBe("WorkerFailed");
   });
 
   it("dispose → WorkerClosed for calls still in flight", async () => {
@@ -45,6 +44,6 @@ describe("FactorialClient", () => {
     );
     const pending = client.factorial(3);
     await client[Symbol.asyncDispose]();
-    assert.deepEqual((await pending).unwrapErr(), { type: "WorkerClosed" });
+    expect((await pending).unwrapErr()).toStrictEqual({ type: "WorkerClosed" });
   });
 });
