@@ -52,7 +52,8 @@
     "build": "rslib build && node scripts/size.ts",
     "bench": "vitest bench --run",
     "release": "bumpp",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "test:install": "node scripts/install-test.ts"
   },
   "devDependencies": {
     "@e18e/eslint-plugin": "^0.8.1",
