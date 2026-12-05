@@ -80,7 +80,7 @@
     "publint": "^0.3.25",
     "taze": "^21.3.0",
     "typescript": "^7.0.2",
-    "vitepress": "^1.6.4",
+    "vitepress": "2.0.0-alpha.21",
     "vitest": "^5.1.2"
   },
   "engines": {
