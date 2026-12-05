@@ -1,0 +1,98 @@
+// Compile-time checks only (run by `tsc`, never executed).
+import { Result, err, ok, type AsyncResult, type Err, type Ok } from "./result.ts";
+
+type Equal<A, B> = (<X>() => X extends A ? 1 : 2) extends <X>() => X extends B ? 1 : 2 ? true : false;
+const expectType = <T extends true>(_: T) => {};
+
+declare const num: Result<number, "nan">;
+declare const str: Result<string, "empty">;
+
+// `Result` is both a type and a value
+expectType<Equal<typeof num, Ok<number, "nan"> | Err<number, "nan">>>(true);
+expectType<Equal<ReturnType<typeof Result.ok<number>>, Result<number, never>>>(true);
+
+// narrowing
+if (num.ok) expectType<Equal<typeof num.value, number>>(true);
+else expectType<Equal<typeof num.error, "nan">>(true);
+if (num.isErr()) expectType<Equal<typeof num.error, "nan">>(true);
+
+// error types accumulate through andThen, are replaced by mapErr/orElse
+const chained = num.andThen((n): Result<string, "empty"> => (n > 0 ? ok(String(n)) : err("empty")));
+expectType<Equal<typeof chained, Result<string, "nan" | "empty">>>(true);
+expectType<Equal<ReturnType<typeof num.mapErr<Error>>, Result<number, Error>>>(true);
+expectType<Equal<ReturnType<typeof num.orElse<string, never>>, Result<number | string, never>>>(true);
+
+// ok() without a value is Result<void>
+const unit = ok();
+expectType<Equal<typeof unit, Result<void, never>>>(true);
+
+// all: tuple input keeps per-position types; errors are unioned
+const tuple = Result.all([num, str]);
+expectType<Equal<typeof tuple, Result<[number, string], "nan" | "empty">>>(true);
+
+// gen infers the union of every yielded and returned error
+const g = Result.gen(function* () {
+  const n = yield* num;
+  const s = yield* str;
+  return n > 0 ? ok(`${s}${n}`) : err("negative");
+});
+expectType<Equal<typeof g, Result<string, "nan" | "empty" | "negative">>>(true);
+
+// err keeps literal types (no `as const` needed)
+const notFound = err({ type: "NotFound", id: 1 });
+expectType<Equal<typeof notFound, Result<never, { readonly type: "NotFound"; readonly id: 1 }>>>(true);
+
+// genAsync returns a promise of the same shape
+declare const fetchNum: () => AsyncResult<number, "timeout">;
+const ga = Result.genAsync(async function* () {
+  const n = yield* await fetchNum();
+  return ok(n);
+});
+expectType<Equal<typeof ga, AsyncResult<number, "timeout">>>(true);
+
+// unwrap on a known Err is `never`
+declare const e: Err<number, string>;
+expectType<Equal<ReturnType<typeof e.unwrap>, never>>(true);
+
+// @ts-expect-error: value is not accessible before narrowing
+num.value;
+
+// ---------- higher-order type utilities ----------
+import type { ByTag, ErrOf, OkOf, TagOf } from "./result.ts";
+
+type DomainError = { type: "NotFound"; id: string } | { type: "Conflict"; version: number };
+declare const dr: Result<number, DomainError>;
+
+// OkOf / ErrOf see through functions and promises
+declare function service(id: string): AsyncResult<{ id: string }, DomainError>;
+expectType<Equal<OkOf<typeof service>, { id: string }>>(true);
+expectType<Equal<ErrOf<typeof service>, DomainError>>(true);
+expectType<Equal<ErrOf<ReturnType<typeof service>>, DomainError>>(true);
+
+// TagOf / ByTag
+expectType<Equal<TagOf<DomainError>, "NotFound" | "Conflict">>(true);
+expectType<Equal<ByTag<DomainError, "Conflict">, { type: "Conflict"; version: number }>>(true);
+expectType<Equal<TagOf<Error>, never>>(true);
+
+// catchTag removes the handled tag from the error union
+const recovered = dr.catchTag("NotFound", () => ok(0));
+expectType<Equal<typeof recovered, Result<number, { type: "Conflict"; version: number }>>>(true);
+// @ts-expect-error: unknown tag
+dr.catchTag("Nope", () => ok(0));
+
+// matchTag is exhaustive and returns the union of handler results
+declare const de: DomainError;
+const described = Result.matchTag(de, { NotFound: (e) => e.id, Conflict: (e) => e.version });
+expectType<Equal<typeof described, string | number>>(true);
+// @ts-expect-error: missing Conflict handler
+Result.matchTag(de, { NotFound: (e) => e.id });
+
+// wrap keeps parameters
+const div = Result.wrap((a: number, b: number) => a / b);
+expectType<Equal<typeof div, (a: number, b: number) => Result<number, Error>>>(true);
+const load = Result.wrapAsync(async (id: string) => ({ id }));
+expectType<Equal<typeof load, (id: string) => AsyncResult<{ id: string }, Error>>>(true);
+
+// all over a record keeps keys
+const rec = Result.all({ n: num, s: str });
+expectType<Equal<typeof rec, Result<{ n: number; s: string }, "nan" | "empty">>>(true);
