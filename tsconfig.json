@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "examples"]
+  "include": ["src", "examples", "vitest.config.ts"]
 }

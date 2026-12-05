@@ -81,8 +81,8 @@ More examples, each covered by tests:
 ## Development
 
 ```sh
-npm install
-npm run check   # tsc (strict, includes type-level tests) + node:test with 100% coverage gate
+pnpm install
+pnpm check     # tsc (strict, includes type-level tests) + vitest with 100% coverage gate
 ```
 
 Tests: `src/result.test.ts` (runtime), `src/result.type-test.ts` (compile-time), `examples/examples.test.ts`.

@@ -1,4 +1,4 @@
-import { describe, it, mock } from "node:test";
+import { describe, it, vi } from "vitest";
 import assert from "node:assert/strict";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -37,12 +37,12 @@ describe("Ok", () => {
   });
 
   it("map / andThen apply, mapErr / orElse skip", () => {
-    const onErr = mock.fn((e: string) => err(e));
+    const onErr = vi.fn((e: string) => err(e));
     assert.equal(r.map((n) => n * 2).unwrap(), 42);
     assert.equal(r.andThen((n) => parseNum(String(n + 1))).unwrap(), 22);
     assert.equal(r.mapErr((e) => e.length).unwrap(), 21);
     assert.equal(r.orElse(onErr).unwrap(), 21);
-    assert.equal(onErr.mock.callCount(), 0);
+    assert.equal(onErr.mock.calls.length, 0);
   });
 
   it("andThen propagates the inner Err", () => {
@@ -50,10 +50,10 @@ describe("Ok", () => {
   });
 
   it("inspect runs, inspectErr does not; both return the same instance", () => {
-    const seen = mock.fn();
+    const seen = vi.fn();
     assert.equal(r.inspect(seen), r);
     assert.equal(r.inspectErr(seen), r);
-    assert.deepEqual(seen.mock.calls.map((c) => c.arguments), [[21]]);
+    assert.deepEqual(seen.mock.calls, [[21]]);
   });
 
   it("match / unwrap family", () => {
@@ -90,20 +90,20 @@ describe("Err", () => {
   });
 
   it("map / andThen skip, mapErr / orElse apply", () => {
-    const onOk = mock.fn((n: number) => ok(n));
+    const onOk = vi.fn((n: number) => ok(n));
     assert.equal(r.map((n) => n * 2).unwrapErr(), "NaN: x");
     assert.equal(r.andThen(onOk).unwrapErr(), "NaN: x");
-    assert.equal(onOk.mock.callCount(), 0);
+    assert.equal(onOk.mock.calls.length, 0);
     assert.equal(r.mapErr((e) => e.length).unwrapErr(), 6);
     assert.equal(r.orElse(() => ok(0)).unwrap(), 0);
     assert.equal(r.orElse((e) => err(e.toUpperCase())).unwrapErr(), "NAN: X");
   });
 
   it("inspectErr runs, inspect does not", () => {
-    const seen = mock.fn();
+    const seen = vi.fn();
     assert.equal(r.inspect(seen), r);
     assert.equal(r.inspectErr(seen), r);
-    assert.deepEqual(seen.mock.calls.map((c) => c.arguments), [["NaN: x"]]);
+    assert.deepEqual(seen.mock.calls, [["NaN: x"]]);
   });
 
   it("match / fallbacks", () => {
@@ -224,7 +224,7 @@ describe("Result.gen", () => {
   });
 
   it("short-circuits on the first Err and skips the rest", () => {
-    const after = mock.fn();
+    const after = vi.fn();
     const r = Result.gen(function* () {
       const a = yield* parseNum("1");
       const b = yield* parseNum("nope");
@@ -232,7 +232,7 @@ describe("Result.gen", () => {
       return ok(a + b);
     });
     assert.equal(r.unwrapErr(), "NaN: nope");
-    assert.equal(after.mock.callCount(), 0);
+    assert.equal(after.mock.calls.length, 0);
   });
 
   it("disposes `using` resources and runs finally on early exit, in reverse order", () => {
@@ -329,10 +329,10 @@ describe("catchTag", () => {
   });
 
   it("is a no-op on Ok", () => {
-    const handler = mock.fn(() => ok("x"));
+    const handler = vi.fn(() => ok("x"));
     const r: Result<string, DomainError> = ok("value");
     assert.equal(r.catchTag("NotFound", handler).unwrap(), "value");
-    assert.equal(handler.mock.callCount(), 0);
+    assert.equal(handler.mock.calls.length, 0);
   });
 
   it("ignores untagged runtime values (null, primitives)", () => {

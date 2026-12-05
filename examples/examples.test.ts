@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -39,8 +39,14 @@ describe("transfer (await using + genAsync)", () => {
   });
 });
 
-describe("loadConfig (await using FileHandle + genAsync + Result.all)", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "result-ts-"));
+describe("loadConfig (await using FileHandle + genAsync + Result.all)", () => {
+  let dir = "";
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), "result-ts-"));
+  });
+  afterAll(async () => {
+    await rm(dir, { recursive: true });
+  });
   const file = async (name: string, content: string) => {
     const path = join(dir, name);
     await writeFile(path, content);
@@ -79,10 +85,6 @@ describe("loadConfig (await using FileHandle + genAsync + Result.all)", async ()
       const e = (await loadConfig(await file(`v${i}.json`, content))).unwrapErr();
       assert.equal(e.type === "Invalid" && e.field, field, content);
     }
-  });
-
-  it("cleanup", async () => {
-    await rm(dir, { recursive: true });
   });
 });
 
