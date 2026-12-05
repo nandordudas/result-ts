@@ -69,14 +69,15 @@ const tsconfig = {
 }
 
 async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
-  // A just-published version can take a minute to appear on every registry edge.
+  // A just-published version can take several minutes to appear on every registry edge
+  // (v1.0.0 took ~4 min), so wait up to 10 minutes.
   for (let i = 1; ; i++) {
     try {
       return attempt()
     } catch (error) {
-      if (i === 10) throw error
-      console.log(`  ${label}: not available yet, retrying (${i}/10)`)
-      await sleep(15_000)
+      if (i === 20) throw error
+      console.log(`  ${label}: not available yet, retrying (${i}/20)`)
+      await sleep(30_000)
     }
   }
 }
