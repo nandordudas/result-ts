@@ -14,6 +14,7 @@ export type SchemaError = { type: 'SchemaError'; issues: Issue[] }
 const toPath = (path: ReadonlyArray<PropertyKey | { key: PropertyKey }> | undefined): string =>
   (path ?? []).map(segment => String(typeof segment === 'object' ? segment.key : segment)).join('.')
 
+// #region validate
 /** Any Standard Schema (Zod, Valibot, ArkType…). Async because a schema may validate asynchronously. */
 export async function validate<S extends StandardSchemaV1>(
   schema: S,
@@ -25,6 +26,7 @@ export async function validate<S extends StandardSchemaV1>(
   }
   return ok(result.value)
 }
+// #endregion validate
 
 /** Zod, synchronous: safeParse never throws for invalid input. */
 export function fromZod<S extends z.ZodType>(schema: S, input: unknown): Result<z.output<S>, SchemaError> {

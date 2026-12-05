@@ -64,12 +64,24 @@ export default defineConfig({
       ],
       '/recipes/': [
         {
-          text: 'Recipes',
+          text: 'Backend',
           items: [
             { text: 'HTTP client', link: '/recipes/http' },
-            { text: 'Database transaction', link: '/recipes/transaction' },
+            { text: 'Validation: Zod & Valibot', link: '/recipes/validation' },
             { text: 'Form validation & controllers', link: '/recipes/forms' },
-            { text: 'Worker threads', link: '/recipes/workers' },
+            { text: 'File management', link: '/recipes/files' },
+            { text: 'Transactions with await using', link: '/recipes/transaction' },
+            { text: 'Drizzle transactions', link: '/recipes/drizzle' },
+            { text: 'Worker threads (Node)', link: '/recipes/workers' },
+          ],
+        },
+        {
+          text: 'Frontend',
+          items: [
+            { text: 'Web Workers', link: '/recipes/browser-worker' },
+            { text: 'jQuery', link: '/recipes/jquery' },
+            { text: 'Vue', link: '/recipes/vue' },
+            { text: 'React', link: '/recipes/react' },
           ],
         },
       ],
@@ -78,6 +90,7 @@ export default defineConfig({
           text: 'Reference',
           items: [
             { text: 'API', link: '/reference/api' },
+            { text: 'Cost vs. benefit', link: '/reference/cost-benefit' },
             { text: 'Type utilities', link: '/reference/types' },
             { text: 'Performance', link: '/reference/performance' },
             { text: 'Compatibility', link: '/reference/compatibility' },

@@ -78,7 +78,7 @@ const message = r.match({
 })
 ```
 
-More examples, each covered by tests:
+More examples, each covered by tests (walkthroughs on the [docs site](https://nandordudas.github.io/result-ts/recipes/http)):
 
 - [`examples/transfer.ts`](examples/transfer.ts): transaction with `await using`, `catchTag` recovery, types read with `OkOf` / `ErrOf`
 - [`examples/config.ts`](examples/config.ts): file loading with an auto-closed `FileHandle`, JSON parsing, validation with `Result.all`
@@ -86,6 +86,11 @@ More examples, each covered by tests:
 - [`examples/http.ts`](examples/http.ts): `fetch` with `AbortSignal.timeout`/`any`, tagged HTTP errors, decoding unknown JSON, retries chosen by error type
 - [`examples/signup.ts`](examples/signup.ts): validation → service → controller layers; fail-fast vs collect-all form errors; errors mapped to HTTP statuses with `matchTag`
 - [`examples/worker.ts`](examples/worker.ts): Results across `worker_threads` (`toJSON` → `isJSON` → `fromJSON`), `Promise.withResolvers` to match replies to requests, `await using` for the worker
+- [`examples/validation.ts`](examples/validation.ts): Zod and Valibot through one Standard Schema adapter, plus sync `fromZod` / `fromValibot`
+- [`examples/files.ts`](examples/files.ts): errno codes as tagged errors, atomic writes with a self-removing `await using` temp file
+- [`examples/drizzle.ts`](examples/drizzle.ts): Drizzle transactions where `Ok` commits and `Err` rolls back (tested on PGlite)
+- [`examples/browser/`](examples/browser): typed Web Worker RPC with timeouts, and jQuery `$.ajax` as a `Result`
+- [`examples/vue/`](examples/vue) and [`examples/react/`](examples/react): a composable and a hook that keep stale responses out of the UI
 
 ## API
 

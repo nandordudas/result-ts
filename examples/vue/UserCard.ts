@@ -21,6 +21,7 @@ export const fetchUser: FetchUser = async id =>
     (): UserError => ({ type: 'Network' }),
   ).then(r => r.andThen(inner => inner))
 
+// #region component
 export const UserCard = defineComponent({
   props: {
     id: { type: Number, required: true },
@@ -42,3 +43,4 @@ export const UserCard = defineComponent({
     }
   },
 })
+// #endregion component

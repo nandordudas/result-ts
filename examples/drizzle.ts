@@ -23,6 +23,7 @@ export type TransferError =
   | { type: 'InvalidAmount'; amount: number }
   | { type: 'Database'; cause: unknown }
 
+// #region bridge
 /**
  * Runs `body` in a transaction. Ok → commit; Err → rollback and return the Err;
  * a thrown driver error → rollback and { type: 'Database' }.
@@ -46,12 +47,14 @@ export async function inTransaction<T, E>(
   )
   return failed ?? committed
 }
+// #endregion bridge
 
 const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inferSelect, TransferError> => {
   const [row] = await tx.select().from(accounts).where(eq(accounts.id, id))
   return row ? ok(row) : err({ type: 'AccountNotFound', id })
 }
 
+// #region transfer
 export function transfer(db: Db, from: string, to: string, amount: number) {
   return inTransaction(db, tx =>
     Result.genAsync(async function* () {
@@ -73,3 +76,4 @@ export function transfer(db: Db, from: string, to: string, amount: number) {
     }),
   )
 }
+// #endregion transfer

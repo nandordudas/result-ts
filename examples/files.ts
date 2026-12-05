@@ -15,6 +15,7 @@ export type FileError =
   | { type: 'InvalidJson'; path: string; message: string }
   | { type: 'Io'; path: string; code: string }
 
+// #region errno
 /** Maps a thrown Node.js fs error to a tagged FileError. */
 export function toFileError(path: string) {
   return (thrown: unknown): FileError => {
@@ -34,6 +35,7 @@ export function toFileError(path: string) {
     }
   }
 }
+// #endregion errno
 
 export const readText = (path: string): AsyncResult<string, FileError> =>
   Result.fromAsync(() => readFile(path, 'utf8'), toFileError(path))
@@ -48,6 +50,7 @@ export function readJson(path: string): AsyncResult<unknown, FileError> {
   })
 }
 
+// #region atomic
 /** A temp file that deletes itself unless it was committed (renamed into place). */
 class TempFile implements AsyncDisposable {
   readonly path: string
@@ -76,6 +79,7 @@ export function writeAtomic(path: string, content: string): AsyncResult<{ path: 
     return ok({ path, bytes: Buffer.byteLength(content) })
   })
 }
+// #endregion atomic
 
 /** Copies only when the target does not exist yet. */
 export function copyNew(from: string, to: string): AsyncResult<void, FileError> {

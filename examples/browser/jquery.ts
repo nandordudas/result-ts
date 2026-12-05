@@ -12,6 +12,7 @@ export type AjaxError =
 
 export type User = { id: number; name: string }
 
+// #region getJson
 const toAjaxError = (thrown: unknown): AjaxError => {
   const status = (thrown as JQuery.jqXHR | undefined)?.status ?? 0
   if (status === 0) return { type: 'Network' }
@@ -20,7 +21,9 @@ const toAjaxError = (thrown: unknown): AjaxError => {
 
 export const getJson = <T>(url: string): AsyncResult<T, AjaxError> =>
   Result.fromAsync(() => $.ajax({ url, dataType: 'json' }) as PromiseLike<T>, toAjaxError)
+// #endregion getJson
 
+// #region render
 export function renderUser($root: JQuery, result: Result<User, AjaxError>): void {
   $root.empty().append(
     result.match({
@@ -36,6 +39,7 @@ export function renderUser($root: JQuery, result: Result<User, AjaxError>): void
     }),
   )
 }
+// #endregion render
 
 export async function loadUser($root: JQuery, id: number): Promise<void> {
   $root.text('Loading…')

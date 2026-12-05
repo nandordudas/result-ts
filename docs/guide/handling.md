@@ -26,6 +26,21 @@ The result type is the union of both handlers' return types. For tagged errors, 
 `unwrap()` turns an expected failure back into an exception. Use it in tests, scripts, and places where an `Err` really is a bug — and prefer `expect(message)` so the crash explains _why_ it should not have happened. They throw `UnwrapError` with the payload as `cause`.
 :::
 
+## Early return
+
+In a function that returns a `Result` of a **different** success type, return a fresh `Err`:
+
+```ts
+function total(body: string): Result<number, OrderError> {
+  const order = parse(body) // Result<Order, OrderError>
+  if (!order.ok) return err(order.error) // ✅ Err<never, OrderError>
+  // if (!order.ok) return order          // ✗ Err<Order, …> is not Result<number, …>
+  return ok(order.value.quantity * order.value.unitPrice)
+}
+```
+
+`Result.gen` does this for you with `yield*`.
+
 ## Choosing
 
 | You need…               | Use                                      |

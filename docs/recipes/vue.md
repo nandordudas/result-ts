@@ -1,0 +1,30 @@
+# Vue
+
+A composable that runs any `AsyncResult` function and exposes its state reactively. Responses from superseded runs are dropped, so quick successive calls never show stale data.
+
+<<< @/../examples/vue/useAsyncResult.ts
+
+## In a component
+
+<<< @/../examples/vue/UserCard.ts#component
+
+In a `.vue` single-file component the template reads the same refs:
+
+```vue
+<script setup lang="ts">
+const props = defineProps<{ id: number }>()
+const { state, data, error, run } = useAsyncResult(fetchUser)
+onMounted(() => run(props.id))
+</script>
+
+<template>
+  <p v-if="state.status !== 'done'">Loading…</p>
+  <p v-else-if="data">{{ data.name }}</p>
+  <p v-else-if="error?.type === 'NotFound'">No user #{{ error.id }}</p>
+  <p v-else>Offline — try again</p>
+</template>
+```
+
+## Source
+
+Tested in happy-dom in [`examples/vue/vue.test.ts`](https://github.com/nandordudas/result-ts/blob/main/examples/vue/vue.test.ts), including the stale-response case.

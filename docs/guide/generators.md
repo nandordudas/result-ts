@@ -37,10 +37,10 @@ When an `Err` ends the body, the driver closes the generator with `return()`. A 
 
 ## When to use which
 
-| Style                 | Best for                                                | Cost (see [Performance](/reference/performance)) |
-| --------------------- | ------------------------------------------------------- | ------------------------------------------------ |
-| `Result.gen`          | 3+ dependent steps, conditions between steps, resources | ~10× slower than `andThen` (generator overhead)  |
-| `andThen` chain       | 1–2 steps, pipelines                                    | fastest composition                              |
-| `if (!r.ok) return r` | hot loops                                               | fastest overall                                  |
+| Style                            | Best for                                                | Cost (see [Performance](/reference/performance)) |
+| -------------------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| `Result.gen`                     | 3+ dependent steps, conditions between steps, resources | ~10× slower than `andThen` (generator overhead)  |
+| `andThen` chain                  | 1–2 steps, pipelines                                    | fastest composition                              |
+| `if (!r.ok) return err(r.error)` | hot loops                                               | fastest overall                                  |
 
 All three produce identical results; choose for readability first and optimize measured hot paths.
