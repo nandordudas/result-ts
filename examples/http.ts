@@ -1,0 +1,85 @@
+// HTTP client: every failure mode is a tagged error in the signature, not a surprise exception.
+// Shows: fromAsync around fetch, AbortSignal.timeout/any, Result.try for parsing,
+// decoding unknown JSON into a typed value, and a generic retry helper driven by the error type.
+import { setTimeout as sleep } from "node:timers/promises";
+import { Result, err, ok, type AsyncResult } from "../src/result.ts";
+
+export type HttpError =
+  | { type: "Network"; url: string; cause: unknown }
+  | { type: "Timeout"; url: string; ms: number }
+  | { type: "HttpStatus"; url: string; status: number }
+  | { type: "InvalidJson"; url: string; message: string };
+
+export type DecodeError = { type: "Decode"; path: string; expected: string };
+
+export type GetJsonOptions = { timeoutMs?: number; signal?: AbortSignal };
+
+export function getJson(url: string, { timeoutMs = 5_000, signal }: GetJsonOptions = {}): AsyncResult<unknown, HttpError> {
+  // One deadline for the whole exchange (headers + body), optionally linked to the caller's signal.
+  const deadline = AbortSignal.timeout(timeoutMs);
+  const combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
+  const failure = (cause: unknown): HttpError =>
+    deadline.aborted ? { type: "Timeout", url, ms: timeoutMs } : { type: "Network", url, cause };
+
+  return Result.genAsync(async function* () {
+    const res = yield* await Result.fromAsync(() => fetch(url, { signal: combined }), failure);
+    if (!res.ok) {
+      await res.body?.cancel(); // free the connection; the body is not needed
+      return err({ type: "HttpStatus", url, status: res.status });
+    }
+    const text = yield* await Result.fromAsync(() => res.text(), failure);
+    return Result.try(
+      () => JSON.parse(text) as unknown,
+      (e): HttpError => ({ type: "InvalidJson", url, message: (e as Error).message }),
+    );
+  });
+}
+
+// ---------- decoding: unknown → typed ----------
+
+export type User = { id: number; name: string; email: string };
+
+const field = <T>(obj: Record<string, unknown>, key: string, check: (v: unknown) => v is T, expected: string) =>
+  check(obj[key]) ? ok(obj[key]) : err<DecodeError>({ type: "Decode", path: `$.${key}`, expected });
+
+const isNumber = (v: unknown): v is number => typeof v === "number";
+const isString = (v: unknown): v is string => typeof v === "string";
+
+export function decodeUser(json: unknown): Result<User, DecodeError> {
+  if (typeof json !== "object" || json === null) return err({ type: "Decode", path: "$", expected: "object" });
+  const obj = json as Record<string, unknown>;
+  return Result.all({
+    id: field(obj, "id", isNumber, "number"),
+    name: field(obj, "name", isString, "string"),
+    email: field(obj, "email", isString, "string"),
+  });
+}
+
+export const getUser = async (baseUrl: string, id: number, options?: GetJsonOptions) =>
+  (await getJson(`${baseUrl}/users/${id}`, options)).andThen(decodeUser);
+//  ^? Promise<Result<User, HttpError | DecodeError>>
+
+// ---------- retry ----------
+
+export type RetryOptions<E> = {
+  retries: number;
+  baseDelayMs: number;
+  /** Only errors this returns true for are retried; everything else is returned immediately. */
+  isRetryable: (error: E) => boolean;
+};
+
+/** Retries with exponential backoff (base, 2×base, 4×base, …). Returns the last Result. */
+export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options: RetryOptions<E>): AsyncResult<T, E> {
+  let result = await attempt();
+  for (let i = 0; i < options.retries && result.isErr() && options.isRetryable(result.error); i++) {
+    await sleep(options.baseDelayMs * 2 ** i);
+    result = await attempt();
+  }
+  return result;
+}
+
+/** Transient failures: network, timeout, 5xx and 429. Client errors and bad payloads are final. */
+export const isTransient = (e: HttpError | DecodeError): boolean =>
+  e.type === "Network" ||
+  e.type === "Timeout" ||
+  (e.type === "HttpStatus" && (e.status >= 500 || e.status === 429));

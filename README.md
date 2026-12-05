@@ -51,6 +51,9 @@ More examples, each covered by tests:
 - [`examples/transfer.ts`](examples/transfer.ts): transaction with `await using`, `catchTag` recovery, types read with `OkOf` / `ErrOf`
 - [`examples/config.ts`](examples/config.ts): file loading with an auto-closed `FileHandle`, JSON parsing, validation with `Result.all`
 - [`examples/resources.ts`](examples/resources.ts): opening several resources with `DisposableStack` + `stack.move()`, plus a scoped span with `using`
+- [`examples/http.ts`](examples/http.ts): `fetch` with `AbortSignal.timeout`/`any`, tagged HTTP errors, decoding unknown JSON, retries chosen by error type
+- [`examples/signup.ts`](examples/signup.ts): validation → service → controller layers; fail-fast vs collect-all form errors; errors mapped to HTTP statuses with `matchTag`
+- [`examples/worker.ts`](examples/worker.ts): Results across `worker_threads` (`toJSON` → `isJSON` → `fromJSON`), `Promise.withResolvers` to match replies to requests, `await using` for the worker
 
 ## API
 
