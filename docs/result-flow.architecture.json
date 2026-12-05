@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "result-ts: how a value becomes a handled Result",
+    "subtitle": "Expected failures travel as typed Err values; defects keep throwing",
+    "output": ".archify/architecture-result-flow-20261205-150749/result-flow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-ts.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "a9150fdea66622bcf41070d5f34414f655fc0293"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Your code"
+        },
+        "backend": {
+          "label": "result-ts API"
+        },
+        "database": {
+          "label": "Disposable resources"
+        },
+        "messagebus": {
+          "label": "Serialization boundary"
+        },
+        "external": {
+          "label": "Third-party code"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "throwing",
+      "type": "external",
+      "label": "Throwing code",
+      "sublabel": "fetch, JSON.parse, drivers",
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 30,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "interop",
+      "type": "backend",
+      "label": "Interop",
+      "sublabel": "Result.try \u00b7 fromAsync \u00b7 wrap",
+      "explanation": "Catches a throw or rejection and maps it to a typed error with the caller's mapper; the default mapper keeps Error instances and wraps anything else.",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 313,
+          "end_line": 366
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "frontend",
+      "label": "Your function",
+      "sublabel": "return ok(v) / err({ type })",
+      "explanation": "Domain code returns ok or err directly; err keeps literal types, so tagged errors need no as const.",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 259,
+          "end_line": 268
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "type": "backend",
+      "label": "Result<T, E>",
+      "sublabel": "Ok | Err classes",
+      "tag": "brand: Symbol.for",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 98,
+          "end_line": 174
+        },
+        {
+          "path": "src/result.ts",
+          "line": 176,
+          "end_line": 252
+        }
+      ]
+    },
+    {
+      "id": "compose",
+      "type": "backend",
+      "label": "Combinators",
+      "sublabel": "map \u00b7 andThen \u00b7 Result.all",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 376,
+          "end_line": 398
+        }
+      ]
+    },
+    {
+      "id": "gen",
+      "type": "backend",
+      "label": "Result.gen / genAsync",
+      "sublabel": "yield* unwraps, first Err exits",
+      "explanation": "On the first Err the driver closes the generator with return(), so finally blocks run and using / await using resources are disposed before the Err is returned. Exceptions from the body are not caught.",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 403,
+          "end_line": 437
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "type": "database",
+      "label": "Resources",
+      "sublabel": "using / await using",
+      "explanation": "Transactions, file handles and connections declared in a gen body are disposed in reverse order on every exit path.",
+      "sources": [
+        {
+          "path": "examples/transfer.ts",
+          "line": 69,
+          "end_line": 69
+        },
+        {
+          "path": "examples/resources.ts",
+          "line": 30,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "handle",
+      "type": "frontend",
+      "label": "Handle",
+      "sublabel": "match \u00b7 matchTag \u00b7 catchTag",
+      "explanation": "matchTag is exhaustive over the error's type tags; catchTag recovers one tag and removes it from the error type.",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 294,
+          "end_line": 300
+        },
+        {
+          "path": "src/result.ts",
+          "line": 208,
+          "end_line": 214
+        }
+      ]
+    },
+    {
+      "id": "wire",
+      "type": "messagebus",
+      "label": "JSON / worker boundary",
+      "sublabel": "toJSON \u2192 isJSON \u2192 fromJSON",
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 283,
+          "end_line": 286
+        },
+        {
+          "path": "src/result.ts",
+          "line": 449,
+          "end_line": 453
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "throws",
+      "from": "throwing",
+      "to": "interop",
+      "label": "throw / reject"
+    },
+    {
+      "id": "wrapped",
+      "from": "interop",
+      "to": "result",
+      "label": "err(mapper(e))",
+      "variant": "emphasis"
+    },
+    {
+      "id": "returns",
+      "from": "domain",
+      "to": "result",
+      "label": "ok / err",
+      "variant": "emphasis"
+    },
+    {
+      "id": "chain",
+      "from": "result",
+      "to": "compose",
+      "label": "chain"
+    },
+    {
+      "id": "yield",
+      "from": "result",
+      "to": "gen",
+      "label": "yield*"
+    },
+    {
+      "id": "dispose",
+      "from": "gen",
+      "to": "resources",
+      "label": "dispose on exit",
+      "variant": "dashed"
+    },
+    {
+      "id": "composed",
+      "from": "compose",
+      "to": "handle",
+      "label": "Result"
+    },
+    {
+      "id": "generated",
+      "from": "gen",
+      "to": "handle",
+      "label": "Result"
+    },
+    {
+      "id": "serialize",
+      "from": "result",
+      "to": "wire",
+      "label": "plain form",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Expected failure \u2192 Err",
+      "items": ["Tagged plain objects: { type: 'NotFound', \u2026 }", "Visible in the signature: ErrOf<typeof fn>"]
+    },
+    {
+      "dot": "rose",
+      "title": "Defect \u2192 throw",
+      "items": ["gen and combinators never catch exceptions", "unwrap / assertOk throw UnwrapError"]
+    },
+    {
+      "dot": "cyan",
+      "title": "Runtime",
+      "items": ["One ESM file for Node and browsers", "\u22481.9 kB gzip, no dependencies"]
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # result-ts
 
+[![npm](https://img.shields.io/npm/v/@nandordudas/result-ts?color=10b981)](https://www.npmjs.com/package/@nandordudas/result-ts)
+[![Unit Test](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml/badge.svg)](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml)
+[![bundle size](https://img.shields.io/bundlejs/size/@nandordudas/result-ts)](https://bundlejs.com/?q=@nandordudas/result-ts)
+[![license](https://img.shields.io/npm/l/@nandordudas/result-ts)](./LICENSE)
+
 Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
 - `Ok` / `Err` classes. Methods work on a `Result` without narrowing, and `if (r.ok)` still narrows.
@@ -10,6 +15,14 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - No runtime dependencies. About 1.9 kB gzip (1.4 kB minified). One ESM file for Node and browsers.
 - The source uses only erasable syntax, so Node runs it directly with type stripping (no build step needed in development).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/result-flow-light.svg">
+  <img alt="How a value becomes a handled Result: throwing code goes through Interop (Result.try, fromAsync, wrap) and your own functions return ok or err; both produce Result&lt;T, E&gt;, which flows through combinators or Result.gen (disposing using resources on early exit) to handling with match, matchTag and catchTag, or crosses JSON and worker boundaries as a plain object." src="./docs/result-flow-light.svg" width="574">
+</picture>
+
+Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/result-flow.architecture.json`](./docs/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
+
 ## Requirements
 
 - **Node.js ≥ 24.** ESM only; `require()` of the package works on Node ≥ 22.12.
@@ -19,23 +32,19 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 ## Install
 
 ```sh
-pnpm add result-ts   # private for now: install from git or a workspace
+pnpm add @nandordudas/result-ts
 ```
 
 ```ts
-import { err, ok, Result } from 'result-ts' // dist/result.js + dist/result.d.ts
+import { err, ok, Result } from '@nandordudas/result-ts' // dist/result.js + dist/result.d.ts
 ```
 
 Without a bundler, `dist/result.min.js` (the `unpkg` / `jsdelivr` entry) works as `<script type="module">`.
 
-## Agent skill
-
-`skills/result-ts/` is an agent skill with the library's conventions (expected failures vs defects, tagged errors, boundaries, gotchas) plus recipes. It is included in the npm package. To use it, symlink or copy it into a project's `.claude/skills/`, as this repository does.
-
 ## Example
 
 ```ts
-import { Result, err, ok, type AsyncResult } from './src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
 
 type TransferError =
   | { type: 'AccountNotFound'; id: string }
@@ -105,7 +114,7 @@ More examples, each covered by tests:
 
 ```sh
 pnpm install
-pnpm check   # fmt:check → lint → typecheck → build → test (100% coverage gate) → size budget
+pnpm check   # lint (oxfmt --check + oxlint) → typecheck → build (+ size budget) → test (100% coverage gate)
 pnpm bench   # vitest benchmarks (bench/)
 ```
 
@@ -119,9 +128,24 @@ pnpm bench   # vitest benchmarks (bench/)
 
 ESLint itself is not used: typescript-eslint needs the TypeScript JS API, which TypeScript 7 no longer ships. VS Code settings and recommended extensions are in `.vscode/`.
 
+## Release
+
+CI and releases use [sxzz/workflows](https://github.com/sxzz/workflows):
+
+- `unit-test.yml` runs `typecheck`, `lint`, `build` and `test` on Ubuntu and Windows with Node 24 and 26, for every push and pull request to `main`.
+- `release.yml` runs when a `v*` tag is pushed. It writes the GitHub release notes from conventional commits ([changelogithub](https://github.com/antfu/changelogithub)), then builds and publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, with provenance, no npm token stored in GitHub).
+
+```sh
+pnpm release   # bumpp: choose the version, commit, tag v<version> and push → release.yml publishes
+```
+
 ## Prior art
 
 - [typescript-result](https://github.com/everweij/typescript-result): a published, battle-tested package with the same core idea (generators, `Result.wrap` / `Result.try`). Its `AsyncResult` can be chained without awaiting each step, and its `match().when(ErrorClass, …)` handles errors that are `Error` subclasses. Use it if you want a maintained npm package.
 - [neverthrow](https://github.com/supermacro/neverthrow), [Effect](https://effect.website): Effect's tagged errors inspired `catchTag`.
 
 This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source.
+
+## License
+
+[MIT](./LICENSE) © Nandor Dudas
