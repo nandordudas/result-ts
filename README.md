@@ -56,24 +56,27 @@ More examples, each covered by tests:
 
 | | |
 |---|---|
-| **Create** | `ok(value)`, `ok()`, `err(error)` (keeps literal types), `Result.fromJSON(json)` |
-| **Check** | `r.ok`, `r.isOk()`, `r.isErr()`, `Result.is(x)` |
+| **Create** | `ok(value)`, `ok()`, `err(error)` (keeps literal types), `Result.fromJSON(json)` (checks the shape, throws `TypeError` if malformed) |
+| **Check** | `r.ok`, `r.isOk()`, `r.isErr()`, `x instanceof Ok`, `Result.is(x)`, `isTagged(error, tag)` |
+| **Assert** | `assertOk(r, msg?)`, `assertErr(r, msg?)`: TypeScript assertion functions that throw `UnwrapError` and narrow `r` afterwards |
 | **Transform** | `map`, `mapErr`, `andThen`, `orElse`, `catchTag(tag, f)` |
 | **Side effects** | `inspect`, `inspectErr` |
 | **Extract** | `match({ ok, err })`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect(msg)`, `unwrapErr` (the last three throw `UnwrapError`, with the payload as `cause`) |
 | **Throwing code** | `Result.try(f, onThrow?)`, `Result.fromAsync(f, onReject?)`, `Result.wrap(fn, onThrow?)`, `Result.wrapAsync(fn, onReject?)` |
 | **Collections** | `Result.all(tuple \| iterable \| record)`: the first `Err`, or all values in the input's shape |
 | **Do-notation** | `Result.gen(function* () {...})`, `Result.genAsync(async function* () {...})` |
-| **Tagged errors** | `Result.matchTag(error, handlers)`, `TagOf<E>`, `ByTag<E, K>` |
+| **Tagged errors** | `Result.matchTag(error, handlers)`, `isTagged(error, tag)`, `TagOf<E>`, `ByTag<E, K>` |
+| **Serialization** | `r.toJSON()`, `Result.fromJSON(json)`, `isResultJSON(x)` / `Result.isJSON(x)` |
 | **Types** | `Result<T, E>`, `AsyncResult<T, E>`, `OkOf<X>`, `ErrOf<X>`, `ResultJSON<T, E>` |
 
 ## Rules of thumb
 
 - **Expected failures → `Err`. Bugs → throw.** `gen`, `genAsync` and the combinators don't catch exceptions.
 - **Use plain objects as errors, tagged with a `type` field.** `JSON.stringify` turns an `Error` into `{}`, so logging a Result that holds one loses the message.
-- **Convert at process boundaries.** Class instances don't survive JSON, `structuredClone` or `postMessage`; use `r.toJSON()` and `Result.fromJSON()`.
+- **Convert at process boundaries.** Class instances don't survive JSON, `structuredClone` or `postMessage`; use `r.toJSON()` and `Result.fromJSON()`. `fromJSON` checks only the `{ ok, value | error }` shape; validate the payload yourself if it comes from an untrusted source.
 - **Don't `yield*` inside `finally`**: cleanup would stop partway, so `gen` throws instead.
-- **`instanceof` needs a single copy of this module.** With two copies (e.g. in a monorepo), `Result.is` and `instanceof` don't recognise each other's results.
+- **`instanceof` works across module copies.** Instances carry a `Symbol.for("result-ts.Result@1")` brand (non-enumerable, on the prototype) and `Ok` / `Err` define `Symbol.hasInstance`, so results from a duplicate install are still recognised. A future major version will change the brand.
+- **Assertion functions need a declared target.** `assertOk(r)` works; calling an assertion through an object without an explicit type annotation (e.g. `const helpers = { assertOk }`) is a TypeScript error (TS2775), so they are exported as standalone functions.
 
 ## Development
 
