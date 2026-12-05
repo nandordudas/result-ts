@@ -1,0 +1,45 @@
+# Tagged errors
+
+A **tagged error** is a plain object whose `type` field is a string literal. A union of them describes every way an operation can fail:
+
+<<< @/snippets/tagged-errors.ts#define
+
+## `matchTag` — exhaustive handling {#matchtag}
+
+<<< @/snippets/tagged-errors.ts#matchTag{4-6}
+
+- One handler per variant, each receiving the **narrowed** member (`e.reason`, `e.missing`, …).
+- The return type is the union of the handlers' return types.
+- **Exhaustive**: forget a variant, or add one to `PaymentError` later, and every `matchTag` over it stops compiling:
+
+```ts
+Result.matchTag(e, {
+  CardDeclined: e => 402,
+  InsufficientFunds: e => 402,
+}) // [!code error]
+// ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
+```
+
+## `catchTag` — recover one variant {#catchtag}
+
+<<< @/snippets/tagged-errors.ts#catchTag{2,3}
+
+The handled tag is **removed from the error type**. Downstream code no longer has to consider it — the compiler proves it cannot happen.
+
+## `isTagged` — narrow in plain code
+
+<<< @/snippets/tagged-errors.ts#isTagged
+
+## Type utilities
+
+| Type               | Meaning                                         |
+| ------------------ | ----------------------------------------------- |
+| `TagOf<E>`         | the union of `type` literals of `E`             |
+| `ByTag<E, K>`      | the member(s) of `E` with `type: K`             |
+| `ErrOf<typeof fn>` | the error type of a function, promise or result |
+
+See [Type utilities](/reference/types).
+
+::: info The discriminant is `type`
+`matchTag`, `catchTag` and `isTagged` read the `type` field. Errors without it are simply not matched by tag (and `TagOf` is `never`).
+:::

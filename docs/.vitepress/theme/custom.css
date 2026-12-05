@@ -1,0 +1,58 @@
+/* Brand: the emerald of the architecture diagram (Ok) with a rose accent (Err). */
+:root {
+  --vp-c-brand-1: #059669;
+  --vp-c-brand-2: #10b981;
+  --vp-c-brand-3: #34d399;
+  --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #10b981 30%, #0ea5e9 70%, #f43f5e);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #10b98155 50%, #0ea5e955 50%);
+  --vp-home-hero-image-filter: blur(56px);
+
+  --vp-custom-block-tip-border: var(--vp-c-brand-2);
+}
+
+.dark {
+  --vp-c-brand-1: #34d399;
+  --vp-c-brand-2: #10b981;
+  --vp-c-brand-3: #059669;
+}
+
+/* Light/dark variants of the same picture (the archify diagram exports). */
+.dark .only-light,
+html:not(.dark) .only-dark {
+  display: none;
+}
+
+.diagram {
+  margin: 2rem auto 0;
+  max-width: 620px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.35);
+}
+
+.diagram img {
+  width: 100%;
+  display: block;
+}
+
+.home-section {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 3rem 24px 0;
+}
+
+.home-section h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/* The overview diagram reads best near its natural width. */
+.home-section .archify {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}

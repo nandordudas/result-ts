@@ -13,7 +13,19 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // Docs snippets import the package by name, as users do; resolve it to the source.
+    "paths": { "@nandordudas/result-ts": ["./src/result.ts"] }
   },
-  "include": ["src", "examples", "scripts", "test", "bench", "vitest.config.ts", "rslib.config.ts"]
+  "include": [
+    "src",
+    "examples",
+    "scripts",
+    "test",
+    "bench",
+    "docs/snippets",
+    "docs/.vitepress",
+    "vitest.config.ts",
+    "rslib.config.ts"
+  ]
 }

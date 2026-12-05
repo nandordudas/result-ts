@@ -13,7 +13,7 @@
     "typescript",
     "using"
   ],
-  "homepage": "https://github.com/nandordudas/result-ts#readme",
+  "homepage": "https://nandordudas.github.io/result-ts/",
   "bugs": {
     "url": "https://github.com/nandordudas/result-ts/issues"
   },
@@ -56,7 +56,10 @@
     "test:install": "node scripts/install-test.ts",
     "deps": "taze major",
     "deps:update": "taze major --write --interactive --install",
-    "lint:pkg": "publint && attw --pack . --profile esm-only"
+    "lint:pkg": "publint && attw --pack . --profile esm-only",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -77,6 +80,7 @@
     "publint": "^0.3.25",
     "taze": "^21.3.0",
     "typescript": "^7.0.2",
+    "vitepress": "^1.6.4",
     "vitest": "^5.1.2"
   },
   "engines": {

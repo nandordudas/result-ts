@@ -1,0 +1,46 @@
+# Generators (do-notation)
+
+Real operations have several steps that each can fail. With combinators the nesting grows with every dependent step:
+
+<<< @/snippets/generators.ts#chain
+
+`Result.gen` runs a generator function and lets you write the same logic top to bottom:
+
+<<< @/snippets/generators.ts#gen{3,4}
+
+## How `yield*` works
+
+- `yield* ok(value)` **evaluates to `value`** immediately — the generator does not even suspend.
+- `yield* err(e)` hands the `Err` to the driver, which **stops the generator** and makes `Result.gen` return that `Err`.
+- The body's own `return` must be a `Result` (`ok(…)` or `err(…)`), which becomes the final result.
+- The error type is inferred as the union of every yielded and returned error.
+
+It is Rust's `?` operator, spelled `yield*`.
+
+<ArchifyDiagram name="gen" title="Result.gen: how one call runs" :height="560" />
+
+## Async: `Result.genAsync`
+
+<<< @/snippets/generators.ts#genAsync{2,3}
+
+Use `yield* await promiseOfResult` for async steps; synchronous results work with plain `yield*` in the same body.
+
+## Rules
+
+::: warning Exceptions are not caught
+`gen` / `genAsync` only handle `Err` values. A `throw` inside the body propagates unchanged — it is a defect, not an expected failure. Wrap throwing APIs with [`Result.try` / `fromAsync`](./interop).
+:::
+
+::: danger Do not `yield*` inside `finally`
+When an `Err` ends the body, the driver closes the generator with `return()`. A `yield*` in a `finally` block would suspend cleanup halfway, so `gen` throws instead. Put cleanup in [`using` declarations](./resources).
+:::
+
+## When to use which
+
+| Style                 | Best for                                                | Cost (see [Performance](/reference/performance)) |
+| --------------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| `Result.gen`          | 3+ dependent steps, conditions between steps, resources | ~10× slower than `andThen` (generator overhead)  |
+| `andThen` chain       | 1–2 steps, pipelines                                    | fastest composition                              |
+| `if (!r.ok) return r` | hot loops                                               | fastest overall                                  |
+
+All three produce identical results; choose for readability first and optimize measured hot paths.

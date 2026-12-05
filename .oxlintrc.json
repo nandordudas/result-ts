@@ -718,6 +718,13 @@
       "rules": {
         "antfu/no-import-dist": "off"
       }
+    },
+    {
+      "files": ["docs/snippets/**"],
+      "rules": {
+        "no-unused-expressions": "off",
+        "antfu/no-top-level-await": "off"
+      }
     }
   ]
 }

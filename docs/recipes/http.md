@@ -1,0 +1,18 @@
+# HTTP client
+
+A `fetch` wrapper where every failure mode is a tagged error in the signature: network, timeout, HTTP status, invalid JSON, and decoding. A generic `withRetry` retries only what is transient.
+
+<ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" :height="640" />
+
+## Highlights
+
+- One `AbortSignal.timeout` deadline covers headers **and** body; `AbortSignal.any` links the caller's signal. The rejection mapper tells `Timeout` from `Network` by checking `deadline.aborted`.
+- A non-2xx response cancels its body (frees the connection) and becomes `HttpStatus`.
+- `decodeUser` turns `unknown` JSON into a typed `User` with `Result.all` over a record.
+- `withRetry` is generic over the error type; the policy (`isTransient`) is a plain predicate over the tagged union.
+
+## Source
+
+The complete example, tested against a local HTTP server in [`examples/http.test.ts`](https://github.com/nandordudas/result-ts/blob/main/examples/http.test.ts):
+
+<<< @/../examples/http.ts
