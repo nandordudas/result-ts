@@ -1,25 +1,25 @@
 // Size budget for the published files. Fails (exit 1) when a file exceeds its budget.
 // Run after `pnpm build`.
-import { readFileSync } from "node:fs";
-import { brotliCompressSync, gzipSync } from "node:zlib";
+import { readFileSync } from 'node:fs'
+import { brotliCompressSync, gzipSync } from 'node:zlib'
 
 const budgets = {
-  "dist/result.js": 2_200, // gzip bytes
-  "dist/result.min.js": 1_600,
-} as const;
+  'dist/result.js': 2_200, // gzip bytes
+  'dist/result.min.js': 1_600,
+} as const
 
-const kb = (n: number) => `${(n / 1024).toFixed(2)} kB`;
-let failed = false;
+const kb = (n: number) => `${(n / 1024).toFixed(2)} kB`
+let failed = false
 
 for (const [file, budget] of Object.entries(budgets)) {
-  const source = readFileSync(file);
-  const gzip = gzipSync(source, { level: 9 }).length;
-  const brotli = brotliCompressSync(source).length;
-  const ok = gzip <= budget;
-  failed ||= !ok;
+  const source = readFileSync(file)
+  const gzip = gzipSync(source, { level: 9 }).length
+  const brotli = brotliCompressSync(source).length
+  const ok = gzip <= budget
+  failed ||= !ok
   console.log(
-    `${ok ? "✓" : "✗"} ${file.padEnd(20)} raw ${kb(source.length).padStart(9)}  gzip ${kb(gzip).padStart(9)}  brotli ${kb(brotli).padStart(9)}  (budget ${kb(budget)} gzip)`,
-  );
+    `${ok ? '✓' : '✗'} ${file.padEnd(20)} raw ${kb(source.length).padStart(9)}  gzip ${kb(gzip).padStart(9)}  brotli ${kb(brotli).padStart(9)}  (budget ${kb(budget)} gzip)`,
+  )
 }
 
-if (failed) process.exitCode = 1;
+if (failed) process.exitCode = 1

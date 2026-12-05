@@ -1,550 +1,552 @@
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { copyFile, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from 'vitest'
 
-import type * as ResultModule from "./result.ts";
-import { Err, Ok, Result, UnwrapError, assertErr, assertOk, err, isResultJSON, isTagged, ok } from "./result.ts";
+import type * as ResultModule from './result.ts'
+import { assertErr, assertOk, Err, err, isResultJSON, isTagged, Ok, ok, Result, UnwrapError } from './result.ts'
 
 const parseNum = (raw: string): Result<number, string> => {
-  const n = Number(raw);
-  return Number.isNaN(n) ? err(`NaN: ${raw}`) : ok(n);
-};
+  const n = Number(raw)
+  return Number.isNaN(n) ? err(`NaN: ${raw}`) : ok(n)
+}
 
-describe("constructors", () => {
-  it("ok / err build class instances", () => {
-    expect(ok(1) instanceof Ok).toBeTruthy();
-    expect(err("e") instanceof Err).toBeTruthy();
-    expect(ok().unwrap()).toBe(undefined);
-  });
+describe('constructors', () => {
+  it('ok / err build class instances', () => {
+    expect(ok(1) instanceof Ok).toBeTruthy()
+    expect(err('e') instanceof Err).toBeTruthy()
+    expect(ok().unwrap()).toBe(undefined)
+  })
 
-  it("Result.is recognizes both variants only", () => {
-    expect(Result.is(ok(1))).toBe(true);
-    expect(Result.is(err(1))).toBe(true);
-    expect(Result.is({ ok: true, value: 1 })).toBe(false);
-    expect(Result.is(null)).toBe(false);
-  });
-});
+  it('Result.is recognizes both variants only', () => {
+    expect(Result.is(ok(1))).toBe(true)
+    expect(Result.is(err(1))).toBe(true)
+    expect(Result.is({ ok: true, value: 1 })).toBe(false)
+    expect(Result.is(null)).toBe(false)
+  })
+})
 
-describe("Ok", () => {
-  const r = parseNum("21");
+describe('Ok', () => {
+  const r = parseNum('21')
 
-  it("narrows via discriminant and methods", () => {
-    expect(r.ok).toBe(true);
-    expect(r.isOk()).toBe(true);
-    expect(r.isErr()).toBe(false);
-    assertOk(r);
-    expect(r.value).toBe(21);
-  });
+  it('narrows via discriminant and methods', () => {
+    expect(r.ok).toBe(true)
+    expect(r.isOk()).toBe(true)
+    expect(r.isErr()).toBe(false)
+    assertOk(r)
+    expect(r.value).toBe(21)
+  })
 
-  it("map / andThen apply, mapErr / orElse skip", () => {
-    const onErr = vi.fn((e: string) => err(e));
-    expect(r.map((n) => n * 2).unwrap()).toBe(42);
-    expect(r.andThen((n) => parseNum(String(n + 1))).unwrap()).toBe(22);
-    expect(r.mapErr((e) => e.length).unwrap()).toBe(21);
-    expect(r.orElse(onErr).unwrap()).toBe(21);
-    expect(onErr.mock.calls.length).toBe(0);
-  });
+  it('map / andThen apply, mapErr / orElse skip', () => {
+    const onErr = vi.fn((e: string) => err(e))
+    expect(r.map(n => n * 2).unwrap()).toBe(42)
+    expect(r.andThen(n => parseNum(String(n + 1))).unwrap()).toBe(22)
+    expect(r.mapErr(e => e.length).unwrap()).toBe(21)
+    expect(r.orElse(onErr).unwrap()).toBe(21)
+    expect(onErr.mock.calls.length).toBe(0)
+  })
 
-  it("andThen propagates the inner Err", () => {
-    expect(r.andThen(() => err("inner")).unwrapErr()).toBe("inner");
-  });
+  it('andThen propagates the inner Err', () => {
+    expect(r.andThen(() => err('inner')).unwrapErr()).toBe('inner')
+  })
 
-  it("inspect runs, inspectErr does not; both return the same instance", () => {
-    const seen = vi.fn();
-    expect(r.inspect(seen)).toBe(r);
-    expect(r.inspectErr(seen)).toBe(r);
-    expect(seen.mock.calls).toStrictEqual([[21]]);
-  });
+  it('inspect runs, inspectErr does not; both return the same instance', () => {
+    const seen = vi.fn()
+    expect(r.inspect(seen)).toBe(r)
+    expect(r.inspectErr(seen)).toBe(r)
+    expect(seen.mock.calls).toStrictEqual([[21]])
+  })
 
-  it("match / unwrap family", () => {
-    expect(r.match({ ok: (v) => `ok:${v}`, err: (e) => `err:${e}` })).toBe("ok:21");
-    expect(r.unwrap()).toBe(21);
-    expect(r.expect("must parse")).toBe(21);
-    expect(r.unwrapOr(0)).toBe(21);
-    expect(r.unwrapOrElse(() => 0)).toBe(21);
-  });
+  it('match / unwrap family', () => {
+    expect(r.match({ ok: v => `ok:${v}`, err: e => `err:${e}` })).toBe('ok:21')
+    expect(r.unwrap()).toBe(21)
+    expect(r.expect('must parse')).toBe(21)
+    expect(r.unwrapOr(0)).toBe(21)
+    expect(r.unwrapOrElse(() => 0)).toBe(21)
+  })
 
-  it("unwrapErr throws UnwrapError with the value as cause", () => {
-    expect(() => r.unwrapErr()).toThrow(UnwrapError);
-    expect(() => r.unwrapErr()).toThrow(expect.objectContaining({ name: "UnwrapError", cause: 21 }));
-  });
+  it('unwrapErr throws UnwrapError with the value as cause', () => {
+    expect(() => r.unwrapErr()).toThrow(UnwrapError)
+    expect(() => r.unwrapErr()).toThrow(expect.objectContaining({ name: 'UnwrapError', cause: 21 }))
+  })
 
-  it("toJSON", () => {
-    expect(r.toJSON()).toStrictEqual({ ok: true, value: 21 });
-    expect(JSON.stringify(r)).toBe('{"ok":true,"value":21}');
-  });
-});
+  it('toJSON', () => {
+    expect(r.toJSON()).toStrictEqual({ ok: true, value: 21 })
+    expect(JSON.stringify(r)).toBe('{"ok":true,"value":21}')
+  })
+})
 
-describe("Err", () => {
-  const r = parseNum("x");
+describe('Err', () => {
+  const r = parseNum('x')
 
-  it("narrows via discriminant and methods", () => {
-    expect(r.ok).toBe(false);
-    expect(r.isOk()).toBe(false);
-    expect(r.isErr()).toBe(true);
-    assertErr(r);
-    expect(r.error).toBe("NaN: x");
-  });
+  it('narrows via discriminant and methods', () => {
+    expect(r.ok).toBe(false)
+    expect(r.isOk()).toBe(false)
+    expect(r.isErr()).toBe(true)
+    assertErr(r)
+    expect(r.error).toBe('NaN: x')
+  })
 
-  it("map / andThen skip, mapErr / orElse apply", () => {
-    const onOk = vi.fn((n: number) => ok(n));
-    expect(r.map((n) => n * 2).unwrapErr()).toBe("NaN: x");
-    expect(r.andThen(onOk).unwrapErr()).toBe("NaN: x");
-    expect(onOk.mock.calls.length).toBe(0);
-    expect(r.mapErr((e) => e.length).unwrapErr()).toBe(6);
-    expect(r.orElse(() => ok(0)).unwrap()).toBe(0);
-    expect(r.orElse((e) => err(e.toUpperCase())).unwrapErr()).toBe("NAN: X");
-  });
+  it('map / andThen skip, mapErr / orElse apply', () => {
+    const onOk = vi.fn((n: number) => ok(n))
+    expect(r.map(n => n * 2).unwrapErr()).toBe('NaN: x')
+    expect(r.andThen(onOk).unwrapErr()).toBe('NaN: x')
+    expect(onOk.mock.calls.length).toBe(0)
+    expect(r.mapErr(e => e.length).unwrapErr()).toBe(6)
+    expect(r.orElse(() => ok(0)).unwrap()).toBe(0)
+    expect(r.orElse(e => err(e.toUpperCase())).unwrapErr()).toBe('NAN: X')
+  })
 
-  it("inspectErr runs, inspect does not", () => {
-    const seen = vi.fn();
-    expect(r.inspect(seen)).toBe(r);
-    expect(r.inspectErr(seen)).toBe(r);
-    expect(seen.mock.calls).toStrictEqual([["NaN: x"]]);
-  });
+  it('inspectErr runs, inspect does not', () => {
+    const seen = vi.fn()
+    expect(r.inspect(seen)).toBe(r)
+    expect(r.inspectErr(seen)).toBe(r)
+    expect(seen.mock.calls).toStrictEqual([['NaN: x']])
+  })
 
-  it("match / fallbacks", () => {
-    expect(r.match({ ok: (v) => `ok:${v}`, err: (e) => `err:${e}` })).toBe("err:NaN: x");
-    expect(r.unwrapOr(-1)).toBe(-1);
-    expect(r.unwrapOrElse((e) => e.length)).toBe(6);
-    expect(r.unwrapErr()).toBe("NaN: x");
-  });
+  it('match / fallbacks', () => {
+    expect(r.match({ ok: v => `ok:${v}`, err: e => `err:${e}` })).toBe('err:NaN: x')
+    expect(r.unwrapOr(-1)).toBe(-1)
+    expect(r.unwrapOrElse(e => e.length)).toBe(6)
+    expect(r.unwrapErr()).toBe('NaN: x')
+  })
 
-  it("unwrap / expect throw UnwrapError with the error as cause", () => {
+  it('unwrap / expect throw UnwrapError with the error as cause', () => {
     expect(() => r.unwrap()).toThrow(
-      expect.objectContaining({ name: "UnwrapError", message: "Called unwrap on Err", cause: "NaN: x" }),
-    );
-    expect(() => r.expect("config port")).toThrow(
-      expect.objectContaining({ name: "UnwrapError", message: "config port", cause: "NaN: x" }),
-    );
-  });
+      expect.objectContaining({ name: 'UnwrapError', message: 'Called unwrap on Err', cause: 'NaN: x' }),
+    )
+    expect(() => r.expect('config port')).toThrow(
+      expect.objectContaining({ name: 'UnwrapError', message: 'config port', cause: 'NaN: x' }),
+    )
+  })
 
-  it("toJSON", () => {
-    expect(r.toJSON()).toStrictEqual({ ok: false, error: "NaN: x" });
-  });
+  it('toJSON', () => {
+    expect(r.toJSON()).toStrictEqual({ ok: false, error: 'NaN: x' })
+  })
 
-  it("iterator refuses to resume after yielding (driver bug guard)", () => {
-    const it = r[Symbol.iterator]();
-    expect(it.next().value instanceof Err).toBeTruthy();
-    expect(() => it.next()).toThrow(/resumed after yielding an Err/);
-  });
-});
+  it('iterator refuses to resume after yielding (driver bug guard)', () => {
+    const it = r[Symbol.iterator]()
+    expect(it.next().value instanceof Err).toBeTruthy()
+    expect(() => it.next()).toThrow(/resumed after yielding an Err/)
+  })
+})
 
-describe("Result.fromJSON", () => {
-  it("round-trips through JSON and structuredClone", () => {
-    const viaJson = Result.fromJSON<number, string>(JSON.parse(JSON.stringify(ok(5))));
-    const viaClone = Result.fromJSON(structuredClone(err("boom").toJSON()));
-    expect(viaJson instanceof Ok).toBeTruthy();
-    expect(viaJson.unwrap()).toBe(5);
-    expect(viaClone instanceof Err).toBeTruthy();
-    expect(viaClone.unwrapErr()).toBe("boom");
-  });
-});
+describe('Result.fromJSON', () => {
+  it('round-trips through JSON and structuredClone', () => {
+    const viaJson = Result.fromJSON<number, string>(JSON.parse(JSON.stringify(ok(5))))
+    const viaClone = Result.fromJSON(structuredClone(err('boom').toJSON()))
+    expect(viaJson instanceof Ok).toBeTruthy()
+    expect(viaJson.unwrap()).toBe(5)
+    expect(viaClone instanceof Err).toBeTruthy()
+    expect(viaClone.unwrapErr()).toBe('boom')
+  })
+})
 
-describe("Result.try", () => {
-  it("Ok on success", () => {
-    expect(Result.try(() => JSON.parse("[1]")).unwrap()).toStrictEqual([1]);
-  });
+describe('Result.try', () => {
+  it('Ok on success', () => {
+    expect(Result.try(() => JSON.parse('[1]')).unwrap()).toStrictEqual([1])
+  })
 
-  it("default mapper keeps Error instances", () => {
-    const r = Result.try(() => JSON.parse("{bad"));
-    expect(r.unwrapErr() instanceof SyntaxError).toBeTruthy();
-  });
+  it('default mapper keeps Error instances', () => {
+    const r = Result.try(() => JSON.parse('{bad'))
+    expect(r.unwrapErr() instanceof SyntaxError).toBeTruthy()
+  })
 
-  it("default mapper wraps non-Error throws, keeping the original as cause", () => {
+  it('default mapper wraps non-Error throws, keeping the original as cause', () => {
     const e = Result.try(() => {
-      throw "plain string";
-    }).unwrapErr();
-    expect(e instanceof Error).toBeTruthy();
-    expect(e.message).toBe("plain string");
-    expect(e.cause).toBe("plain string");
-  });
+      // oxlint-disable-next-line no-throw-literal -- non-Error throws are the case under test
+      throw 'plain string'
+    }).unwrapErr()
+    expect(e instanceof Error).toBeTruthy()
+    expect(e.message).toBe('plain string')
+    expect(e.cause).toBe('plain string')
+  })
 
-  it("custom mapper", () => {
+  it('custom mapper', () => {
     const r = Result.try(
-      () => JSON.parse("{bad"),
-      () => "invalid-json" as const,
-    );
-    expect(r.unwrapErr()).toBe("invalid-json");
-  });
-});
+      () => JSON.parse('{bad'),
+      () => 'invalid-json' as const,
+    )
+    expect(r.unwrapErr()).toBe('invalid-json')
+  })
+})
 
-describe("Result.fromAsync", () => {
-  it("resolves to Ok", async () => {
-    expect((await Result.fromAsync(async () => 7)).unwrap()).toBe(7);
-    expect((await Result.fromAsync(() => 8)).unwrap()).toBe(8);
-  });
+describe('Result.fromAsync', () => {
+  it('resolves to Ok', async () => {
+    expect((await Result.fromAsync(async () => 7)).unwrap()).toBe(7)
+    expect((await Result.fromAsync(() => 8)).unwrap()).toBe(8)
+  })
 
-  it("rejection → Err (never rejects itself)", async () => {
-    const r = await Result.fromAsync(() => Promise.reject(new Error("down")));
-    expect(r.unwrapErr().message).toBe("down");
-  });
+  it('rejection → Err (never rejects itself)', async () => {
+    const r = await Result.fromAsync(() => Promise.reject(new Error('down')))
+    expect(r.unwrapErr().message).toBe('down')
+  })
 
-  it("synchronous throw before any await → Err (Promise.try)", async () => {
+  it('synchronous throw before any await → Err (Promise.try)', async () => {
     const r = await Result.fromAsync((): Promise<number> => {
-      throw new TypeError("sync");
-    });
-    expect(r.unwrapErr() instanceof TypeError).toBeTruthy();
-  });
+      throw new TypeError('sync')
+    })
+    expect(r.unwrapErr() instanceof TypeError).toBeTruthy()
+  })
 
-  it("custom mapper", async () => {
+  it('custom mapper', async () => {
     const r = await Result.fromAsync(
-      () => Promise.reject(new Error("x")),
-      () => ({ type: "network" as const }),
-    );
-    expect(r.unwrapErr()).toStrictEqual({ type: "network" });
-  });
-});
+      () => Promise.reject(new Error('x')),
+      () => ({ type: 'network' as const }),
+    )
+    expect(r.unwrapErr()).toStrictEqual({ type: 'network' })
+  })
+})
 
-describe("Result.all", () => {
-  it("collects Ok values in order (tuple)", () => {
-    const r = Result.all([ok(1), ok("a"), ok(true)]);
-    expect(r.unwrap()).toStrictEqual([1, "a", true]);
-  });
+describe('Result.all', () => {
+  it('collects Ok values in order (tuple)', () => {
+    const r = Result.all([ok(1), ok('a'), ok(true)])
+    expect(r.unwrap()).toStrictEqual([1, 'a', true])
+  })
 
-  it("returns the first Err", () => {
-    expect(Result.all([ok(1), err("first"), err("second")]).unwrapErr()).toBe("first");
-  });
+  it('returns the first Err', () => {
+    expect(Result.all([ok(1), err('first'), err('second')]).unwrapErr()).toBe('first')
+  })
 
-  it("accepts any iterable, e.g. iterator helpers", () => {
-    const r = Result.all(["1", "2", "3"].values().map(parseNum));
-    expect(r.unwrap()).toStrictEqual([1, 2, 3]);
-  });
+  it('accepts any iterable, e.g. iterator helpers', () => {
+    const r = Result.all(['1', '2', '3'].values().map(parseNum))
+    expect(r.unwrap()).toStrictEqual([1, 2, 3])
+  })
 
-  it("empty input → Ok([])", () => {
-    expect(Result.all([]).unwrap()).toStrictEqual([]);
-  });
-});
+  it('empty input → Ok([])', () => {
+    expect(Result.all([]).unwrap()).toStrictEqual([])
+  })
+})
 
-describe("Result.gen", () => {
+describe('Result.gen', () => {
   it("returns the body's Result when every step is Ok", () => {
     const r = Result.gen(function* () {
-      const a = yield* parseNum("1");
-      const b = yield* parseNum("2");
-      return ok(a + b);
-    });
-    expect(r.unwrap()).toBe(3);
-  });
+      const a = yield* parseNum('1')
+      const b = yield* parseNum('2')
+      return ok(a + b)
+    })
+    expect(r.unwrap()).toBe(3)
+  })
 
-  it("body may return an Err directly", () => {
+  it('body may return an Err directly', () => {
     const r = Result.gen(function* () {
-      const a = yield* parseNum("-1");
-      return a < 0 ? err("negative") : ok(a);
-    });
-    expect(r.unwrapErr()).toBe("negative");
-  });
+      const a = yield* parseNum('-1')
+      return a < 0 ? err('negative') : ok(a)
+    })
+    expect(r.unwrapErr()).toBe('negative')
+  })
 
-  it("short-circuits on the first Err and skips the rest", () => {
-    const after = vi.fn();
+  it('short-circuits on the first Err and skips the rest', () => {
+    const after = vi.fn()
     const r = Result.gen(function* () {
-      const a = yield* parseNum("1");
-      const b = yield* parseNum("nope");
-      after();
-      return ok(a + b);
-    });
-    expect(r.unwrapErr()).toBe("NaN: nope");
-    expect(after.mock.calls.length).toBe(0);
-  });
+      const a = yield* parseNum('1')
+      const b = yield* parseNum('nope')
+      after()
+      return ok(a + b)
+    })
+    expect(r.unwrapErr()).toBe('NaN: nope')
+    expect(after.mock.calls.length).toBe(0)
+  })
 
-  it("disposes `using` resources and runs finally on early exit, in reverse order", () => {
-    const log: string[] = [];
-    const resource = (name: string): Disposable => ({ [Symbol.dispose]: () => log.push(`dispose ${name}`) });
+  it('disposes `using` resources and runs finally on early exit, in reverse order', () => {
+    const log: string[] = []
+    const resource = (name: string): Disposable => ({ [Symbol.dispose]: () => log.push(`dispose ${name}`) })
 
     const r = Result.gen(function* () {
       try {
-        using _a = resource("a");
-        using _b = resource("b");
-        yield* parseNum("bad");
-        return ok("unreachable");
+        using _a = resource('a')
+        using _b = resource('b')
+        yield* parseNum('bad')
+        return ok('unreachable')
       } finally {
-        log.push("finally");
+        log.push('finally')
       }
-    });
+    })
 
-    expect(r.isErr()).toBe(true);
-    expect(log).toStrictEqual(["dispose b", "dispose a", "finally"]);
-  });
+    expect(r.isErr()).toBe(true)
+    expect(log).toStrictEqual(['dispose b', 'dispose a', 'finally'])
+  })
 
-  it("does not catch exceptions (defects propagate)", () => {
+  it('does not catch exceptions (defects propagate)', () => {
     expect(() =>
       Result.gen(function* () {
-        yield* parseNum("1");
-        throw new RangeError("bug");
+        yield* parseNum('1')
+        throw new RangeError('bug')
       }),
-    ).toThrow(RangeError);
-  });
-});
+    ).toThrow(RangeError)
+  })
+})
 
-describe("Result.genAsync", () => {
-  const fetchNum = (raw: string) => Promise.resolve(parseNum(raw));
+describe('Result.genAsync', () => {
+  const fetchNum = (raw: string) => Promise.resolve(parseNum(raw))
 
-  it("awaits async steps", async () => {
+  it('awaits async steps', async () => {
     const r = await Result.genAsync(async function* () {
-      const a = yield* await fetchNum("20");
-      const b = yield* parseNum("22"); // sync Results work too
-      return ok(a + b);
-    });
-    expect(r.unwrap()).toBe(42);
-  });
+      const a = yield* await fetchNum('20')
+      const b = yield* parseNum('22') // sync Results work too
+      return ok(a + b)
+    })
+    expect(r.unwrap()).toBe(42)
+  })
 
-  it("short-circuits and awaits Symbol.asyncDispose before settling", async () => {
-    const log: string[] = [];
+  it('short-circuits and awaits Symbol.asyncDispose before settling', async () => {
+    const log: string[] = []
     const r = await Result.genAsync(async function* () {
       await using _conn = {
         async [Symbol.asyncDispose]() {
-          await new Promise((resolve) => setTimeout(resolve, 5));
-          log.push("closed");
+          await new Promise(resolve => setTimeout(resolve, 5))
+          log.push('closed')
         },
-      };
-      yield* await fetchNum("bad");
-      return ok(0);
-    });
-    log.push("settled");
-    expect(r.unwrapErr()).toBe("NaN: bad");
-    expect(log).toStrictEqual(["closed", "settled"]);
-  });
+      }
+      yield* await fetchNum('bad')
+      return ok(0)
+    })
+    log.push('settled')
+    expect(r.unwrapErr()).toBe('NaN: bad')
+    expect(log).toStrictEqual(['closed', 'settled'])
+  })
 
-  it("rejects when the body throws", async () => {
+  it('rejects when the body throws', async () => {
     await expect(
       Result.genAsync(async function* () {
-        yield* await fetchNum("1");
-        throw new RangeError("bug");
+        yield* await fetchNum('1')
+        throw new RangeError('bug')
       }),
-    ).rejects.toThrow(RangeError);
-  });
-});
+    ).rejects.toThrow(RangeError)
+  })
+})
 
 type DomainError =
-  | { type: "NotFound"; id: string }
-  | { type: "Conflict"; version: number }
-  | { type: "Timeout"; ms: number };
+  | { type: 'NotFound'; id: string }
+  | { type: 'Conflict'; version: number }
+  | { type: 'Timeout'; ms: number }
 
-const failWith = (e: DomainError): Result<string, DomainError> => err(e);
+const failWith = (e: DomainError): Result<string, DomainError> => err(e)
 
-describe("catchTag", () => {
-  it("recovers only the matching tag", () => {
-    const r = failWith({ type: "NotFound", id: "42" }).catchTag("NotFound", (e) => ok(`default for ${e.id}`));
-    expect(r.unwrap()).toBe("default for 42");
-  });
+describe('catchTag', () => {
+  it('recovers only the matching tag', () => {
+    const r = failWith({ type: 'NotFound', id: '42' }).catchTag('NotFound', e => ok(`default for ${e.id}`))
+    expect(r.unwrap()).toBe('default for 42')
+  })
 
-  it("passes other tags through unchanged", () => {
-    const r = failWith({ type: "Timeout", ms: 500 }).catchTag("NotFound", () => ok("never"));
-    expect(r.unwrapErr()).toStrictEqual({ type: "Timeout", ms: 500 });
-  });
+  it('passes other tags through unchanged', () => {
+    const r = failWith({ type: 'Timeout', ms: 500 }).catchTag('NotFound', () => ok('never'))
+    expect(r.unwrapErr()).toStrictEqual({ type: 'Timeout', ms: 500 })
+  })
 
-  it("handler may fail with a new error", () => {
-    const r = failWith({ type: "Conflict", version: 3 }).catchTag("Conflict", (e) =>
-      err({ type: "Stale", at: e.version }),
-    );
-    expect(r.unwrapErr()).toStrictEqual({ type: "Stale", at: 3 });
-  });
+  it('handler may fail with a new error', () => {
+    const r = failWith({ type: 'Conflict', version: 3 }).catchTag('Conflict', e =>
+      err({ type: 'Stale', at: e.version }),
+    )
+    expect(r.unwrapErr()).toStrictEqual({ type: 'Stale', at: 3 })
+  })
 
-  it("is a no-op on Ok", () => {
-    const handler = vi.fn(() => ok("x"));
-    const r: Result<string, DomainError> = ok("value");
-    expect(r.catchTag("NotFound", handler).unwrap()).toBe("value");
-    expect(handler.mock.calls.length).toBe(0);
-  });
+  it('is a no-op on Ok', () => {
+    const handler = vi.fn(() => ok('x'))
+    const r: Result<string, DomainError> = ok('value')
+    expect(r.catchTag('NotFound', handler).unwrap()).toBe('value')
+    expect(handler.mock.calls.length).toBe(0)
+  })
 
-  it("ignores untagged runtime values (null, primitives)", () => {
-    const r = err<{ type: "A" } | null>(null).catchTag("A", () => ok(1));
-    expect(r.unwrapErr()).toBe(null);
-  });
-});
+  it('ignores untagged runtime values (null, primitives)', () => {
+    const r = err<{ type: 'A' } | null>(null).catchTag('A', () => ok(1))
+    expect(r.unwrapErr()).toBe(null)
+  })
+})
 
-describe("matchTag", () => {
+describe('matchTag', () => {
   const describe_ = (e: DomainError) =>
     Result.matchTag(e, {
-      NotFound: (e) => `missing ${e.id}`,
-      Conflict: (e) => `conflict at v${e.version}`,
-      Timeout: (e) => e.ms,
-    });
+      NotFound: e => `missing ${e.id}`,
+      Conflict: e => `conflict at v${e.version}`,
+      Timeout: e => e.ms,
+    })
 
-  it("dispatches to the handler for the tag with the narrowed value", () => {
-    expect(describe_({ type: "NotFound", id: "a" })).toBe("missing a");
-    expect(describe_({ type: "Conflict", version: 2 })).toBe("conflict at v2");
-    expect(describe_({ type: "Timeout", ms: 9 })).toBe(9);
-  });
-});
+  it('dispatches to the handler for the tag with the narrowed value', () => {
+    expect(describe_({ type: 'NotFound', id: 'a' })).toBe('missing a')
+    expect(describe_({ type: 'Conflict', version: 2 })).toBe('conflict at v2')
+    expect(describe_({ type: 'Timeout', ms: 9 })).toBe(9)
+  })
+})
 
-describe("Result.wrap / wrapAsync", () => {
-  it("wrap keeps the parameter list and catches throws", () => {
-    const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
-    expect(parseJson("[1]").unwrap()).toStrictEqual([1]);
-    expect(parseJson("{").unwrapErr() instanceof SyntaxError).toBeTruthy();
-  });
+describe('Result.wrap / wrapAsync', () => {
+  it('wrap keeps the parameter list and catches throws', () => {
+    const parseJson = Result.wrap((text: string): unknown => JSON.parse(text))
+    expect(parseJson('[1]').unwrap()).toStrictEqual([1])
+    expect(parseJson('{').unwrapErr() instanceof SyntaxError).toBeTruthy()
+  })
 
-  it("wrap with a custom mapper", () => {
+  it('wrap with a custom mapper', () => {
     const div = Result.wrap(
       (a: number, b: number) => {
-        if (b === 0) throw new RangeError("div by zero");
-        return a / b;
+        if (b === 0) throw new RangeError('div by zero')
+        return a / b
       },
-      () => ({ type: "DivByZero" }) as const,
-    );
-    expect(div(6, 3).unwrap()).toBe(2);
-    expect(div(1, 0).unwrapErr()).toStrictEqual({ type: "DivByZero" });
-  });
+      () => ({ type: 'DivByZero' }) as const,
+    )
+    expect(div(6, 3).unwrap()).toBe(2)
+    expect(div(1, 0).unwrapErr()).toStrictEqual({ type: 'DivByZero' })
+  })
 
-  it("wrapAsync never rejects", async () => {
+  it('wrapAsync never rejects', async () => {
     const fetchUser = Result.wrapAsync(async (id: number) => {
-      if (id < 0) throw new Error("bad id");
-      return { id };
-    });
-    expect((await fetchUser(1)).unwrap()).toStrictEqual({ id: 1 });
-    expect((await fetchUser(-1)).unwrapErr().message).toBe("bad id");
+      if (id < 0) throw new Error('bad id')
+      return { id }
+    })
+    expect((await fetchUser(1)).unwrap()).toStrictEqual({ id: 1 })
+    expect((await fetchUser(-1)).unwrapErr().message).toBe('bad id')
     const mapped = Result.wrapAsync(
-      () => Promise.reject(new Error("x")),
-      () => "mapped" as const,
-    );
-    expect((await mapped()).unwrapErr()).toBe("mapped");
-  });
-});
+      () => Promise.reject(new Error('x')),
+      () => 'mapped' as const,
+    )
+    expect((await mapped()).unwrapErr()).toBe('mapped')
+  })
+})
 
-describe("Result.all (record)", () => {
-  it("collects values by key", () => {
-    const r = Result.all({ a: ok(1), b: ok("two") });
-    expect(r.unwrap()).toStrictEqual({ a: 1, b: "two" });
-  });
+describe('Result.all (record)', () => {
+  it('collects values by key', () => {
+    const r = Result.all({ a: ok(1), b: ok('two') })
+    expect(r.unwrap()).toStrictEqual({ a: 1, b: 'two' })
+  })
 
-  it("returns the first Err in key order", () => {
-    const r = Result.all({ a: ok(1), b: err("bad b"), c: err("bad c") });
-    expect(r.unwrapErr()).toBe("bad b");
-  });
+  it('returns the first Err in key order', () => {
+    const r = Result.all({ a: ok(1), b: err('bad b'), c: err('bad c') })
+    expect(r.unwrapErr()).toBe('bad b')
+  })
 
-  it("empty record → Ok({})", () => {
-    expect(Result.all({}).unwrap()).toStrictEqual({});
-  });
-});
+  it('empty record → Ok({})', () => {
+    expect(Result.all({}).unwrap()).toStrictEqual({})
+  })
+})
 
-describe("gen guard: yield* inside finally", () => {
-  it("gen throws instead of leaving cleanup suspended", () => {
+describe('gen guard: yield* inside finally', () => {
+  it('gen throws instead of leaving cleanup suspended', () => {
     expect(() =>
       Result.gen(function* () {
         try {
-          yield* err("first");
-          return ok(1);
+          yield* err('first')
+          return ok(1)
         } finally {
-          yield* err("during cleanup");
+          yield* err('during cleanup')
         }
       }),
-    ).toThrow(/cleanup did not finish/);
-  });
+    ).toThrow(/cleanup did not finish/)
+  })
 
-  it("genAsync rejects likewise", async () => {
+  it('genAsync rejects likewise', async () => {
     await expect(
       Result.genAsync(async function* () {
         try {
-          yield* err("first");
-          return ok(1);
+          yield* err('first')
+          return ok(1)
         } finally {
-          yield* err("during cleanup");
+          yield* err('during cleanup')
         }
       }),
-    ).rejects.toThrow(/cleanup did not finish/);
-  });
-});
+    ).rejects.toThrow(/cleanup did not finish/)
+  })
+})
 
-describe("brand: instanceof across module copies", () => {
-  it("instances from a second copy of the module are recognized", async () => {
+describe('brand: instanceof across module copies', () => {
+  it('instances from a second copy of the module are recognized', async () => {
     // A byte-identical copy at another path = a separate module instance with its own
     // Ok/Err classes, the same situation as two installed copies of the package.
-    const dir = await mkdtemp(join(tmpdir(), "result-copy-"));
-    const path = join(dir, "result.ts");
-    await copyFile(new URL("./result.ts", import.meta.url), path);
-    const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule;
-    await rm(dir, { recursive: true });
-    expect(copy.Ok).not.toBe(Ok);
-    expect(copy.ok(1) instanceof Ok).toBeTruthy();
-    expect(copy.err("e") instanceof Err).toBeTruthy();
-    expect(ok(1) instanceof copy.Ok).toBeTruthy();
-    expect(Result.is(copy.ok(1))).toBe(true);
-    expect(copy.ok(1) instanceof Err).toBe(false);
-  });
+    const dir = await mkdtemp(join(tmpdir(), 'result-copy-'))
+    const path = join(dir, 'result.ts')
+    await copyFile(new URL('./result.ts', import.meta.url), path)
+    const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule
+    await rm(dir, { recursive: true })
+    expect(copy.Ok).not.toBe(Ok)
+    expect(copy.ok(1) instanceof Ok).toBeTruthy()
+    expect(copy.err('e') instanceof Err).toBeTruthy()
+    expect(ok(1) instanceof copy.Ok).toBeTruthy()
+    expect(Result.is(copy.ok(1))).toBe(true)
+    expect(copy.ok(1) instanceof Err).toBe(false)
+  })
 
-  it("look-alike objects are rejected", () => {
-    expect({ ok: true, value: 1 } instanceof Ok).toBe(false);
-    expect({ ok: false, error: 1 } instanceof Err).toBe(false);
-    expect((null as unknown) instanceof Ok).toBe(false);
-  });
+  it('look-alike objects are rejected', () => {
+    expect({ ok: true, value: 1 } instanceof Ok).toBe(false)
+    expect({ ok: false, error: 1 } instanceof Err).toBe(false)
+    expect((null as unknown) instanceof Ok).toBe(false)
+  })
 
-  it("brand is invisible to JSON, spread and keys", () => {
-    expect(Object.keys(ok(1))).toStrictEqual(["ok", "value"]);
-    expect(Object.getOwnPropertySymbols(ok(1))).toStrictEqual([]);
+  it('brand is invisible to JSON, spread and keys', () => {
+    expect(Object.keys(ok(1))).toStrictEqual(['ok', 'value'])
+    expect(Object.getOwnPropertySymbols(ok(1))).toStrictEqual([])
     // oxlint-disable-next-line typescript/no-misused-spread -- verifying what spread copies
-    expect({ ...err("e") }).toStrictEqual({ ok: false, error: "e" });
-  });
-});
+    expect({ ...err('e') }).toStrictEqual({ ok: false, error: 'e' })
+  })
+})
 
-describe("assertOk / assertErr", () => {
-  it("assertOk passes on Ok, throws UnwrapError with the error as cause on Err", () => {
-    assertOk(ok(1));
-    expect(() => assertOk(err("boom"))).toThrow(
-      expect.objectContaining({ name: "UnwrapError", message: "Expected Ok, got Err", cause: "boom" }),
-    );
-    expect(() => assertOk(err("boom"), "config must load")).toThrow(
-      expect.objectContaining({ message: "config must load" }),
-    );
-  });
+describe('assertOk / assertErr', () => {
+  it('assertOk passes on Ok, throws UnwrapError with the error as cause on Err', () => {
+    assertOk(ok(1))
+    expect(() => assertOk(err('boom'))).toThrow(
+      expect.objectContaining({ name: 'UnwrapError', message: 'Expected Ok, got Err', cause: 'boom' }),
+    )
+    expect(() => assertOk(err('boom'), 'config must load')).toThrow(
+      expect.objectContaining({ message: 'config must load' }),
+    )
+  })
 
-  it("assertErr passes on Err, throws on Ok", () => {
-    assertErr(err("e"));
+  it('assertErr passes on Err, throws on Ok', () => {
+    assertErr(err('e'))
     expect(() => assertErr(ok(5))).toThrow(
-      expect.objectContaining({ name: "UnwrapError", message: "Expected Err, got Ok", cause: 5 }),
-    );
-  });
-});
+      expect.objectContaining({ name: 'UnwrapError', message: 'Expected Err, got Ok', cause: 5 }),
+    )
+  })
+})
 
-describe("isTagged", () => {
-  it("matches the tag only", () => {
-    const e = { type: "Conflict", version: 1 } as DomainError;
-    expect(isTagged(e, "Conflict")).toBe(true);
-    expect(isTagged(e, "NotFound")).toBe(false);
-    expect(Result.isTagged(null as { type: "A" } | null, "A")).toBe(false);
-  });
-});
+describe('isTagged', () => {
+  it('matches the tag only', () => {
+    const e = { type: 'Conflict', version: 1 } as DomainError
+    expect(isTagged(e, 'Conflict')).toBe(true)
+    expect(isTagged(e, 'NotFound')).toBe(false)
+    expect(Result.isTagged(null as { type: 'A' } | null, 'A')).toBe(false)
+  })
+})
 
-describe("isResultJSON / fromJSON validation", () => {
-  it("accepts both shapes", () => {
-    expect(isResultJSON({ ok: true, value: undefined })).toBe(true);
-    expect(Result.isJSON({ ok: false, error: null })).toBe(true);
-  });
+describe('isResultJSON / fromJSON validation', () => {
+  it('accepts both shapes', () => {
+    expect(isResultJSON({ ok: true, value: undefined })).toBe(true)
+    expect(Result.isJSON({ ok: false, error: null })).toBe(true)
+  })
 
-  it("rejects malformed input", () => {
-    for (const bad of [null, 1, "ok", {}, { ok: true }, { ok: false }, { ok: "true", value: 1 }, { ok: 1, error: 1 }]) {
-      expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false);
+  it('rejects malformed input', () => {
+    for (const bad of [null, 1, 'ok', {}, { ok: true }, { ok: false }, { ok: 'true', value: 1 }, { ok: 1, error: 1 }]) {
+      expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false)
     }
-  });
+  })
 
-  it("fromJSON throws TypeError on malformed input", () => {
-    expect(() => Result.fromJSON(JSON.parse('{"ok":true}'))).toThrow(TypeError);
-  });
-});
+  it('fromJSON throws TypeError on malformed input', () => {
+    expect(() => Result.fromJSON(JSON.parse('{"ok":true}'))).toThrow(TypeError)
+  })
+})
 
-describe("runtimes without Error.isError (older browsers)", () => {
-  it("falls back to instanceof", async () => {
-    const original = Object.getOwnPropertyDescriptor(Error, "isError");
-    if (!original) throw new Error("test needs a runtime with Error.isError");
+describe('runtimes without Error.isError (older browsers)', () => {
+  it('falls back to instanceof', async () => {
+    const original = Object.getOwnPropertyDescriptor(Error, 'isError')
+    if (!original) throw new Error('test needs a runtime with Error.isError')
     // @ts-expect-error: simulating a runtime that predates Error.isError
-    delete Error.isError;
+    delete Error.isError
     try {
-      vi.resetModules();
-      const fresh = await import("./result.ts");
+      vi.resetModules()
+      const fresh = await import('./result.ts')
       expect(
         fresh.Result.try(() => {
-          throw new TypeError("t");
+          throw new TypeError('t')
         }).unwrapErr() instanceof TypeError,
-      ).toBeTruthy();
+      ).toBeTruthy()
       expect(
         fresh.Result.try(() => {
-          throw "s";
+          // oxlint-disable-next-line no-throw-literal -- non-Error throws are the case under test
+          throw 's'
         }).unwrapErr().cause,
-      ).toBe("s");
+      ).toBe('s')
     } finally {
-      Object.defineProperty(Error, "isError", original);
+      Object.defineProperty(Error, 'isError', original)
     }
-  });
-});
+  })
+})

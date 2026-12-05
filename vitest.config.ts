@@ -1,12 +1,12 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts", "examples/**/*.test.ts", "test/**/*.test.ts"],
+    include: ['src/**/*.test.ts', 'examples/**/*.test.ts', 'test/**/*.test.ts'],
     coverage: {
-      provider: "v8",
-      include: ["src/result.ts"],
+      provider: 'v8',
+      include: ['src/result.ts'],
       thresholds: { 100: true },
     },
   },
-});
+})

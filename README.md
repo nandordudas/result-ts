@@ -17,35 +17,35 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 ## Example
 
 ```ts
-import { Result, err, ok, type AsyncResult } from "./src/result.ts";
+import { Result, err, ok, type AsyncResult } from './src/result.ts'
 
 type TransferError =
-  | { type: "AccountNotFound"; id: string }
-  | { type: "InsufficientFunds"; id: string; balance: number; amount: number };
+  | { type: 'AccountNotFound'; id: string }
+  | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
 
 function transfer(db: Db, from: string, to: string, amount: number) {
   return Result.genAsync(async function* () {
-    await using tx = await db.begin(); // rolls back on any exit unless committed
-    const src = yield* await tx.getAccount(from); // Err → stop here, tx disposed
-    const dst = yield* await tx.getAccount(to);
-    const remaining = yield* debit(src, amount);
-    await tx.setBalance(src.id, remaining);
-    await tx.setBalance(dst.id, dst.balance + amount);
-    await tx.commit();
-    return ok({ from, to, amount });
-  });
+    await using tx = await db.begin() // rolls back on any exit unless committed
+    const src = yield* await tx.getAccount(from) // Err → stop here, tx disposed
+    const dst = yield* await tx.getAccount(to)
+    const remaining = yield* debit(src, amount)
+    await tx.setBalance(src.id, remaining)
+    await tx.setBalance(dst.id, dst.balance + amount)
+    await tx.commit()
+    return ok({ from, to, amount })
+  })
 }
 // inferred: AsyncResult<{ from; to; amount }, TransferError>
 
-const r = await transfer(db, "alice", "bob", 30);
+const r = await transfer(db, 'alice', 'bob', 30)
 const message = r.match({
-  ok: (receipt) => `sent ${receipt.amount}`,
-  err: (e) =>
+  ok: receipt => `sent ${receipt.amount}`,
+  err: e =>
     Result.matchTag(e, {
-      AccountNotFound: (e) => `no account ${e.id}`,
-      InsufficientFunds: (e) => `balance ${e.balance} < ${e.amount}`,
+      AccountNotFound: e => `no account ${e.id}`,
+      InsufficientFunds: e => `balance ${e.balance} < ${e.amount}`,
     }),
-});
+})
 ```
 
 More examples, each covered by tests:
