@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@nandordudas/result-ts?color=10b981)](https://www.npmjs.com/package/@nandordudas/result-ts)
 [![Unit Test](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml/badge.svg)](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml)
 [![bundle size](https://img.shields.io/bundlejs/size/@nandordudas/result-ts)](https://bundlejs.com/?q=@nandordudas/result-ts)
-[![license](https://img.shields.io/npm/l/@nandordudas/result-ts)](./LICENSE)
+[![license](https://img.shields.io/github/license/nandordudas/result-ts)](./LICENSE)
 
 Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
