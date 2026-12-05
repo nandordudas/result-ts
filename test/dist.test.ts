@@ -15,7 +15,7 @@ const built = existsSync(new URL('../dist/result.js', import.meta.url))
 
 describe.skipIf(!built)('dist', () => {
   it('resolves `result-ts` to the built ESM entry and works', async () => {
-    const { Result, ok, err, Ok } = await load('result-ts')
+    const { Result, ok, err, Ok } = await load('@nandordudas/result-ts')
     expect(
       ok(2)
         .map(n => n * 21)
