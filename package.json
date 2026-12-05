@@ -48,16 +48,18 @@
     "fmt": "oxfmt",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run test",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run lint:pkg && pnpm run test",
     "build": "rslib build && node scripts/size.ts",
     "bench": "vitest bench --run",
     "release": "bumpp",
     "prepublishOnly": "pnpm run build",
     "test:install": "node scripts/install-test.ts",
     "deps": "taze major",
-    "deps:update": "taze major --write --interactive --install"
+    "deps:update": "taze major --write --interactive --install",
+    "lint:pkg": "publint && attw --pack . --profile esm-only"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@e18e/eslint-plugin": "^0.8.1",
     "@rslib/core": "^1.1.1",
     "@types/node": "^26.6.11",
@@ -72,6 +74,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
     "taze": "^21.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
