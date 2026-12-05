@@ -155,6 +155,16 @@ pnpm release   # bumpp: choose the version, commit, tag v<version> and push → 
 
 This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source.
 
+## Versioning
+
+[Semantic versioning](https://semver.org) from 1.0.0 on:
+
+- **Major**: anything that can break a compiling consumer, including narrower types, removed or renamed exports, and a higher minimum Node.js or browser version. The cross-copy brand (`Symbol.for('result-ts.Result@1')`) changes only with a major.
+- **Minor**: new exports, methods or overloads, and wider types.
+- **Patch**: fixes and documentation.
+
+Release notes for every version are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases).
+
 ## License
 
 [MIT](./LICENSE) © Nandor Dudas
