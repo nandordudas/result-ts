@@ -26,4 +26,6 @@
 ## Commits and releases
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.
-- Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml` (sxzz/workflows), which publishes to npm via trusted publishing. Never publish from a local machine except the very first version.
+- Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml`, which publishes to npm via trusted publishing. Never publish from a local machine.
+- `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
+- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). Run `actionlint` and `zizmor .github/workflows` after editing workflows.
