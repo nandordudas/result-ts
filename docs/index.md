@@ -35,9 +35,11 @@ features:
   - icon: 📦
     title: Small and portable
     details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.5 kB min+gzip, no dependencies, npm provenance on every release.
-  - icon: ⚡
-    title: Faster than throwing
-    details: Returning err({ type }) is 30–40× faster than throw/catch — no stack trace is captured for failures you expect.
+  - icon: ⚖️
+    title: An honest cost
+    details: +3–7 % on the happy path, faster than throw/catch once ~10 % of calls fail (no stack traces), and ~290 ns per Result.gen call — for errors the compiler checks.
+    link: /reference/cost-benefit
+    linkText: See the measurements
 ---
 
 <div class="home-section">

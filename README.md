@@ -26,6 +26,18 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 
 Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/diagrams/result-flow.architecture.json`](./docs/diagrams/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
 
+## Cost vs. benefit
+
+Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple Silicon):
+
+| Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
+| ---------------- | ------------- | ------------------ | --------------- |
+| 0 %              | 124 ns        | 133 ns (**+7 %**)  | 411 ns (+231 %) |
+| 10 %             | 255 ns        | 209 ns (**−18 %**) | 499 ns (+96 %)  |
+| 50 %             | 781 ns        | 520 ns (**−33 %**) | 813 ns (+4 %)   |
+
+When nothing fails, Result costs a few nanoseconds per call (+3–7 %). Once about 10 % of calls fail, it is faster than throwing, because a `throw` captures a stack trace. `Result.gen` adds ~290 ns per call, which is negligible next to I/O and noticeable in tight CPU loops. In exchange, failures become part of the type: callers must handle them, `matchTag` breaks the build when a new variant appears, and cleanup always runs. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+
 ## Requirements
 
 - **Node.js ≥ 22.** ESM only; `require()` of the package works on Node ≥ 22.12. CI installs the published package on Node 22, 24 and 26.
