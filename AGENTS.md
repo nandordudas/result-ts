@@ -29,6 +29,10 @@
 - Interactive diagrams: sources in `docs/diagrams/*.json`, delivered archify HTML in `docs/public/diagrams/`, embedded with `<ArchifyDiagram name="…" title="…" :height="…" />` (follows the site's dark mode). Source citations are pinned to a pushed commit.
 - `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
 
+## Agent skill (`skills/result-ts`)
+
+- Ships in the npm package (`files`) and is linked into `.claude/skills/` for this repo. Keep `SKILL.md` and `references/` in sync with API changes, and typecheck any changed code sample against the library before committing.
+
 ## Commits and releases
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.

@@ -56,6 +56,18 @@ import { err, ok, Result } from '@nandordudas/result-ts' // dist/result.js + dis
 
 Without a bundler, `dist/result.min.js` (the `unpkg` / `jsdelivr` entry) works as `<script type="module">`.
 
+## Agent skill
+
+The package ships an agent skill (`skills/result-ts`) that teaches coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot) to apply the library properly: expected failures vs. defects, tagged errors, `Result.gen` with resource cleanup, boundaries, migration from `try` / `catch`, and a review checklist.
+
+```sh
+npx skills add nandordudas/result-ts
+# or, from the installed package:
+ln -s ../../node_modules/@nandordudas/result-ts/skills/result-ts .claude/skills/result-ts
+```
+
+More: [AI agent skill](https://nandordudas.github.io/result-ts/guide/agent-skill).
+
 ## Example
 
 ```ts

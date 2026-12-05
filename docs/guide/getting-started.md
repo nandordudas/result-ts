@@ -53,6 +53,10 @@ The return type is the contract: callers see `ParseError` without reading the bo
 </script>
 ```
 
+::: tip Using a coding agent?
+Install the [result-ts agent skill](./agent-skill) so Claude Code, Cursor, Codex and others apply the library the same way: `npx skills add nandordudas/result-ts`.
+:::
+
 ## Where next
 
 - [Creating results](./creating) — `ok`, `err`, typing tips.

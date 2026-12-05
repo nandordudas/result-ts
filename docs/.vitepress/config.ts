@@ -34,6 +34,7 @@ export default defineConfig({
           items: [
             { text: 'Why Result?', link: '/guide/why' },
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
         },
         {
