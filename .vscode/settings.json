@@ -1,5 +1,5 @@
 {
-  // Oxc: oxfmt formats, oxlint lints (type-aware via tsgolint, config in .oxlintrc.json).
+  // Oxc: oxfmt formats (.oxfmtrc.json), oxlint lints (.oxlintrc.json, type-aware via tsgolint).
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
@@ -15,9 +15,35 @@
   "eslint.enable": false,
   "prettier.enable": false,
 
-  // Imports keep the real `.ts` extension (Node type stripping + allowImportingTsExtensions).
-  "typescript.preferences.importModuleSpecifierEnding": "auto",
+  // TypeScript 7 from the workspace (lib/getExePath.js locates the native tsgo binary).
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "js/ts.format.enabled": false, // oxfmt owns formatting
+  "js/ts.preferences.preferTypeOnlyAutoImports": true, // matches verbatimModuleSyntax + consistent-type-imports
+  "js/ts.preferences.importModuleSpecifierEnding": "auto", // keeps the real `.ts` extension
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "js/ts.workspaceSymbols.excludeLibrarySymbols": true,
+  "js/ts.inlayHints.parameterNames.enabled": "all",
+  "js/ts.inlayHints.parameterNames.suppressWhenArgumentMatchesName": true,
+  "js/ts.inlayHints.parameterTypes.enabled": true,
+  "js/ts.inlayHints.variableTypes.enabled": true,
+  "js/ts.inlayHints.propertyDeclarationTypes.enabled": true,
+  "js/ts.inlayHints.functionLikeReturnTypes.enabled": true,
+  "js/ts.inlayHints.enumMemberValues.enabled": true,
 
-  "files.exclude": { "coverage": true, "dist": true },
-  "search.exclude": { "coverage": true, "dist": true, "pnpm-lock.yaml": true }
+  // Generated files: visible but not editable, not watched.
+  "files.readonlyInclude": {
+    "dist/**": true,
+    "coverage/**": true,
+    "pnpm-lock.yaml": true
+  },
+  "files.watcherExclude": {
+    "**/dist/**": true,
+    "**/coverage/**": true
+  },
+  "search.exclude": {
+    "dist": true,
+    "coverage": true,
+    "pnpm-lock.yaml": true
+  }
 }

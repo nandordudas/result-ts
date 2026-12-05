@@ -1,7 +1,23 @@
 {
   "name": "result-ts",
+  "version": "0.1.0",
   "private": true,
+  "description": "Typed Result<T, E> for TypeScript: generator do-notation, using/await using cleanup, tagged errors",
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "types": "./dist/result.d.ts",
+  "unpkg": "./dist/result.min.js",
+  "jsdelivr": "./dist/result.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/result.d.ts",
+      "default": "./dist/result.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "typecheck": "tsc",
     "lint": "oxlint --deny-warnings",
@@ -10,9 +26,12 @@
     "fmt:check": "oxfmt --check",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm size",
+    "build": "rslib build",
+    "size": "node scripts/size.ts"
   },
   "devDependencies": {
+    "@rslib/core": "^1.1.1",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "oxfmt": "^0.81.0",

@@ -1,0 +1,14 @@
+{
+  // Declarations for the published entry only. `types: []` keeps Node typings out,
+  // so an accidental Node-only API in the library fails the build (browser safety).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": ["src/result.ts"]
+}

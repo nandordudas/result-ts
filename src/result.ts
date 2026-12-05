@@ -302,7 +302,13 @@ export function matchTag<
 // ---------- interop with throwing code ----------
 
 // Error.isError (ES2026) also recognizes Errors from other realms (vm, iframes).
-const toError = (e: unknown): Error => (Error.isError(e) ? e : new Error(String(e), { cause: e }));
+// Runtimes without it (older browsers) fall back to instanceof.
+const isError: (value: unknown) => value is Error =
+  typeof Error.isError === "function"
+    ? (value): value is Error => Error.isError(value)
+    : (value): value is Error => value instanceof Error;
+
+const toError = (e: unknown): Error => (isError(e) ? e : new Error(String(e), { cause: e }));
 
 function tryCatch<T>(f: () => T): Result<T>;
 function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>;

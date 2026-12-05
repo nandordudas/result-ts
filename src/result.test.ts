@@ -531,3 +531,29 @@ describe("isResultJSON / fromJSON validation", () => {
     assert.throws(() => Result.fromJSON(JSON.parse('{"ok":true}')), TypeError);
   });
 });
+
+describe("runtimes without Error.isError (older browsers)", () => {
+  it("falls back to instanceof", async () => {
+    const original = Object.getOwnPropertyDescriptor(Error, "isError");
+    assert.ok(original);
+    // @ts-expect-error: simulating a runtime that predates Error.isError
+    delete Error.isError;
+    try {
+      vi.resetModules();
+      const fresh = await import("./result.ts");
+      assert.ok(
+        fresh.Result.try(() => {
+          throw new TypeError("t");
+        }).unwrapErr() instanceof TypeError,
+      );
+      assert.equal(
+        fresh.Result.try(() => {
+          throw "s";
+        }).unwrapErr().cause,
+        "s",
+      );
+    } finally {
+      Object.defineProperty(Error, "isError", original);
+    }
+  });
+});

@@ -61,6 +61,12 @@
       "rules": {
         "unicorn/require-post-message-target-origin": "off"
       }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
     }
   ],
   "ignorePatterns": ["dist/**", "coverage/**"]
