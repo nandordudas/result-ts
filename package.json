@@ -1,6 +1,6 @@
 {
   "name": "@nandordudas/result-ts",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Typed Result<T, E> for TypeScript: generator do-notation, using/await using cleanup, tagged errors",
   "keywords": [
     "either",
