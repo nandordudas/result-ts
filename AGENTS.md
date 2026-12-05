@@ -21,7 +21,13 @@
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
-- **The README diagram** comes from `docs/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
+- **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
+
+## Docs site (`docs/`, VitePress → GitHub Pages)
+
+- Code on the site comes from `docs/snippets/*.ts` via `<<< @/snippets/file.ts#region{lines}` imports. Snippets import `@nandordudas/result-ts` by name (resolved to `src/` by `tsconfig` paths and a vitest resolver scoped to `docs/snippets`); `tsc` typechecks them and `docs/snippets/snippets.test.ts` runs them. After editing a snippet, re-check every `{lines}` highlight that points into it.
+- Interactive diagrams: sources in `docs/diagrams/*.json`, delivered archify HTML in `docs/public/diagrams/`, embedded with `<ArchifyDiagram name="…" title="…" :height="…" />` (follows the site's dark mode). Source citations are pinned to a pushed commit.
+- `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
 
 ## Commits and releases
 

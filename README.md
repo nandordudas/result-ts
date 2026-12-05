@@ -4,6 +4,9 @@
 [![Unit Test](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml/badge.svg)](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml)
 [![bundle size](https://img.shields.io/bundlejs/size/@nandordudas/result-ts)](https://bundlejs.com/?q=@nandordudas/result-ts)
 [![license](https://img.shields.io/github/license/nandordudas/result-ts)](./LICENSE)
+[![docs](https://img.shields.io/badge/docs-nandordudas.github.io%2Fresult--ts-10b981)](https://nandordudas.github.io/result-ts/)
+
+**[Documentation →](https://nandordudas.github.io/result-ts/)** guide, recipes with interactive diagrams, and API reference.
 
 Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
@@ -21,7 +24,7 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
   <img alt="How a value becomes a handled Result: throwing code goes through Interop (Result.try, fromAsync, wrap) and your own functions return ok or err; both produce Result&lt;T, E&gt;, which flows through combinators or Result.gen (disposing using resources on early exit) to handling with match, matchTag and catchTag, or crosses JSON and worker boundaries as a plain object." src="./docs/result-flow-light.svg" width="574">
 </picture>
 
-Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/result-flow.architecture.json`](./docs/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
+Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/diagrams/result-flow.architecture.json`](./docs/diagrams/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
 
 ## Requirements
 

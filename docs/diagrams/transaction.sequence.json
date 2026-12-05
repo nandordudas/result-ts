@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Transaction with await using: commit or roll back",
+    "subtitle": "examples/transfer.ts \u2014 Result.genAsync closes the body on the first Err",
+    "output": ".archify/sequence-transaction-20261205-154446/transaction.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-ts.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "557cf49eea75afb42cba68ff8d5637f0e4a32286"
+    },
+    "legend": {
+      "entries": {
+        "emphasis": { "label": "main call" },
+        "security": { "label": "rollback" },
+        "dashed": { "label": "dispose" },
+        "return": { "label": "return value" },
+        "default": { "label": "call" }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "await transfer(...)",
+      "sources": [{ "path": "examples/examples.test.ts", "line": 12, "end_line": 26 }]
+    },
+    {
+      "id": "transfer",
+      "type": "backend",
+      "label": "transfer()",
+      "sublabel": "Result.genAsync body",
+      "explanation": "Each yield* unwraps an Ok or ends the body with that Err; await using tx is disposed on every exit path.",
+      "sources": [{ "path": "examples/transfer.ts", "line": 66, "end_line": 80 }]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Db",
+      "sublabel": "begin()",
+      "sources": [{ "path": "examples/transfer.ts", "line": 22, "end_line": 25 }]
+    },
+    {
+      "id": "tx",
+      "type": "backend",
+      "label": "Tx",
+      "sublabel": "AsyncDisposable",
+      "explanation": "[Symbol.asyncDispose] rolls back unless commit() ran.",
+      "sources": [{ "path": "examples/transfer.ts", "line": 28, "end_line": 56 }]
+    }
+  ],
+  "segments": [
+    { "from": 140, "to": 386, "label": "Enough funds: commit" },
+    { "from": 406, "to": 622, "label": "Insufficient funds: roll back" }
+  ],
+  "messages": [
+    {
+      "id": "call-ok",
+      "from": "caller",
+      "to": "transfer",
+      "y": 160,
+      "label": "transfer(alice, bob, 30)",
+      "variant": "emphasis"
+    },
+    { "id": "begin-ok", "from": "transfer", "to": "db", "y": 190, "label": "await db.begin()" },
+    { "id": "tx-ok", "from": "db", "to": "transfer", "y": 220, "label": "tx (await using)", "variant": "return" },
+    {
+      "id": "reads-ok",
+      "from": "transfer",
+      "to": "tx",
+      "y": 250,
+      "label": "yield* getAccount \u00d72",
+      "note": "each Ok is unwrapped"
+    },
+    { "id": "commit", "from": "transfer", "to": "tx", "y": 306, "label": "commit()", "variant": "emphasis" },
+    {
+      "id": "dispose-ok",
+      "from": "transfer",
+      "to": "tx",
+      "y": 336,
+      "label": "asyncDispose: no-op",
+      "variant": "dashed"
+    },
+    { "id": "done-ok", "from": "transfer", "to": "caller", "y": 366, "label": "Ok(receipt)", "variant": "return" },
+    {
+      "id": "call-err",
+      "from": "caller",
+      "to": "transfer",
+      "y": 426,
+      "label": "transfer(alice, bob, 500)",
+      "variant": "emphasis"
+    },
+    { "id": "begin-err", "from": "transfer", "to": "db", "y": 456, "label": "await db.begin()" },
+    {
+      "id": "debit",
+      "from": "transfer",
+      "to": "tx",
+      "y": 486,
+      "label": "yield* debit(src, 500)",
+      "note": "Err(InsufficientFunds): body stops"
+    },
+    {
+      "id": "rollback",
+      "from": "transfer",
+      "to": "tx",
+      "y": 544,
+      "label": "close \u2192 asyncDispose",
+      "variant": "security",
+      "note": "not committed: rollback"
+    },
+    {
+      "id": "done-err",
+      "from": "transfer",
+      "to": "caller",
+      "y": 602,
+      "label": "Err(InsufficientFunds)",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    { "participant": "transfer", "from": 160, "to": 366, "type": "backend" },
+    { "participant": "tx", "from": 220, "to": 336, "type": "backend" },
+    { "participant": "transfer", "from": 426, "to": 602, "type": "backend" },
+    { "participant": "tx", "from": 456, "to": 544, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "One exit rule",
+      "items": ["commit() is the last step of the happy path", "Any Err before it ends the body early"]
+    },
+    {
+      "dot": "rose",
+      "title": "Rollback is automatic",
+      "items": [
+        "genAsync closes the generator with return()",
+        "await using runs asyncDispose before the Err is returned"
+      ]
+    }
+  ]
+}

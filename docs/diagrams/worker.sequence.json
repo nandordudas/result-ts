@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Results across a worker thread",
+    "subtitle": "examples/worker.ts \u2014 plain form on the wire, validated on receipt",
+    "output": ".archify/sequence-worker-20261205-154446/worker.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nandordudas/result-ts.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "557cf49eea75afb42cba68ff8d5637f0e4a32286"
+    },
+    "legend": {
+      "entries": {
+        "emphasis": { "label": "request" },
+        "security": { "label": "terminate" },
+        "dashed": { "label": "dispose" },
+        "return": { "label": "reply / Result" },
+        "default": { "label": "call" }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Caller",
+      "sublabel": "await client.factorial(n)",
+      "sources": [{ "path": "examples/worker.test.ts", "line": 11, "end_line": 23 }]
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "FactorialClient",
+      "sublabel": "pending: Map<id, resolve>",
+      "explanation": "Promise.withResolvers stores resolve under the request id; the message listener settles it later.",
+      "sources": [{ "path": "examples/worker.ts", "line": 18, "end_line": 57 }]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker thread",
+      "sublabel": "factorial(n).toJSON()",
+      "sources": [{ "path": "examples/worker.thread.ts", "line": 14, "end_line": 25 }]
+    }
+  ],
+  "segments": [
+    { "from": 140, "to": 356, "label": "Request / reply" },
+    { "from": 376, "to": 500, "label": "Dispose with calls in flight" }
+  ],
+  "messages": [
+    { "id": "call", "from": "caller", "to": "client", "y": 160, "label": "factorial(5)", "variant": "emphasis" },
+    {
+      "id": "post",
+      "from": "client",
+      "to": "worker",
+      "y": 188,
+      "label": "postMessage({ id, n })",
+      "note": "withResolvers: resolve kept under id"
+    },
+    {
+      "id": "reply",
+      "from": "worker",
+      "to": "client",
+      "y": 244,
+      "label": "{ id, result: toJSON() }",
+      "variant": "return",
+      "note": "Ok / tagged Err as a plain object"
+    },
+    {
+      "id": "settle",
+      "from": "client",
+      "to": "caller",
+      "y": 300,
+      "label": "Result.fromJSON(result)",
+      "variant": "return",
+      "note": "isJSON fails \u2192 Err(Protocol)"
+    },
+    { "id": "call2", "from": "caller", "to": "client", "y": 396, "label": "factorial(3)" },
+    { "id": "dispose", "from": "caller", "to": "client", "y": 424, "label": "[asyncDispose]()", "variant": "dashed" },
+    { "id": "terminate", "from": "client", "to": "worker", "y": 452, "label": "terminate()", "variant": "security" },
+    { "id": "closed", "from": "client", "to": "caller", "y": 480, "label": "Err(WorkerClosed)", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "client", "from": 160, "to": 300, "type": "backend" },
+    { "participant": "worker", "from": 188, "to": 244, "type": "backend" },
+    { "participant": "client", "from": 396, "to": 480, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Boundary rule",
+      "items": [
+        "Class instances do not survive structured clone",
+        "Send toJSON(), check isJSON(), rebuild with fromJSON()"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "No hanging promises",
+      "items": ["A worker error fails every pending call with WorkerFailed", "Disposing fails them with WorkerClosed"]
+    }
+  ]
+}
