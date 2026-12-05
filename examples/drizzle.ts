@@ -1,0 +1,75 @@
+// Database transactions with Drizzle ORM. Each step returns a Result; the first Err rolls the
+// real database transaction back and is returned to the caller as a typed value. Driver errors
+// become { type: 'Database' } instead of escaping as exceptions.
+import { eq, sql } from 'drizzle-orm'
+import { integer, pgTable, text } from 'drizzle-orm/pg-core'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+
+import { err, ok, Result } from '../src/result.ts'
+import type { AsyncResult } from '../src/result.ts'
+
+export const accounts = pgTable('accounts', {
+  id: text('id').primaryKey(),
+  owner: text('owner').notNull(),
+  balance: integer('balance').notNull(),
+})
+
+export type Db = PgliteDatabase
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
+
+export type TransferError =
+  | { type: 'AccountNotFound'; id: string }
+  | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
+  | { type: 'InvalidAmount'; amount: number }
+  | { type: 'Database'; cause: unknown }
+
+/**
+ * Runs `body` in a transaction. Ok → commit; Err → rollback and return the Err;
+ * a thrown driver error → rollback and { type: 'Database' }.
+ */
+export async function inTransaction<T, E>(
+  db: Db,
+  body: (tx: Tx) => AsyncResult<T, E>,
+): AsyncResult<T, E | Extract<TransferError, { type: 'Database' }>> {
+  let failed: Result<never, E> | undefined
+  const committed = await Result.fromAsync(
+    () =>
+      db.transaction(async tx => {
+        const result = await body(tx)
+        if (!result.ok) {
+          failed = err(result.error)
+          tx.rollback() // throws Drizzle's TransactionRollbackError
+        }
+        return result.unwrap()
+      }),
+    cause => ({ type: 'Database' as const, cause }),
+  )
+  return failed ?? committed
+}
+
+const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inferSelect, TransferError> => {
+  const [row] = await tx.select().from(accounts).where(eq(accounts.id, id))
+  return row ? ok(row) : err({ type: 'AccountNotFound', id })
+}
+
+export function transfer(db: Db, from: string, to: string, amount: number) {
+  return inTransaction(db, tx =>
+    Result.genAsync(async function* () {
+      if (!Number.isInteger(amount) || amount <= 0) return err({ type: 'InvalidAmount' as const, amount })
+      const source = yield* await findAccount(tx, from)
+      const target = yield* await findAccount(tx, to)
+      if (source.balance < amount) {
+        return err({ type: 'InsufficientFunds' as const, id: from, balance: source.balance, amount })
+      }
+      await tx
+        .update(accounts)
+        .set({ balance: sql`${accounts.balance} - ${amount}` })
+        .where(eq(accounts.id, from))
+      await tx
+        .update(accounts)
+        .set({ balance: sql`${accounts.balance} + ${amount}` })
+        .where(eq(accounts.id, to))
+      return ok({ from: source.id, to: target.id, amount })
+    }),
+  )
+}

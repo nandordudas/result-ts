@@ -1,0 +1,88 @@
+// Typed request/response over Web Workers (or any MessagePort: iframes, BroadcastChannel ports).
+// The worker side answers with result.toJSON(); the client validates and rebuilds the Result,
+// times out slow calls, and fails pending calls when disposed — no promise is left hanging.
+//
+// Browser usage:
+//   const worker = new Worker(new URL('./image.worker.ts', import.meta.url), { type: 'module' })
+//   using images = new RpcClient<ResizeRequest, Blob, ResizeError>(worker)
+//   const thumb = await images.call({ file, width: 320 })
+//
+//   // image.worker.ts
+//   serve(self, request => resize(request))
+import { err, Result } from '../../src/result.ts'
+import type { AsyncResult, ResultJSON } from '../../src/result.ts'
+
+/** The subset of Worker / MessagePort / DedicatedWorkerGlobalScope used here. */
+/** The part of MessageEvent used here (works for Worker, MessagePort and the worker global scope). */
+export type MessageLike<T = unknown> = { data: T }
+
+export interface Endpoint {
+  postMessage: (message: unknown) => void
+  addEventListener: (type: 'message', listener: (event: MessageLike<any>) => void) => void
+  removeEventListener: (type: 'message', listener: (event: MessageLike<any>) => void) => void
+  start?: () => void // MessagePort needs start() when using addEventListener
+  terminate?: () => void // Worker
+  close?: () => void // MessagePort
+}
+
+export type RpcError = { type: 'Timeout'; ms: number } | { type: 'Protocol'; received: unknown } | { type: 'Closed' }
+
+type Envelope = { id: number; result: unknown }
+
+/** Worker side: run the handler and send back the plain form of its Result. */
+export function serve<Req, T, E>(endpoint: Endpoint, handler: (request: Req) => Result<T, E> | AsyncResult<T, E>) {
+  const listener = async (event: MessageLike<{ id: number; request: Req }>) => {
+    const result = await handler(event.data.request)
+    endpoint.postMessage({ id: event.data.id, result: result.toJSON() } satisfies Envelope)
+  }
+  endpoint.addEventListener('message', listener)
+  endpoint.start?.()
+  return () => endpoint.removeEventListener('message', listener)
+}
+
+export class RpcClient<Req, T, E> implements Disposable {
+  readonly #endpoint: Endpoint
+  readonly #timeoutMs: number
+  readonly #pending = new Map<number, (result: Result<T, E | RpcError>) => void>()
+  #nextId = 0
+
+  constructor(endpoint: Endpoint, { timeoutMs = 10_000 }: { timeoutMs?: number } = {}) {
+    this.#endpoint = endpoint
+    this.#timeoutMs = timeoutMs
+    endpoint.addEventListener('message', this.#onMessage)
+    endpoint.start?.()
+  }
+
+  readonly #onMessage = (event: MessageLike<Envelope>) => {
+    const { id, result } = event.data
+    const settle = this.#pending.get(id)
+    this.#pending.delete(id)
+    // Shape checked here; the payload types are the worker's contract.
+    settle?.(
+      Result.isJSON(result) ? Result.fromJSON(result as ResultJSON<T, E>) : err({ type: 'Protocol', received: result }),
+    )
+  }
+
+  call(request: Req): AsyncResult<T, E | RpcError> {
+    const id = this.#nextId++
+    const { promise, resolve } = Promise.withResolvers<Result<T, E | RpcError>>()
+    const timer = setTimeout(() => {
+      this.#pending.delete(id)
+      resolve(err({ type: 'Timeout', ms: this.#timeoutMs }))
+    }, this.#timeoutMs)
+    this.#pending.set(id, result => {
+      clearTimeout(timer)
+      resolve(result)
+    })
+    this.#endpoint.postMessage({ id, request })
+    return promise
+  }
+
+  [Symbol.dispose](): void {
+    this.#endpoint.removeEventListener('message', this.#onMessage)
+    this.#endpoint.terminate?.()
+    this.#endpoint.close?.()
+    for (const settle of this.#pending.values()) settle(err({ type: 'Closed' }))
+    this.#pending.clear()
+  }
+}

@@ -1,6 +1,6 @@
 {
   // Declarations for the published entry only. `types: []` keeps Node typings out,
-  // so an accidental Node-only API in the library fails the build (browser safety).
+  // and lib esnext only, so a Node-only or DOM-only API in the library fails the build.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
@@ -8,6 +8,8 @@
     "emitDeclarationOnly": true,
     "rootDir": "src",
     "outDir": "dist",
+    // ES only: neither DOM nor Node APIs may appear in the library (it runs in both).
+    "lib": ["esnext"],
     "types": []
   },
   "include": ["src/result.ts"]
