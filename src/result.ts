@@ -47,8 +47,23 @@ export class UnwrapError extends Error {
   override name = "UnwrapError";
 }
 
-const hasTag = (value: unknown, tag: PropertyKey): boolean =>
-  typeof value === "object" && value !== null && (value as { type?: unknown }).type === tag;
+/** Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member. */
+export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTag<E, K> {
+  return typeof value === "object" && value !== null && (value as { type?: unknown }).type === tag;
+}
+
+/**
+ * Cross-copy brand. `Symbol.for` is shared by every copy of this module in the process
+ * (duplicate installs, bundles, `?query` imports), so `instanceof Ok` / `Result.is`
+ * keep working when two copies meet. The version suffix keeps incompatible majors apart.
+ */
+const BRAND = Symbol.for("result-ts.Result@1");
+
+const branded = (value: unknown, ok: boolean): boolean =>
+  typeof value === "object" &&
+  value !== null &&
+  (value as Record<symbol, unknown>)[BRAND] === true &&
+  (value as { ok?: unknown }).ok === ok;
 
 /**
  * Shared surface of Ok and Err. `implements` keeps both classes in sync, and identical
@@ -79,6 +94,11 @@ interface ResultApi<T, E> {
 }
 
 export class Ok<T, E = never> implements ResultApi<T, E> {
+  /** Brand-based, so `instanceof Ok` also recognizes instances from another copy of this module. */
+  static [Symbol.hasInstance](value: unknown): value is Ok<unknown, unknown> {
+    return branded(value, true);
+  }
+
   readonly ok = true as const;
   readonly value: T;
 
@@ -122,6 +142,11 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
 }
 
 export class Err<T, E> implements ResultApi<T, E> {
+  /** Brand-based, so `instanceof Err` also recognizes instances from another copy of this module. */
+  static [Symbol.hasInstance](value: unknown): value is Err<unknown, unknown> {
+    return branded(value, false);
+  }
+
   readonly ok = false as const;
   readonly error: E;
 
@@ -140,7 +165,7 @@ export class Err<T, E> implements ResultApi<T, E> {
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
   ): Result<T | U, Exclude<E, { readonly type: K }> | F> {
-    return hasTag(this.error, tag)
+    return isTagged(this.error, tag)
       ? f(this.error as ByTag<E, K>)
       : new Err(this.error as Exclude<E, { readonly type: K }>);
   }
@@ -167,6 +192,9 @@ export class Err<T, E> implements ResultApi<T, E> {
   }
 }
 
+// Non-enumerable prototype property: no per-instance cost, invisible to JSON / console / spread.
+for (const C of [Ok, Err]) Object.defineProperty(C.prototype, BRAND, { value: true });
+
 // ---------- constructors ----------
 
 export function ok<E = never>(): Result<void, E>;
@@ -178,6 +206,24 @@ export function ok<T, E>(value?: T): Result<T | undefined, E> {
 /** `const E`: literal types survive without `as const`, e.g. err({ type: "NotFound" }) keeps "NotFound". */
 export function err<const E, T = never>(error: E): Result<T, E> {
   return new Err(error);
+}
+
+// ---------- assertions & guards ----------
+
+/** Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed. */
+export function assertOk<T, E>(r: Result<T, E>, message = "Expected Ok, got Err"): asserts r is Ok<T, E> {
+  if (r.isErr()) throw new UnwrapError(message, { cause: r.error });
+}
+
+/** Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed. */
+export function assertErr<T, E>(r: Result<T, E>, message = "Expected Err, got Ok"): asserts r is Err<T, E> {
+  if (r.isOk()) throw new UnwrapError(message, { cause: r.value });
+}
+
+/** Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E. */
+export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
+  if (typeof value !== "object" || value === null || !("ok" in value)) return false;
+  return value.ok === true ? "value" in value : value.ok === false && "error" in value;
 }
 
 // ---------- tagged errors ----------
@@ -330,8 +376,16 @@ export const Result = {
   ok,
   err,
   is: (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err,
-  fromJSON: <T, E>(json: ResultJSON<T, E>): Result<T, E> =>
-    json.ok ? new Ok(json.value) : new Err(json.error),
+  isJSON: isResultJSON,
+  /**
+   * Rebuild a Result from its plain form. The shape is validated (TypeError if malformed);
+   * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
+   */
+  fromJSON: <T, E>(json: ResultJSON<T, E>): Result<T, E> => {
+    if (!isResultJSON(json)) throw new TypeError("Result.fromJSON: expected { ok: true, value } or { ok: false, error }");
+    return json.ok ? new Ok(json.value) : new Err(json.error);
+  },
+  isTagged,
   try: tryCatch,
   fromAsync,
   wrap,
