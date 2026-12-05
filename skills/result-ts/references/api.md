@@ -1,0 +1,71 @@
+# API sheet
+
+```ts
+import {
+  assertErr,
+  assertOk,
+  Err,
+  err,
+  isResultJSON,
+  isTagged,
+  matchTag,
+  Ok,
+  ok,
+  Result,
+  UnwrapError,
+} from '@nandordudas/result-ts'
+import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
+```
+
+## Constructors
+
+| Signature                                  | Notes                   |
+| ------------------------------------------ | ----------------------- |
+| `ok(): Result<void, never>`                | success without a value |
+| `ok<T>(value: T): Result<T, never>`        |                         |
+| `err<const E>(error: E): Result<never, E>` | keeps literal types     |
+
+## Methods (on `Ok` and `Err`, callable before narrowing)
+
+| Method                            | Ok(v)                 | Err(e)                                                               |
+| --------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| `ok` (property)                   | `true`                | `false`                                                              |
+| `isOk()` / `isErr()`              | type guards           | type guards                                                          |
+| `map(f)`                          | `Ok(f(v))`            | `Err(e)`                                                             |
+| `mapErr(f)`                       | `Ok(v)`               | `Err(f(e))`                                                          |
+| `andThen(f)`                      | `f(v)`                | `Err(e)`                                                             |
+| `orElse(f)`                       | `Ok(v)`               | `f(e)`                                                               |
+| `catchTag(tag, f)`                | `Ok(v)`               | `f(e)` if `e.type === tag`, else `Err(e)`; tag removed from the type |
+| `inspect(f)` / `inspectErr(f)`    | runs `f(v)` / no-op   | no-op / runs `f(e)`; both return the same instance                   |
+| `match({ ok, err })`              | `ok(v)`               | `err(e)`                                                             |
+| `unwrapOr(x)` / `unwrapOrElse(f)` | `v`                   | `x` / `f(e)`                                                         |
+| `unwrap()` / `expect(msg)`        | `v`                   | throws `UnwrapError` (`cause` = e)                                   |
+| `unwrapErr()`                     | throws `UnwrapError`  | `e`                                                                  |
+| `toJSON()`                        | `{ ok: true, value }` | `{ ok: false, error }`                                               |
+
+Properties after narrowing: `Ok#value`, `Err#error`.
+
+## `Result` namespace
+
+| Function                                                        | Notes                                                                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Result.gen(function* () {…})`                                  | `yield*` unwraps Ok or returns the first Err; closes the generator (disposes `using`) on Err; exceptions propagate |
+| `Result.genAsync(async function* () {…})`                       | async version; `yield* await asyncResult`                                                                          |
+| `Result.all(tuple \| iterable \| record)`                       | first Err, or all values in the input's shape                                                                      |
+| `Result.try(f, onThrow?)`                                       | default error type `Error`                                                                                         |
+| `Result.fromAsync(f, onReject?)`                                | never rejects; catches sync throws too                                                                             |
+| `Result.wrap(fn, onThrow?)` / `Result.wrapAsync(fn, onReject?)` | lift a function, keep its parameters                                                                               |
+| `Result.matchTag(e, handlers)`                                  | exhaustive over `e.type`                                                                                           |
+| `Result.isTagged(value, tag)`                                   | type guard                                                                                                         |
+| `Result.is(x)`                                                  | Ok or Err (brand-based, works across package copies)                                                               |
+| `Result.isJSON(x)` / `Result.fromJSON(json)`                    | shape check / rebuild (`TypeError` if malformed)                                                                   |
+
+## Standalone exports
+
+`assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `isTagged`, `matchTag`, `isResultJSON`, `UnwrapError`, classes `Ok` / `Err`.
+
+## Types
+
+`Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E>`, `ByTag<E, K>`.
+
+Full docs: https://nandordudas.github.io/result-ts/
