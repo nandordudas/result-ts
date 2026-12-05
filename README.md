@@ -115,7 +115,10 @@ More examples, each covered by tests:
 ```sh
 pnpm install
 pnpm check   # lint (oxfmt --check + oxlint) → typecheck → build (+ size budget) → test (100% coverage gate)
-pnpm bench   # vitest benchmarks (bench/)
+pnpm bench          # vitest benchmarks (bench/)
+pnpm test:install   # install the published package with npm and pnpm, check ESM, require(), types, provenance
+pnpm deps           # list outdated dependencies, majors included (taze)
+pnpm deps:update    # choose updates interactively, write package.json, install
 ```
 
 | Tool                           | Role                                                                                                                                                             |
