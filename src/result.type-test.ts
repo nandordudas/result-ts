@@ -96,3 +96,24 @@ expectType<Equal<typeof load, (id: string) => AsyncResult<{ id: string }, Error>
 // all over a record keeps keys
 const rec = Result.all({ n: num, s: str });
 expectType<Equal<typeof rec, Result<{ n: number; s: string }, "nan" | "empty">>>(true);
+
+// ---------- assertions & guards ----------
+import { assertOk, assertErr, isTagged, Ok as OkClass, Err as ErrClass } from "./result.ts";
+
+declare const a1: Result<number, string>;
+assertOk(a1);
+expectType<Equal<typeof a1.value, number>>(true);
+
+declare const a2: Result<number, string>;
+assertErr(a2);
+expectType<Equal<typeof a2.error, string>>(true);
+
+// instanceof keeps the type arguments
+declare const a3: Result<number, string>;
+if (a3 instanceof OkClass) expectType<Equal<typeof a3, Ok<number, string>>>(true);
+if (a3 instanceof ErrClass) expectType<Equal<typeof a3, Err<number, string>>>(true);
+
+// isTagged narrows a tagged union
+if (isTagged(de, "Conflict")) expectType<Equal<typeof de, { type: "Conflict"; version: number }>>(true);
+// @ts-expect-error: unknown tag
+isTagged(de, "Nope");

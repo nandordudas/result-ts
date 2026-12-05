@@ -1,6 +1,10 @@
 import { describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { Err, Ok, Result, UnwrapError, err, ok } from "./result.ts";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { Err, Ok, Result, UnwrapError, assertErr, assertOk, err, isResultJSON, isTagged, ok } from "./result.ts";
 
 const parseNum = (raw: string): Result<number, string> => {
   const n = Number(raw);
@@ -423,5 +427,74 @@ describe("gen guard: yield* inside finally", () => {
       }),
       /cleanup did not finish/,
     );
+  });
+});
+
+describe("brand: instanceof across module copies", () => {
+  it("instances from a second copy of the module are recognized", async () => {
+    // A byte-identical copy at another path = a separate module instance with its own
+    // Ok/Err classes, the same situation as two installed copies of the package.
+    const dir = await mkdtemp(join(tmpdir(), "result-copy-"));
+    const path = join(dir, "result.ts");
+    await copyFile(new URL("./result.ts", import.meta.url), path);
+    const copy = (await import(pathToFileURL(path).href)) as typeof import("./result.ts");
+    await rm(dir, { recursive: true });
+    assert.notEqual(copy.Ok, Ok);
+    assert.ok(copy.ok(1) instanceof Ok);
+    assert.ok(copy.err("e") instanceof Err);
+    assert.ok(ok(1) instanceof copy.Ok);
+    assert.equal(Result.is(copy.ok(1)), true);
+    assert.equal(copy.ok(1) instanceof Err, false);
+  });
+
+  it("look-alike objects are rejected", () => {
+    assert.equal({ ok: true, value: 1 } instanceof Ok, false);
+    assert.equal({ ok: false, error: 1 } instanceof Err, false);
+    assert.equal((null as unknown) instanceof Ok, false);
+  });
+
+  it("brand is invisible to JSON, spread and keys", () => {
+    assert.deepEqual(Object.keys(ok(1)), ["ok", "value"]);
+    assert.deepEqual(Object.getOwnPropertySymbols(ok(1)), []);
+    assert.deepEqual({ ...err("e") }, { ok: false, error: "e" });
+  });
+});
+
+describe("assertOk / assertErr", () => {
+  it("assertOk passes on Ok, throws UnwrapError with the error as cause on Err", () => {
+    assertOk(ok(1));
+    assert.throws(() => assertOk(err("boom")), { name: "UnwrapError", message: "Expected Ok, got Err", cause: "boom" });
+    assert.throws(() => assertOk(err("boom"), "config must load"), { message: "config must load" });
+  });
+
+  it("assertErr passes on Err, throws on Ok", () => {
+    assertErr(err("e"));
+    assert.throws(() => assertErr(ok(5)), { name: "UnwrapError", message: "Expected Err, got Ok", cause: 5 });
+  });
+});
+
+describe("isTagged", () => {
+  it("matches the tag only", () => {
+    const e = { type: "Conflict", version: 1 } as DomainError;
+    assert.equal(isTagged(e, "Conflict"), true);
+    assert.equal(isTagged(e, "NotFound"), false);
+    assert.equal(Result.isTagged(null as { type: "A" } | null, "A"), false);
+  });
+});
+
+describe("isResultJSON / fromJSON validation", () => {
+  it("accepts both shapes", () => {
+    assert.equal(isResultJSON({ ok: true, value: undefined }), true);
+    assert.equal(Result.isJSON({ ok: false, error: null }), true);
+  });
+
+  it("rejects malformed input", () => {
+    for (const bad of [null, 1, "ok", {}, { ok: true }, { ok: false }, { ok: "true", value: 1 }, { ok: 1, error: 1 }]) {
+      assert.equal(isResultJSON(bad), false, JSON.stringify(bad));
+    }
+  });
+
+  it("fromJSON throws TypeError on malformed input", () => {
+    assert.throws(() => Result.fromJSON(JSON.parse('{"ok":true}')), TypeError);
   });
 });
