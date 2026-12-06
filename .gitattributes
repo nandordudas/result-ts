@@ -1,0 +1,4 @@
+# Delivered archify diagrams (~1 MB each, regenerated from docs/diagrams/*.json):
+# collapse them in GitHub diffs and keep them out of the language statistics.
+docs/public/diagrams/*.html linguist-generated=true -diff
+docs/result-flow-*.svg linguist-generated=true
