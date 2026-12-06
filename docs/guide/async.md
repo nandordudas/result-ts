@@ -12,7 +12,7 @@ A function that returns `AsyncResult<T, E>` gives you a `Promise<Result<T, E>>`.
 
 - Callbacks may return a value or a promise: `andThen` takes a step returning `Result` or `Promise<Result>`, `map` may be `async`.
 - Error types accumulate exactly as with the [sync methods](./transforming).
-- `match`, `unwrap`, `unwrapOr` and `unwrapOrElse` return a plain `Promise` of the value.
+- `match`, `unwrap`, `unwrapOr` and `unwrapOrElse` return a plain `Promise` of the value. `expect`, `unwrapErr`, `toJSON` and the `ok` / `isOk()` checks are not on `ResultPromise`: `await` it first.
 - Nothing is caught: a callback that throws rejects the promise, like a `throw` in [`Result.gen`](./generators).
 
 ## It is a real Promise

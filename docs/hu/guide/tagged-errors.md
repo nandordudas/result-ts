@@ -20,9 +20,11 @@ Result.matchTag(e, {
 // ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
 ```
 
+- **Futásidőben is biztonságos**: a típusáról hazudó adat (validálatlan tartalom ismeretlen `type`-pal) a címkét megnevező `TypeError`-t dob. Csak a kezelőobjektum saját kulcsai számítanak, így egy `constructor` vagy `toString` címke soha nem éri el az `Object.prototype`-ot.
+
 ## `catchTag` - egy változat kezelése {#catchtag}
 
-<<< @/snippets/tagged-errors.ts#catchTag{2,3}
+<<< @/snippets/tagged-errors.ts#catchTag{3,4}
 
 A kezelt címke **kikerül a hibatípusból**. A későbbi kódnak már nem kell számolnia vele - a fordító bizonyítja, hogy nem fordulhat elő.
 

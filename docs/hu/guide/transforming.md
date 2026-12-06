@@ -1,6 +1,6 @@
 # Átalakítás
 
-Minden metódus létezik az `Ok`-n és az `Err`-en is, azonos szignatúrával - szűkítés nélkül hívhatod őket egy `Result`-on. A metódusok új resultot adnak vissza; semmi nem módosul.
+Minden metódus létezik az `Ok`-n és az `Err`-en is, azonos szignatúrával - szűkítés nélkül hívhatod őket egy `Result`-on. A resultok megváltoztathatatlanok: semmi nem módosul, és a változatlanul továbbadott result ugyanaz a példány marad, nem másolódik.
 
 ## `map` és `mapErr`
 
@@ -11,7 +11,7 @@ Minden metódus létezik az `Ok`-n és az `Err`-en is, azonos szignatúrával - 
 
 ## `andThen` - a következő lépés is hibázhat
 
-<<< @/snippets/transforming.ts#andThen{2}
+<<< @/snippets/transforming.ts#andThen{3}
 
 Az `andThen` olyan függvényt vár, amely `Result`-ot ad vissza. A hibatípusok összeadódnak: egy `Result<A, E1>` láncolása egy `E2`-vel hibázó lépéssel `Result<B, E1 | E2>`-t ad.
 

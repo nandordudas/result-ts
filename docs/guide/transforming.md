@@ -1,6 +1,6 @@
 # Transforming
 
-Every method exists on both `Ok` and `Err`, with identical signatures - you can call them on a `Result` without narrowing first. Methods return new results; nothing is mutated.
+Every method exists on both `Ok` and `Err`, with identical signatures - you can call them on a `Result` without narrowing first. Results are immutable: nothing is mutated, and a result that passes through unchanged is returned as the same instance, not copied.
 
 ## `map` and `mapErr`
 
@@ -11,7 +11,7 @@ Every method exists on both `Ok` and `Err`, with identical signatures - you can 
 
 ## `andThen` - the next step can fail
 
-<<< @/snippets/transforming.ts#andThen{2}
+<<< @/snippets/transforming.ts#andThen{3}
 
 `andThen` takes a function that returns a `Result`. Error types accumulate: chaining a `Result<A, E1>` with a step that can fail with `E2` gives `Result<B, E1 | E2>`.
 

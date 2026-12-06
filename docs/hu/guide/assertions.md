@@ -18,6 +18,8 @@ Az asszerciós szignatúrák csak deklarált néven hívva szűkítenek (`assert
 
 Az `instanceof Ok` / `Err` és a `Result.is` közös márkát (`Symbol.for('result-ts.Result@1')`) használ, így a csomag **egy második példányából** származó resultokat is felismeri (monorepók, duplikált telepítések, becsomagolt függőségek).
 
+A márka szándékosan nyilvános (a csomag minden példányának meg kell találnia), így egy őr **azonosítja** a resultokat, nem hitelesíti őket: ugyanabban a realmben futó kód hamisíthat egyet. A JSON-ból vagy `postMessage`-ből érkező adat nem hordozhatja a szimbólumot; azt a [`Result.isJSON`](./serialization#fogadas)-nal ellenőrizd.
+
 Forró utakon az `r.ok` a leggyorsabb ellenőrzés - lásd [Teljesítmény](/hu/reference/performance).
 
 ## `UnwrapError`

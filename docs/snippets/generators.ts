@@ -20,7 +20,11 @@ const fetchTeam = async (id: string): AsyncResult<Team, LookupError> => findTeam
 
 // #region chain
 // Without generators: nesting grows with every dependent step.
-const planNested = findUser('ada').andThen(user => findTeam(user.teamId).map(team => team.plan))
+const planNested = findUser('ada')
+  .andThen(user =>
+    findTeam(user.teamId)
+      .map(team => team.plan),
+  )
 // #endregion chain
 
 // #region gen

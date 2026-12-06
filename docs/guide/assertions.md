@@ -18,6 +18,8 @@ Assertion signatures only narrow when called by a declared name (`assertOk(r)`).
 
 `instanceof Ok` / `Err` and `Result.is` use a shared brand (`Symbol.for('result-ts.Result@1')`), so results from a **second copy** of the package (monorepos, duplicated installs, bundled dependencies) are still recognized.
 
+The brand is public by design (any copy of the package must find it), so a guard **identifies** results, it does not authenticate them: code in the same realm can forge one. Data from JSON or `postMessage` cannot carry the symbol; check it with [`Result.isJSON`](./serialization#receiving) instead.
+
 For hot paths, `r.ok` is the fastest check - see [Performance](/reference/performance).
 
 ## `UnwrapError`

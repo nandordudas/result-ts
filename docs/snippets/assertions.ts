@@ -20,7 +20,8 @@ unknownValue instanceof Ok // true, even across duplicate installs of the packag
 
 // #region unwrap-error
 try {
-  err({ type: 'Boom' }).unwrap()
+  err({ type: 'Boom' })
+    .unwrap()
 } catch (e) {
   if (e instanceof UnwrapError) e.cause // { type: 'Boom' }
 }

@@ -24,12 +24,12 @@ thumb.match({
 // image.worker.ts
 import { serve } from './rpc'
 
-serve(self, async (request: ResizeRequest) => resize(request)) // returns a Result
+serve(globalThis, async (request: ResizeRequest) => resize(request)) // returns a Result
 ```
 
 ## Kiemelések
 
-- Bármivel működik, aminek Worker üzenet-API-ja van: `Worker`, `MessagePort` (iframe-ek, `MessageChannel`), a worker saját `self`-je.
+- Bármivel működik, aminek Worker üzenet-API-ja van: `Worker`, `MessagePort` (iframe-ek, `MessageChannel`), a worker saját globális hatóköre (`globalThis`).
 - A resultok `toJSON()`-ként lépik át a határt, és valódi `Ok` / `Err` példányként érkeznek vissza, `Result.isJSON`-nal validálva.
 - Minden hívásnak van időkorlátja; a kliens `using`-ja leállítja a workert, és a függő hívásokat `{ type: 'Closed' }` hibával zárja.
 

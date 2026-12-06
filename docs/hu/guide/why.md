@@ -29,34 +29,40 @@ async function getUser(id: string): AsyncResult<User, GetUserError> {
 // The type says exactly what can go wrong, and the compiler holds callers to it.
 ```
 
-```ts
+A hívás helyén a találgatásból ellenőrzés lesz:
+
+::: code-group
+
+```ts [throw-val]
 try {
-  // [!code --]
-  const user = await getUser(id) // [!code --]
-  render(user) // [!code --]
-} // [!code --]
-catch (e) {
-  // [!code --]
-  showError(e) // e: unknown - which errors? who knows // [!code --]
-} // [!code --]
-const result = await getUser(id) // [!code ++]
-result.match({
-  // [!code ++]
-  ok: render, // [!code ++]
-  err: e => Result.matchTag(e, { Network: retryLater, HttpStatus: showStatus, InvalidJson: report }), // [!code ++]
-}) // [!code ++]
+  render(await getUser(id))
+} catch (e) {
+  showError(e) // e: unknown - milyen hibák? ki tudja
+}
 ```
+
+```ts [Resulttal]
+const result = await getUser(id)
+result.match({
+  ok: render,
+  // minden változatnak saját kezelője; egy új változat itt fordítási hiba
+  err: e => Result.matchTag(e, { Network: retryLater, HttpStatus: showStatus, InvalidJson: report }),
+})
+```
+
+:::
 
 ## Várható hibák és programhibák
 
 A result-ts egyetlen határvonalat húz, és minden más ebből következik:
 
-|                        | Várható hiba                                       | Programhiba                                                    |
-| ---------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
-| Példák                 | hibás bemenet, nem található, ütközés, időtúllépés | `undefined is not a function`, sérült invariáns                |
-| Ki kezeli              | a hívó, kifejezetten                               | senki - a kódot kell javítani                                  |
-| Eszköz                 | `return err({ type: … })`                          | `throw`                                                        |
-| A könyvtár viselkedése | típusos, láncolható, kimerítő                      | a `gen`, a kombinátorok és a `catchTag` **soha nem kapják el** |
+|                        | Várható hiba                                                                            | Programhiba                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Példák                 | hibás bemenet, nem található, ütközés, időtúllépés                                      | `undefined is not a function`, sérült invariáns                |
+| Ki kezeli              | a hívó, kifejezetten                                                                    | senki - a kódot kell javítani                                  |
+| Eszköz                 | `return err({ type: … })`                                                               | `throw`                                                        |
+| A könyvtár viselkedése | típusos, láncolható, kimerítő                                                           | a `gen`, a kombinátorok és a `catchTag` **soha nem kapják el** |
+| Stack trace            | nincs: a `type` és a mezők mondják meg, mi történt ([miért](./creating#no-stack-trace)) | van: megmondja, hol a hiba                                     |
 
 ::: tip Ökölszabály
 Ha a hívó ésszerűen mást tehet miatta, az `Err`. Ha az egyetlen helyes reakció egy hibajelentés, hadd dobódjon.

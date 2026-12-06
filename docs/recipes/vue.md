@@ -12,6 +12,11 @@ In a `.vue` single-file component the template reads the same refs:
 
 ```vue
 <script setup lang="ts">
+import { onMounted } from 'vue'
+
+import { useAsyncResult } from './useAsyncResult'
+import { fetchUser } from './UserCard'
+
 const props = defineProps<{ id: number }>()
 const { state, data, error, run } = useAsyncResult(fetchUser)
 onMounted(() => run(props.id))
@@ -21,6 +26,7 @@ onMounted(() => run(props.id))
   <p v-if="state.status !== 'done'">Loading…</p>
   <p v-else-if="data">{{ data.name }}</p>
   <p v-else-if="error?.type === 'NotFound'">No user #{{ error.id }}</p>
+  <p v-else-if="error?.type === 'HttpStatus'">Server error ({{ error.status }})</p>
   <p v-else>Offline - try again</p>
 </template>
 ```

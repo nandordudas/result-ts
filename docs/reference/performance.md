@@ -36,8 +36,8 @@ Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fa
 
 | File                             | gzip    |
 | -------------------------------- | ------- |
-| `dist/result.js` (ESM, readable) | 1.9 kB  |
-| `dist/result.min.js`             | 1.57 kB |
+| `dist/result.js` (ESM, readable) | 2.05 kB |
+| `dist/result.min.js`             | 1.64 kB |
 
 A size budget in CI fails the build if either grows past its limit.
 

@@ -24,12 +24,12 @@ thumb.match({
 // image.worker.ts
 import { serve } from './rpc'
 
-serve(self, async (request: ResizeRequest) => resize(request)) // returns a Result
+serve(globalThis, async (request: ResizeRequest) => resize(request)) // returns a Result
 ```
 
 ## Highlights
 
-- Works with anything that has the Worker message API: `Worker`, `MessagePort` (iframes, `MessageChannel`), the worker's own `self`.
+- Works with anything that has the Worker message API: `Worker`, `MessagePort` (iframes, `MessageChannel`), the worker's own global scope (`globalThis`).
 - Results cross the boundary as `toJSON()` and come back as real `Ok` / `Err` instances, validated with `Result.isJSON`.
 - Each call has a timeout; `using` the client terminates the worker and fails pending calls with `{ type: 'Closed' }`.
 

@@ -26,7 +26,8 @@ function toHttp(e: PaymentError) {
 
 // #region catchTag
 // Recover one variant; it disappears from the error type.
-const charged = charge(150).catchTag('ProviderDown', () => ok({ id: 'queued' }))
+const charged = charge(150)
+  .catchTag('ProviderDown', () => ok({ id: 'queued' }))
 type Remaining = ErrOf<typeof charged> // CardDeclined | InsufficientFunds
 // #endregion catchTag
 

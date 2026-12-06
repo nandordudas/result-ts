@@ -37,7 +37,8 @@ function openAll() {
 }
 
 {
-  using services = openAll().unwrap()
+  using services = openAll()
+    .unwrap()
   services.db.name // use them…
 } // …closed here, in reverse order
 // #endregion stack

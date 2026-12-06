@@ -12,7 +12,7 @@ A `ResultPromise.from(promise)` a Result metódusait magára a promise-ra teszi,
 
 - A callbackek értéket vagy promise-t is visszaadhatnak: az `andThen` `Result`-ot vagy `Promise<Result>`-ot visszaadó lépést fogad, a `map` lehet `async`.
 - A hibatípusok pontosan úgy adódnak össze, mint a [szinkron metódusoknál](./transforming).
-- A `match`, az `unwrap`, az `unwrapOr` és az `unwrapOrElse` az érték sima `Promise`-át adja vissza.
+- A `match`, az `unwrap`, az `unwrapOr` és az `unwrapOrElse` az érték sima `Promise`-át adja vissza. Az `expect`, az `unwrapErr`, a `toJSON` és az `ok` / `isOk()` ellenőrzés nincs a `ResultPromise`-on: előbb `await`-eld.
 - Semmit nem kap el: egy dobó callback elutasítja a promise-t, mint egy `throw` a [`Result.gen`](./generators)-ben.
 
 ## Valódi Promise

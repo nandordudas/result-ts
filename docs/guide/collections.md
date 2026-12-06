@@ -6,11 +6,13 @@
 
 <<< @/snippets/collections.ts#tuple
 
+An array literal is inferred as a tuple (`all` has a `const` type parameter), so each position keeps its own type. An empty input gives `Ok([])` (or `Ok({})` for a record).
+
 ## Records keep keys
 
 <<< @/snippets/collections.ts#record{2-5}
 
-Ideal for validating several fields into a typed object in one step.
+Ideal for validating several fields into a typed object in one step. Keys become own properties of a plain object, so a `__proto__` key from untrusted input stays a key and cannot replace the prototype.
 
 ## Any iterable
 

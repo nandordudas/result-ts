@@ -4,7 +4,7 @@ layout: home
 hero:
   name: result-ts
   text: Hibák, amelyek látszanak a típusban
-  tagline: Típusos Result&lt;T, E&gt; TypeScripthez - generátoros do-jelölés, using / await using takarítás, kimerítő címkézett hibák. 1,5 kB, függőségek nélkül.
+  tagline: Típusos Result&lt;T, E&gt; TypeScripthez - generátoros do-jelölés, using / await using takarítás, kimerítő címkézett hibák. 1,6 kB, függőségek nélkül.
   image:
     src: /logo.svg
     alt: result-ts
@@ -34,7 +34,7 @@ features:
     details: A matchTag minden változathoz kezelőt kér; a catchTag egyet kezel, és eltávolítja a típusból. Egy új változat fordítási hibát okoz.
   - icon: 📦
     title: Kicsi és hordozható
-    details: Egyetlen ESM fájl Node ≥ 22-höz és minden ES2022 böngészőhöz. 1,5 kB min+gzip, függőségek nélkül, minden kiadás npm provenance-szel.
+    details: Egyetlen ESM fájl Node ≥ 22-höz és minden ES2022 böngészőhöz. 1,6 kB min+gzip, függőségek nélkül, minden kiadás npm provenance-szel.
   - icon: ⚖️
     title: Őszinte ár
     details: +3–7 % a sikeres ágon, gyorsabb a throw/catch-nél, ha a hívások ~10 %-a hibázik (nincs stack trace), és ~290 ns Result.gen hívásonként - olyan hibákért, amelyeket a fordító ellenőriz.

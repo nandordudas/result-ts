@@ -48,6 +48,7 @@ Done when: every expected failure is a tagged variant in the error type, no `thr
 ## Boundaries
 
 - **JSON, workers, `postMessage`, HTTP**: send `r.toJSON()`; on receipt check `Result.isJSON(x)`, then `Result.fromJSON(x)`. Validate the payload fields when the sender is untrusted.
+- **Never send an internal error to a client as is**: `toJSON()` includes a `cause` (driver errors carry table, constraint and row data). `mapErr` it to a public variant first, and log the original server-side.
 - **HTTP controllers / UI**: `r.match({ ok: …, err: e => Result.matchTag(e, { … }) })` turns each variant into a status code or a message.
 - **Libraries that expect a rejecting promise** (TanStack Query, SWR): convert at the edge with `.then(r => r.unwrap())`, or keep the Result as the data and `match` on it.
 - **Logging**: log `r.error` (a tagged object), not a Result holding an `Error`.
@@ -63,6 +64,7 @@ When reviewing code that uses the library, check each item:
 - [ ] Resources inside `Result.gen` use `using` / `await using`; no `yield*` inside `finally`.
 - [ ] `unwrap` / `expect` appear only in tests or at proven invariants.
 - [ ] Values crossing JSON / worker boundaries use `toJSON` → `isJSON` → `fromJSON`.
+- [ ] Errors sent to clients are mapped to a public shape; no `cause` reaches an HTTP response.
 
 ## Gotchas
 

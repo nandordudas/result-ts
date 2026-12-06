@@ -45,7 +45,7 @@ import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandor
 | `unwrapErr()`                     | throws `UnwrapError`  | `e`                                                                  |
 | `toJSON()`                        | `{ ok: true, value }` | `{ ok: false, error }`                                               |
 
-Properties after narrowing: `Ok#value`, `Err#error`.
+Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a passed-through result is the same instance.
 
 ## `Result` namespace
 
@@ -56,8 +56,8 @@ Properties after narrowing: `Ok#value`, `Err#error`.
 | `Result.all(tuple \| iterable \| record)`                       | first Err, or all values in the input's shape                                                                      |
 | `Result.try(f, onThrow?)`                                       | default error type `Error`                                                                                         |
 | `Result.fromAsync(f, onReject?)`                                | never rejects; catches sync throws too                                                                             |
-| `Result.wrap(fn, onThrow?)` / `Result.wrapAsync(fn, onReject?)` | lift a function, keep its parameters                                                                               |
-| `Result.matchTag(e, handlers)`                                  | exhaustive over `e.type`                                                                                           |
+| `Result.wrap(fn, onThrow?)` / `Result.wrapAsync(fn, onReject?)` | lift a function, keep its parameters and `this` (wrapped methods work)                                             |
+| `Result.matchTag(e, handlers)`                                  | exhaustive over `e.type`; `TypeError` at runtime for a tag without an own handler                                  |
 | `Result.isTagged(value, tag)`                                   | type guard                                                                                                         |
 | `Result.is(x)`                                                  | Ok or Err (brand-based, works across package copies)                                                               |
 | `Result.isJSON(x)` / `Result.fromJSON(json)`                    | shape check / rebuild (`TypeError` if malformed)                                                                   |

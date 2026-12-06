@@ -13,13 +13,16 @@ const toPort = (raw: string): Result<number, ConfigError> =>
 const env = { PORT: '3000' }
 
 // #region map
-const doubled = ok(21).map(n => n * 2) // Ok(42)
-const message = err<ConfigError>({ type: 'Missing', key: 'PORT' }).mapErr(e => `missing ${e.key}`) // Err('missing PORT')
+const doubled = ok(21)
+  .map(n => n * 2) // Ok(42)
+const message = err<ConfigError>({ type: 'Missing', key: 'PORT' })
+  .mapErr(e => `missing ${e.key}`) // Err('missing PORT')
 // #endregion map
 
 // #region andThen
 // andThen chains a step that can fail; error types accumulate in the union.
-const port = read(env, 'PORT').andThen(toPort) // Result<number, ConfigError>
+const port = read(env, 'PORT')
+  .andThen(toPort) // Result<number, ConfigError>
 // #endregion andThen
 
 // #region orElse

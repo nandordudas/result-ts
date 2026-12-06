@@ -30,4 +30,31 @@ const readFile = Result.wrapAsync(async (path: string) => {
 const file = await readFile('a.txt') // Result<string, Error>
 // #endregion wrap
 
-export { body, config, file, typed }
+// #region async-pitfall
+const wrong = Result.try(async () => 42) // Result<Promise<number>, Error>: a rejection would escape
+const right = await Result.fromAsync(async () => 42) // Result<number, Error>
+// #endregion async-pitfall
+
+// #region rethrow
+class HttpError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`HTTP ${status}`)
+    this.status = status
+  }
+}
+const callApi = async (status: number) => {
+  if (status !== 200) throw new HttpError(status)
+  return 'payload'
+}
+
+const reply = await Result.fromAsync(
+  () => callApi(404),
+  (thrown): { type: 'NotFound' } => {
+    if (thrown instanceof HttpError && thrown.status === 404) return { type: 'NotFound' }
+    throw thrown // not an expected failure: the promise rejects, like any defect
+  },
+) // Err({ type: 'NotFound' })
+// #endregion rethrow
+
+export { body, config, file, reply, right, typed, wrong }

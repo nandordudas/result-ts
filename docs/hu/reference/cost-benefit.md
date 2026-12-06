@@ -29,6 +29,8 @@ A `bench/realistic.bench.ts` egy rendeléskezelőt futtat: JSON-törzs feldolgoz
 | `ok(x).map(f).map(g)` vs sima kód                       | ~4 %-kal lassabb                      |
 | `r.ok` vs `instanceof Ok`                               | ~1,6× gyorsabb (márkaellenőrzés)      |
 
+A ~30×-os különbség az a stack trace, amit egy `Error` létrehozáskor rögzít. Hogy várható hibáknál miért jó elhagyni, és mit veszítesz vele, a [Resultok létrehozása](/hu/guide/creating#no-stack-trace) oldalon olvasható.
+
 A nyers táblázatokért lásd a [Teljesítmény](./performance) oldalt.
 
 ## Mit vesz meg ez a költség

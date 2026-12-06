@@ -1,7 +1,19 @@
 # API
 
 ```ts
-import { err, gen, ok, Result, ResultPromise, taggedBy } from '@nandordudas/result-ts'
+import {
+  assertErr,
+  assertOk,
+  Err,
+  err,
+  gen,
+  Ok,
+  ok,
+  Result,
+  ResultPromise,
+  taggedBy,
+  UnwrapError,
+} from '@nandordudas/result-ts'
 import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
 ```
 
@@ -9,11 +21,13 @@ Every member of the `Result` namespace is also a standalone export (`Result.gen`
 
 ## Constructors
 
-| Signature                                  | Description                     |
-| ------------------------------------------ | ------------------------------- |
-| `ok(): Result<void, never>`                | success without a value         |
-| `ok<T>(value: T): Result<T, never>`        | success                         |
-| `err<const E>(error: E): Result<never, E>` | failure; literal types are kept |
+| Signature                                         | Description                     |
+| ------------------------------------------------- | ------------------------------- |
+| `ok<E = never>(): Result<void, E>`                | success without a value         |
+| `ok<T, E = never>(value: T): Result<T, E>`        | success                         |
+| `err<const E, T = never>(error: E): Result<T, E>` | failure; literal types are kept |
+
+The second type parameter is rarely needed: `never` is assignable to any annotated return type. Spell it out only for an un-annotated variable that is reassigned later, e.g. `let r = ok<number, ParseError>(0)`.
 
 ## Methods (on `Ok` and `Err`)
 
@@ -36,50 +50,64 @@ Every member of the `Result` namespace is also a standalone export (`Result.gen`
 | `toJSON()`                     | `ResultJSON<T, E>`                               | plain form                              |
 | `[Symbol.iterator]()`          | generator                                        | enables `yield*` in `Result.gen`        |
 
-Properties: `Ok#value`, `Err#error` (after narrowing).
+Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: nothing is mutated, and a method that passes a result through unchanged (`map` on an `Err`, `mapErr` on an `Ok`, `inspect`, …) returns the same instance instead of a copy. No method catches: a callback that throws propagates.
 
 ## `Result` namespace
 
-| Namespace                                 | Standalone     | Description                                      |
-| ----------------------------------------- | -------------- | ------------------------------------------------ |
-| `Result.ok` / `Result.err`                | `ok` / `err`   | the constructors                                 |
-| `Result.gen(function* () {…})`            | `gen`          | do-notation; see [Generators](/guide/generators) |
-| `Result.genAsync(async function* () {…})` | `genAsync`     | async do-notation                                |
-| `Result.all(tuple \| iterable \| record)` | `all`          | first `Err`, or all values in the input's shape  |
-| `Result.try(f, onThrow?)`                 | `tryCatch`     | run a throwing function                          |
-| `Result.fromAsync(f, onReject?)`          | `fromAsync`    | run an async function; never rejects             |
-| `Result.wrap(fn, onThrow?)`               | `wrap`         | lift a throwing function                         |
-| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`    | lift an async function                           |
-| `Result.matchTag(error, handlers)`        | `matchTag`     | exhaustive match on a tagged union               |
-| `Result.isTagged(value, tag)`             | `isTagged`     | type guard for one tag                           |
-| `Result.is(value)`                        | `isResult`     | `value` is an `Ok` or `Err` (brand-based)        |
-| `Result.isJSON(value)`                    | `isResultJSON` | `value` has the `ResultJSON` shape               |
-| `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed     |
+| Namespace                                 | Standalone     | Description                                                                  |
+| ----------------------------------------- | -------------- | ---------------------------------------------------------------------------- |
+| `Result.ok` / `Result.err`                | `ok` / `err`   | the constructors                                                             |
+| `Result.gen(function* () {…})`            | `gen`          | do-notation; see [Generators](/guide/generators)                             |
+| `Result.genAsync(async function* () {…})` | `genAsync`     | async do-notation                                                            |
+| `Result.all(tuple \| iterable \| record)` | `all`          | first `Err`, or all values in the input's shape                              |
+| `Result.try(f, onThrow?)`                 | `tryCatch`     | run a throwing function                                                      |
+| `Result.fromAsync(f, onReject?)`          | `fromAsync`    | run an async function; never rejects                                         |
+| `Result.wrap(fn, onThrow?)`               | `wrap`         | lift a throwing function; keeps parameters and `this`                        |
+| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`    | lift an async function                                                       |
+| `Result.matchTag(error, handlers)`        | `matchTag`     | exhaustive match; `TypeError` if a tag has no own handler at runtime         |
+| `Result.isTagged(value, tag)`             | `isTagged`     | type guard for one tag                                                       |
+| `Result.is(value)`                        | `isResult`     | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate) |
+| `Result.isJSON(value)`                    | `isResultJSON` | `value` has the `ResultJSON` shape                                           |
+| `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed                                 |
+
+`gen` / `genAsync` throw an `Error` (not an `Err`) in two misuse cases: the body `yield*`s inside a `finally` block while being closed, or a generator is resumed after it yielded an `Err`. Both are bugs in the calling code.
 
 ## `ResultPromise`
 
 `class ResultPromise<T, E> extends Promise<Result<T, E>>`: the Result methods on a promise. See [Async chaining](/guide/async).
 
-| Member                                          | Returns                                             |
-| ----------------------------------------------- | --------------------------------------------------- |
-| `ResultPromise.from(resultOrPromise)`           | `ResultPromise<T, E>`                               |
-| `map(f)` / `mapErr(f)`                          | `ResultPromise`; `f` may be async                   |
-| `andThen(f)` / `orElse(f)` / `catchTag(tag, f)` | `ResultPromise`; `f` may return a `Promise<Result>` |
-| `inspect(f)` / `inspectErr(f)`                  | `ResultPromise<T, E>`                               |
-| `match({ ok, err })`                            | `Promise<A \| B>`                                   |
-| `unwrap()` / `unwrapOr(x)` / `unwrapOrElse(f)`  | `Promise<T>` / `Promise<T \| U>`                    |
+| Member                                          | Returns                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| `ResultPromise.from(resultOrPromise)`           | `ResultPromise<T, E>`; returned as is if it already is one      |
+| `map(f)` / `mapErr(f)`                          | `ResultPromise`; `f` may be async                               |
+| `andThen(f)` / `orElse(f)` / `catchTag(tag, f)` | `ResultPromise`; `f` may return a `Result` or `Promise<Result>` |
+| `inspect(f)` / `inspectErr(f)`                  | `ResultPromise<T, E>`                                           |
+| `match({ ok, err })`                            | `Promise<A \| B>`                                               |
+| `unwrap()`                                      | `Promise<T>`; rejects with `UnwrapError` on `Err`               |
+| `unwrapOr(x)` / `unwrapOrElse(f)`               | `Promise<T \| U>`                                               |
+| `then` / `catch` / `finally`                    | a plain `Promise` (the callbacks may return anything)           |
+
+Not on `ResultPromise`: `ok`, `isOk` / `isErr`, `expect`, `unwrapErr`, `toJSON` and `yield*`. `await` it first; the awaited value is a normal `Result`.
 
 ## `taggedBy(key)`
 
-Returns `{ isTagged, matchTag, catchTag }` reading `key` instead of `type`; `catchTag(result, tag, f)` is a function. See [Tagged errors](/guide/tagged-errors#taggedby).
+Returns the tag helpers for unions discriminated by `key` instead of `type`. See [Tagged errors](/guide/tagged-errors#taggedby).
+
+| Member                      | Same as                                                           |
+| --------------------------- | ----------------------------------------------------------------- |
+| `isTagged(value, tag)`      | `Result.isTagged`, reading `value[key]`                           |
+| `matchTag(error, handlers)` | `Result.matchTag`, exhaustive over `error[key]`                   |
+| `catchTag(result, tag, f)`  | the `catchTag` method, as a function: `Result<T \| U, Rest \| F>` |
+
+Call `taggedBy` once per key at module level and reuse the returned object.
 
 ## Standalone exports
 
-| Export                                             | Description                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------ |
-| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards              |
-| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause` |
-| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies)                   |
+| Export                                             | Description                                                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards                                         |
+| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause`, `name` is `'UnwrapError'` |
+| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies); prefer `ok()` / `err()` over `new`          |
 
 ## Types
 

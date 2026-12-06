@@ -22,7 +22,8 @@ async function getTeam(id: string): AsyncResult<Team, LoadError> {
 async function teamNameAwaited(userId: string) {
   const user = await getUser(userId)
   if (!user.ok) return err(user.error)
-  return (await getTeam(user.value.teamId)).map(team => team.name)
+  return (await getTeam(user.value.teamId))
+    .map(team => team.name)
 }
 // #endregion before
 
@@ -33,7 +34,8 @@ function teamName(userId: string): ResultPromise<string, LoadError> {
     .map(team => team.name)
 }
 
-const label = await teamName('u1').unwrapOr('no team') // 'Core'
+const label = await teamName('u1')
+  .unwrapOr('no team') // 'Core'
 // #endregion chain
 
 // #region boundary
@@ -44,10 +46,11 @@ function teamNameOrGuest(userId: string): AsyncResult<string, never> {
     .orElse(() => ok('hidden'))
 }
 
-const status = await teamName('u2').match({
-  ok: name => `team ${name}`,
-  err: e => (e.type === 'NotFound' ? `no user ${e.id}` : 'forbidden'),
-})
+const status = await teamName('u2')
+  .match({
+    ok: name => `team ${name}`,
+    err: e => (e.type === 'NotFound' ? `no user ${e.id}` : 'forbidden'),
+  })
 // #endregion boundary
 
 export { label, status, teamNameAwaited, teamNameOrGuest }

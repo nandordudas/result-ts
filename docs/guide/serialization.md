@@ -12,12 +12,20 @@
 
 <<< @/snippets/serialization.ts#receive{2,3}
 
-- `Result.isJSON(x)` checks the **shape** (`ok` plus `value` / `error`).
+- `Result.isJSON(x)` checks the **shape** (`ok` plus an own `value` / `error`; inherited properties do not count).
 - `Result.fromJSON(x)` rebuilds a real `Ok` / `Err`; it throws `TypeError` on a malformed shape.
 
 ::: warning Validate the payload
 `fromJSON` checks the shape, not the types of `value` / `error`. If the sender is not trusted, validate the payload (e.g. with your schema library) before using it.
 :::
+
+## Sending errors to clients
+
+`toJSON()` serializes the **whole** error, including a `cause` you kept for debugging. A driver error's enumerable fields (constraint and table names, the offending row values, sometimes personal data) then reach the client. Map internal errors to a public shape at the boundary:
+
+<<< @/snippets/serialization.ts#public{6,11}
+
+Log the original `Err` (with its `cause`) on the server; send only the mapped one. The same applies to `UnwrapError`, whose `cause` is the full payload.
 
 ::: tip Tagged errors serialize; `Error` instances don't
 `JSON.stringify(new Error('x'))` is `{}`. Plain tagged errors keep every field across the boundary.

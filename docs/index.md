@@ -4,7 +4,7 @@ layout: home
 hero:
   name: result-ts
   text: Errors you can see in the type
-  tagline: A typed Result&lt;T, E&gt; for TypeScript - generator do-notation, using / await using cleanup, exhaustive tagged errors. 1.5 kB, no dependencies.
+  tagline: A typed Result&lt;T, E&gt; for TypeScript - generator do-notation, using / await using cleanup, exhaustive tagged errors. 1.6 kB, no dependencies.
   image:
     src: /logo.svg
     alt: result-ts
@@ -34,7 +34,7 @@ features:
     details: matchTag needs a handler per variant; catchTag recovers one and removes it from the type. Adding a variant becomes a compile error.
   - icon: 📦
     title: Small and portable
-    details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.5 kB min+gzip, no dependencies, npm provenance on every release.
+    details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.6 kB min+gzip, no dependencies, npm provenance on every release.
   - icon: ⚖️
     title: An honest cost
     details: +3–7 % on the happy path, faster than throw/catch once ~10 % of calls fail (no stack traces), and ~290 ns per Result.gen call - for errors the compiler checks.

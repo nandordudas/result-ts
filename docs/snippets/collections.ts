@@ -6,7 +6,7 @@ const required = (field: string, v: string | undefined): R<string, FieldError> =
   v ? ok(v) : err({ type: 'Invalid', field })
 
 // #region tuple
-const pair = Result.all([ok(1), ok('one')] as const) // Result<[number, string], never>
+const pair = Result.all([ok(1), ok('one')]) // Result<[number, string], never>: no `as const` needed
 // #endregion tuple
 
 // #region record

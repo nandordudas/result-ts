@@ -36,8 +36,8 @@ Az `r.ok` és az `r.isOk()` a leggyorsabb ellenőrzés; az `instanceof Ok` ~1,6�
 
 | Fájl                              | gzip    |
 | --------------------------------- | ------- |
-| `dist/result.js` (ESM, olvasható) | 1,9 kB  |
-| `dist/result.min.js`              | 1,57 kB |
+| `dist/result.js` (ESM, olvasható) | 2,05 kB |
+| `dist/result.min.js`              | 1,64 kB |
 
 A CI méretkorlátja eltöri a buildet, ha bármelyik túllépi a határát.
 
