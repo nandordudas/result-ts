@@ -26,7 +26,7 @@ Requirements: Node.js ≥ 22 or any ES2022 browser; TypeScript ≥ 5.8 with `str
 
 ## Your first Result
 
-Model the failure as a **tagged error** — a plain object with a literal `type` — and return `ok` or `err`:
+Model the failure as a **tagged error** - a plain object with a literal `type` - and return `ok` or `err`:
 
 <<< @/snippets/getting-started.ts#parse{8}
 
@@ -59,6 +59,6 @@ Install the [result-ts agent skill](./agent-skill) so Claude Code, Cursor, Codex
 
 ## Where next
 
-- [Creating results](./creating) — `ok`, `err`, typing tips.
-- [Generators](./generators) — the most important feature for real code.
-- [Recipes](/recipes/http) — complete, tested examples.
+- [Creating results](./creating) - `ok`, `err`, typing tips.
+- [Generators](./generators) - the most important feature for real code.
+- [Recipes](/recipes/http) - complete, tested examples.

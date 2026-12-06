@@ -18,7 +18,7 @@ Assertion signatures only narrow when called by a declared name (`assertOk(r)`).
 
 `instanceof Ok` / `Err` and `Result.is` use a shared brand (`Symbol.for('result-ts.Result@1')`), so results from a **second copy** of the package (monorepos, duplicated installs, bundled dependencies) are still recognized.
 
-For hot paths, `r.ok` is the fastest check — see [Performance](/reference/performance).
+For hot paths, `r.ok` is the fastest check - see [Performance](/reference/performance).
 
 ## `UnwrapError`
 

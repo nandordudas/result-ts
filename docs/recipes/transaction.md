@@ -6,7 +6,7 @@ A money transfer inside a transaction. `await using` plus `Result.genAsync` mean
 
 ## Highlights
 
-- Validation runs **before** the transaction opens — an invalid amount never touches the database.
+- Validation runs **before** the transaction opens - an invalid amount never touches the database.
 - `Tx` implements `AsyncDisposable`: `[Symbol.asyncDispose]` rolls back unless `commit()` ran.
 - Errors are a tagged union, rendered by an exhaustive `matchTag` (`describeError`).
 - `transferOrPark` recovers one variant with `catchTag`; `ErrOf<typeof transferOrPark>` proves `AccountNotFound` can no longer happen.

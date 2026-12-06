@@ -17,7 +17,7 @@ export function UserCard({ id, load }: { id: number; load: FetchUser }) {
       <p className="error" role="alert">
         {Result.matchTag(e, {
           NotFound: e => `No user #${e.id}`,
-          Network: () => 'Offline — try again',
+          Network: () => 'Offline - try again',
         })}
       </p>
     ),

@@ -1,6 +1,6 @@
 # Serialization
 
-`Ok` and `Err` are class instances. Structured clone (workers, `postMessage`, `BroadcastChannel`), `JSON.stringify` and network transport keep the **data** but lose the **methods** — so convert explicitly at the boundary.
+`Ok` and `Err` are class instances. Structured clone (workers, `postMessage`, `BroadcastChannel`), `JSON.stringify` and network transport keep the **data** but lose the **methods** - so convert explicitly at the boundary.
 
 ## Sending
 

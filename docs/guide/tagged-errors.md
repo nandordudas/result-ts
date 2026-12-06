@@ -4,7 +4,7 @@ A **tagged error** is a plain object whose `type` field is a string literal. A u
 
 <<< @/snippets/tagged-errors.ts#define
 
-## `matchTag` — exhaustive handling {#matchtag}
+## `matchTag` - exhaustive handling {#matchtag}
 
 <<< @/snippets/tagged-errors.ts#matchTag{4-6}
 
@@ -20,13 +20,13 @@ Result.matchTag(e, {
 // ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
 ```
 
-## `catchTag` — recover one variant {#catchtag}
+## `catchTag` - recover one variant {#catchtag}
 
 <<< @/snippets/tagged-errors.ts#catchTag{2,3}
 
-The handled tag is **removed from the error type**. Downstream code no longer has to consider it — the compiler proves it cannot happen.
+The handled tag is **removed from the error type**. Downstream code no longer has to consider it - the compiler proves it cannot happen.
 
-## `isTagged` — narrow in plain code
+## `isTagged` - narrow in plain code
 
 <<< @/snippets/tagged-errors.ts#isTagged
 

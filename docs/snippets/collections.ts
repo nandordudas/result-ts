@@ -14,7 +14,7 @@ const form = { email: 'ada@example.com', name: '' }
 const valid = Result.all({
   email: required('email', form.email),
   name: required('name', form.name),
-}) // Result<{ email: string; name: string }, FieldError> — Err({ field: 'name' })
+}) // Result<{ email: string; name: string }, FieldError> - Err({ field: 'name' })
 // #endregion record
 
 // #region iterable

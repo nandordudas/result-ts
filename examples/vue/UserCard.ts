@@ -38,7 +38,7 @@ export const UserCard = defineComponent({
       return h(
         'p',
         { class: 'error' },
-        Result.matchTag(e, { NotFound: e => `No user #${e.id}`, Network: () => 'Offline — try again' }),
+        Result.matchTag(e, { NotFound: e => `No user #${e.id}`, Network: () => 'Offline - try again' }),
       )
     }
   },

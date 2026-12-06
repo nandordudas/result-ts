@@ -16,7 +16,7 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 
 ### Reading the table
 
-- **Happy path cost: 4–9 ns per request** with `andThen` or a manual early return — two small object allocations. Against a 124 ns handler that is 3–7 %; against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
+- **Happy path cost: 4–9 ns per request** with `andThen` or a manual early return - two small object allocations. Against a 124 ns handler that is 3–7 %; against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
 - **Break-even is low.** Throwing captures a stack trace (~1 µs). Once a few percent of calls fail, Result is **faster**; at 10 % failures it already wins by 18 %.
 - **`Result.gen` costs ~290 ns per call** (generator object + driver). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
 
@@ -51,4 +51,4 @@ Performance is the smaller half of the trade. These are failure classes Result t
 
 - **Hot numeric loops** where every nanosecond counts and failure is impossible or a bug.
 - **Code that can only fail by bugs**: let it throw.
-- **Thin wrappers** that immediately rethrow — convert at the boundary instead of in every layer.
+- **Thin wrappers** that immediately rethrow - convert at the boundary instead of in every layer.

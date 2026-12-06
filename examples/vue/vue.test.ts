@@ -31,7 +31,7 @@ describe('Vue', () => {
     const offline = mount(async () => err({ type: 'Network' }))
     await flush()
     expect(notFound.querySelector('.error')?.textContent).toBe('No user #9')
-    expect(offline.querySelector('.error')?.textContent).toBe('Offline — try again')
+    expect(offline.querySelector('.error')?.textContent).toBe('Offline - try again')
   })
 
   it('useAsyncResult drops responses from superseded runs', async () => {

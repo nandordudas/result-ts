@@ -21,7 +21,7 @@ onMounted(() => run(props.id))
   <p v-if="state.status !== 'done'">Loading…</p>
   <p v-else-if="data">{{ data.name }}</p>
   <p v-else-if="error?.type === 'NotFound'">No user #{{ error.id }}</p>
-  <p v-else>Offline — try again</p>
+  <p v-else>Offline - try again</p>
 </template>
 ```
 

@@ -1,6 +1,6 @@
 # Transforming
 
-Every method exists on both `Ok` and `Err`, with identical signatures — you can call them on a `Result` without narrowing first. Methods return new results; nothing is mutated.
+Every method exists on both `Ok` and `Err`, with identical signatures - you can call them on a `Result` without narrowing first. Methods return new results; nothing is mutated.
 
 ## `map` and `mapErr`
 
@@ -9,7 +9,7 @@ Every method exists on both `Ok` and `Err`, with identical signatures — you ca
 - `map` transforms the value of an `Ok`; an `Err` passes through untouched.
 - `mapErr` transforms the error of an `Err`; an `Ok` passes through.
 
-## `andThen` — the next step can fail
+## `andThen` - the next step can fail
 
 <<< @/snippets/transforming.ts#andThen{2}
 
@@ -19,15 +19,15 @@ Every method exists on both `Ok` and `Err`, with identical signatures — you ca
 Long `andThen` chains nest quickly. [`Result.gen`](./generators) expresses the same logic as straight-line code.
 :::
 
-## `orElse` — recover from an `Err`
+## `orElse` - recover from an `Err`
 
 <<< @/snippets/transforming.ts#orElse{4}
 
-`orElse` is `andThen` for the error side: return `ok(…)` to recover, or `err(…)` to fail with something else. The result's error type is whatever the handler can return — here the handler re-returns `e`, so it stays `ConfigError`.
+`orElse` is `andThen` for the error side: return `ok(…)` to recover, or `err(…)` to fail with something else. The result's error type is whatever the handler can return - here the handler re-returns `e`, so it stays `ConfigError`.
 
 For recovering **one variant** of a tagged union, [`catchTag`](./tagged-errors#catchtag) is more precise.
 
-## `inspect` and `inspectErr` — side effects
+## `inspect` and `inspectErr` - side effects
 
 <<< @/snippets/transforming.ts#inspect
 

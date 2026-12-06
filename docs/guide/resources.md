@@ -6,11 +6,11 @@ Explicit Resource Management (`using`, `await using`, `DisposableStack`) is stan
 
 <<< @/snippets/resources.ts#using{2,3}
 
-No `try` / `finally`, no manual cleanup on each error path — the connection is closed on success, on `Err`, and on exceptions.
+No `try` / `finally`, no manual cleanup on each error path - the connection is closed on success, on `Err`, and on exceptions.
 
 ## Acquiring several resources: `DisposableStack`
 
-When each acquisition can fail, earlier ones must be released if a later one fails — but on success the **caller** should own them:
+When each acquisition can fail, earlier ones must be released if a later one fails - but on success the **caller** should own them:
 
 <<< @/snippets/resources.ts#stack{6}
 

@@ -2,7 +2,7 @@
 
 ## `OkOf` / `ErrOf`
 
-Read the success or error type from a `Result`, a `Promise` of one, or a **function** returning either — so types come from implementations instead of being written twice:
+Read the success or error type from a `Result`, a `Promise` of one, or a **function** returning either - so types come from implementations instead of being written twice:
 
 ```ts
 async function transfer(/* … */) {
@@ -27,6 +27,6 @@ type Down = ByTag<PaymentError, 'ProviderDown'> // { type: 'ProviderDown'; retry
 ## Inference tips
 
 - `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed.
-- Inside `Result.gen`, the error type is the union of every `yield*`-ed and returned error — no annotation needed.
+- Inside `Result.gen`, the error type is the union of every `yield*`-ed and returned error - no annotation needed.
 - Annotate **exported** functions anyway; the union becomes a reviewable contract.
 - Methods are callable on an un-narrowed `Ok | Err` because both classes declare identical signatures.

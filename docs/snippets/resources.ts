@@ -22,7 +22,7 @@ const report = Result.gen(function* () {
   using cache = yield* connect('cache', false) // Err → generator closed, `db` disposed
   return ok(`${db.name}+${cache.name}`)
 })
-// log: open db, close db — and report is Err({ type: 'Unreachable', name: 'cache' })
+// log: open db, close db - and report is Err({ type: 'Unreachable', name: 'cache' })
 // #endregion using
 
 // #region stack

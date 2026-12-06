@@ -2,19 +2,19 @@
 
 Most APIs throw or reject. Convert them **once, at the edge**, and map the unknown thrown value to a tagged error.
 
-## `Result.try` — synchronous
+## `Result.try` - synchronous
 
 <<< @/snippets/interop.ts#try{5}
 
 Without a mapper the error type is `Error`: `Error` instances are kept (including from other realms, via `Error.isError` when available); any other thrown value is wrapped in an `Error` with the original as `cause`.
 
-## `Result.fromAsync` — promises
+## `Result.fromAsync` - promises
 
 <<< @/snippets/interop.ts#fromAsync
 
 The returned promise **never rejects**. A synchronous throw before the first `await` inside the function is caught too.
 
-## `Result.wrap` / `wrapAsync` — lift a function once
+## `Result.wrap` / `wrapAsync` - lift a function once
 
 <<< @/snippets/interop.ts#wrap{2}
 

@@ -4,7 +4,7 @@ import { defineConfig } from '@rslib/core'
 // the library imports no Node built-ins. No CJS copy: smaller package, no dual-package hazard.
 const shared = {
   format: 'esm',
-  syntax: 'es2022', // generators, class fields, Symbol.* — no down-levelling needed
+  syntax: 'es2022', // generators, class fields, Symbol.* - no down-levelling needed
   // Entry named after the source file so dist/result.js pairs with dist/result.d.ts.
   source: { entry: { result: './src/result.ts' }, tsconfigPath: './tsconfig.build.json' },
   output: { target: 'web' },

@@ -1,6 +1,6 @@
 # Why Result?
 
-TypeScript tracks almost everything about a function — except how it fails. `throw` is invisible in the signature, so every caller has to read the implementation (and everything it calls) to know what can go wrong.
+TypeScript tracks almost everything about a function - except how it fails. `throw` is invisible in the signature, so every caller has to read the implementation (and everything it calls) to know what can go wrong.
 
 ## Exceptions hide the contract
 
@@ -37,7 +37,7 @@ try {
 } // [!code --]
 catch (e) {
   // [!code --]
-  showError(e) // e: unknown — which errors? who knows // [!code --]
+  showError(e) // e: unknown - which errors? who knows // [!code --]
 } // [!code --]
 const result = await getUser(id) // [!code ++]
 result.match({
@@ -54,7 +54,7 @@ result-ts draws one line, and everything else follows from it:
 |                  | Expected failure                            | Defect                                               |
 | ---------------- | ------------------------------------------- | ---------------------------------------------------- |
 | Examples         | invalid input, not found, conflict, timeout | `undefined is not a function`, broken invariant      |
-| Who handles it   | the caller, explicitly                      | nobody — fix the code                                |
+| Who handles it   | the caller, explicitly                      | nobody - fix the code                                |
 | Mechanism        | `return err({ type: … })`                   | `throw`                                              |
 | Library behavior | typed, chainable, exhaustive                | **never caught** by `gen`, combinators or `catchTag` |
 
@@ -65,8 +65,8 @@ If a caller could reasonably do something different because of it, it is an `Err
 ## What result-ts adds over a plain union
 
 - **Methods on both variants** (`map`, `andThen`, `match`, …) that also work before narrowing.
-- **Do-notation** with `yield*` instead of nested callbacks — see [Generators](./generators).
-- **Resource safety**: early exits dispose `using` resources — see [Resource cleanup](./resources).
+- **Do-notation** with `yield*` instead of nested callbacks - see [Generators](./generators).
+- **Resource safety**: early exits dispose `using` resources - see [Resource cleanup](./resources).
 - **Tagged-error tooling**: exhaustive `matchTag`, narrowing `catchTag`, type utilities.
 - **Boundary helpers** for throwing code, JSON and workers.
 

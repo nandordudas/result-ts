@@ -16,7 +16,7 @@ Ideal for validating several fields into a typed object in one step.
 
 <<< @/snippets/collections.ts#iterable
 
-Works with arrays, sets, generators and iterator helpers. Iteration stops at the first `Err` — lazy iterators are not consumed further.
+Works with arrays, sets, generators and iterator helpers. Iteration stops at the first `Err` - lazy iterators are not consumed further.
 
 ## Collecting every error
 

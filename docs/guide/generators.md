@@ -10,7 +10,7 @@ Real operations have several steps that each can fail. With combinators the nest
 
 ## How `yield*` works
 
-- `yield* ok(value)` **evaluates to `value`** immediately — the generator does not even suspend.
+- `yield* ok(value)` **evaluates to `value`** immediately - the generator does not even suspend.
 - `yield* err(e)` hands the `Err` to the driver, which **stops the generator** and makes `Result.gen` return that `Err`.
 - The body's own `return` must be a `Result` (`ok(…)` or `err(…)`), which becomes the final result.
 - The error type is inferred as the union of every yielded and returned error.
@@ -28,7 +28,7 @@ Use `yield* await promiseOfResult` for async steps; synchronous results work wit
 ## Rules
 
 ::: warning Exceptions are not caught
-`gen` / `genAsync` only handle `Err` values. A `throw` inside the body propagates unchanged — it is a defect, not an expected failure. Wrap throwing APIs with [`Result.try` / `fromAsync`](./interop).
+`gen` / `genAsync` only handle `Err` values. A `throw` inside the body propagates unchanged - it is a defect, not an expected failure. Wrap throwing APIs with [`Result.try` / `fromAsync`](./interop).
 :::
 
 ::: danger Do not `yield*` inside `finally`

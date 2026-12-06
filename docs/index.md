@@ -4,7 +4,7 @@ layout: home
 hero:
   name: result-ts
   text: Errors you can see in the type
-  tagline: A typed Result&lt;T, E&gt; for TypeScript — generator do-notation, using / await using cleanup, exhaustive tagged errors. 1.5 kB, no dependencies.
+  tagline: A typed Result&lt;T, E&gt; for TypeScript - generator do-notation, using / await using cleanup, exhaustive tagged errors. 1.5 kB, no dependencies.
   image:
     src: /logo.svg
     alt: result-ts
@@ -22,7 +22,7 @@ hero:
 features:
   - icon: 🧾
     title: Failures in the signature
-    details: Expected failures are typed Err values. The compiler shows every caller what can go wrong — no more reading implementations to find the throws.
+    details: Expected failures are typed Err values. The compiler shows every caller what can go wrong - no more reading implementations to find the throws.
   - icon: ⏩
     title: Do-notation with yield*
     details: Result.gen reads like straight-line code. Each yield* unwraps an Ok or exits early with the first Err, like Rust's ? operator.
@@ -37,7 +37,7 @@ features:
     details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.5 kB min+gzip, no dependencies, npm provenance on every release.
   - icon: ⚖️
     title: An honest cost
-    details: +3–7 % on the happy path, faster than throw/catch once ~10 % of calls fail (no stack traces), and ~290 ns per Result.gen call — for errors the compiler checks.
+    details: +3–7 % on the happy path, faster than throw/catch once ~10 % of calls fail (no stack traces), and ~290 ns per Result.gen call - for errors the compiler checks.
     link: /reference/cost-benefit
     linkText: See the measurements
 ---
@@ -46,7 +46,7 @@ features:
 
 ## The whole idea in one picture
 
-Throwing code goes through interop helpers, your own functions return `ok` / `err`, and every value ends up handled — or crosses a JSON / worker boundary as a plain object.
+Throwing code goes through interop helpers, your own functions return `ok` / `err`, and every value ends up handled - or crosses a JSON / worker boundary as a plain object.
 
 <ArchifyDiagram name="result-flow" title="How a value becomes a handled Result" :height="760" />
 

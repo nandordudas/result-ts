@@ -16,16 +16,16 @@ Prefer plain objects with a literal `type` over `Error` instances:
 | ---------------------------------- | ----------------- | ------------------------------------------------------------------------------- |
 | Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                              |
 | Cost                               | two small objects | captures a stack trace (~30× slower, see [Performance](/reference/performance)) |
-| `JSON.stringify`                   | full payload      | `{}` — message and fields are lost                                              |
+| `JSON.stringify`                   | full payload      | `{}` - message and fields are lost                                              |
 | Crosses workers / `postMessage`    | ✅                | partially                                                                       |
 
-Keep `Error` for defects — the things you throw.
+Keep `Error` for defects - the things you throw.
 
 ## Annotate exported functions
 
 <<< @/snippets/creating.ts#annotate{2}
 
-Inference works, but an explicit return type turns the error union into a stable, reviewable contract — a new failure mode becomes a visible signature change.
+Inference works, but an explicit return type turns the error union into a stable, reviewable contract - a new failure mode becomes a visible signature change.
 
 ## `Result` is a type _and_ a value
 
@@ -40,4 +40,4 @@ Result.gen(function* () {
 }) // the namespace of helpers
 ```
 
-`Ok` and `Err` are classes, so `instanceof` works too — even across duplicate installs (see [Assertions & guards](./assertions)).
+`Ok` and `Err` are classes, so `instanceof` works too - even across duplicate installs (see [Assertions & guards](./assertions)).

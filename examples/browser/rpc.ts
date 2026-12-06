@@ -1,6 +1,6 @@
 // Typed request/response over Web Workers (or any MessagePort: iframes, BroadcastChannel ports).
 // The worker side answers with result.toJSON(); the client validates and rebuilds the Result,
-// times out slow calls, and fails pending calls when disposed — no promise is left hanging.
+// times out slow calls, and fails pending calls when disposed - no promise is left hanging.
 //
 // Browser usage:
 //   const worker = new Worker(new URL('./image.worker.ts', import.meta.url), { type: 'module' })

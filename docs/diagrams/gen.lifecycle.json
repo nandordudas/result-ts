@@ -3,7 +3,7 @@
   "diagram_type": "lifecycle",
   "meta": {
     "title": "Result.gen: how one call runs",
-    "subtitle": "src/result.ts — the driver steps the generator once per yield*",
+    "subtitle": "src/result.ts - the driver steps the generator once per yield*",
     "output": ".archify/lifecycle-gen-20261205-154446/gen.html",
     "quality_profile": "showcase",
     "repository": {

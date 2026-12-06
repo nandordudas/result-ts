@@ -1,4 +1,4 @@
-// jQuery: $.ajax returns a jqXHR, which is promise-like — Result.fromAsync turns it into a
+// jQuery: $.ajax returns a jqXHR, which is promise-like - Result.fromAsync turns it into a
 // typed Result, and match() renders either outcome. No try/catch, no .fail() callbacks.
 import $ from 'jquery'
 
