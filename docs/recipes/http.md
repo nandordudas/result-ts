@@ -9,6 +9,7 @@ A `fetch` wrapper where every failure mode is a tagged error in the signature: n
 - One `AbortSignal.timeout` deadline covers headers **and** body; `AbortSignal.any` links the caller's signal. The rejection mapper tells `Timeout` from `Network` by checking `deadline.aborted`.
 - A non-2xx response cancels its body (frees the connection) and becomes `HttpStatus`.
 - `decodeUser` turns `unknown` JSON into a typed `User` with `Result.all` over a record.
+- `getUser` chains decoding onto the request with `ResultPromise.from`, without an `await` per step.
 - `withRetry` is generic over the error type; the policy (`isTransient`) is a plain predicate over the tagged union.
 
 ## Source
