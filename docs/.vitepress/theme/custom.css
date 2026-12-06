@@ -11,6 +11,23 @@
   --vp-home-hero-image-filter: blur(56px);
 
   --vp-custom-block-tip-border: var(--vp-c-brand-2);
+
+  /* Maple Mono (self-hosted via @fontsource/maple-mono), VitePress's stack as fallback. */
+  --vp-font-family-mono:
+    'Maple Mono', ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+}
+
+/*
+ * Maple Mono ships its ligatures (=>, ===, !==, ?., //, …) in the contextual
+ * alternates feature, not `liga`. VitePress resets code to
+ * `font-feature-settings: normal`; turn `calt` on explicitly so it survives.
+ */
+code,
+kbd,
+samp,
+pre {
+  font-variant-ligatures: contextual;
+  font-feature-settings: 'calt' 1;
 }
 
 .dark {
