@@ -1,2 +1,3 @@
 allowBuilds:
   taze: false
+  '@slidev/cli': false
