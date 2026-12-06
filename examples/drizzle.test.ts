@@ -31,12 +31,16 @@ const balances = async () => Object.fromEntries((await db.select().from(accounts
 
 describe('transfer with Drizzle', () => {
   it('commits on Ok', async () => {
-    expect((await transfer(db, 'a', 'b', 30)).unwrap()).toStrictEqual({ from: 'a', to: 'b', amount: 30 })
+    expect((await transfer(db, { from: 'a', to: 'b', amount: 30 })).unwrap()).toStrictEqual({
+      from: 'a',
+      to: 'b',
+      amount: 30,
+    })
     expect(await balances()).toStrictEqual({ a: 70, b: 30 })
   })
 
   it('Err rolls the database transaction back', async () => {
-    expect((await transfer(db, 'a', 'b', 500)).unwrapErr()).toStrictEqual({
+    expect((await transfer(db, { from: 'a', to: 'b', amount: 500 })).unwrapErr()).toStrictEqual({
       type: 'InsufficientFunds',
       id: 'a',
       balance: 100,
@@ -55,8 +59,11 @@ describe('transfer with Drizzle', () => {
   })
 
   it('unknown account and invalid amount are typed', async () => {
-    expect((await transfer(db, 'a', 'zzz', 1)).unwrapErr()).toStrictEqual({ type: 'AccountNotFound', id: 'zzz' })
-    expect((await transfer(db, 'a', 'b', -1)).unwrapErr().type).toBe('InvalidAmount')
+    expect((await transfer(db, { from: 'a', to: 'zzz', amount: 1 })).unwrapErr()).toStrictEqual({
+      type: 'AccountNotFound',
+      id: 'zzz',
+    })
+    expect((await transfer(db, { from: 'a', to: 'b', amount: -1 })).unwrapErr().type).toBe('InvalidAmount')
   })
 
   it('driver errors become { type: "Database" } and roll back', async () => {

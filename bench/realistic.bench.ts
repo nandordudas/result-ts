@@ -34,6 +34,7 @@ class ValidationError extends Error {
   }
 }
 
+// oxlint-disable-next-line complexity -- the three style variants must run the same checks to compare fairly
 function handleThrowing(body: string): number {
   const data = JSON.parse(body) as Record<string, unknown>
   if (typeof data.sku !== 'string') throw new ValidationError('sku')
@@ -62,6 +63,7 @@ const parse = (body: string): Result<Record<string, unknown>, OrderError> =>
     (): OrderError => ({ type: 'InvalidJson' }),
   )
 
+// oxlint-disable-next-line complexity -- same checks as handleThrowing, see above
 function validate(data: Record<string, unknown>): Result<Order, OrderError> {
   if (typeof data.sku !== 'string') return err({ type: 'Invalid', field: 'sku' })
   if (typeof data.quantity !== 'number' || data.quantity < 1) return err({ type: 'Invalid', field: 'quantity' })
@@ -91,9 +93,7 @@ function handleManual(body: string): Result<number, OrderError> {
 
 function runResult(bodies: string[], handle: (body: string) => Result<number, OrderError>): number {
   let failures = 0
-  for (const body of bodies) {
-    if (!handle(body).ok) failures++
-  }
+  for (const body of bodies) if (!handle(body).ok) failures++
   return failures
 }
 

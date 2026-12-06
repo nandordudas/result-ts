@@ -16,7 +16,7 @@ export type User = { id: number; name: string }
 const toAjaxError = (thrown: unknown): AjaxError => {
   const status = (thrown as JQuery.jqXHR | undefined)?.status ?? 0
   if (status === 0) return { type: 'Network' }
-  return status >= 200 && status < 300 ? { type: 'Parse' } : { type: 'Http', status }
+  return Math.trunc(status / 100) === 2 ? { type: 'Parse' } : { type: 'Http', status }
 }
 
 export const getJson = <T>(url: string): AsyncResult<T, AjaxError> =>

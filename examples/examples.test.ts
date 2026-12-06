@@ -11,7 +11,7 @@ import { Db, describeError, transfer, transferOrPark } from './transfer.ts'
 describe('transfer (await using + genAsync)', () => {
   it('commits on success', async () => {
     const db = new Db({ alice: 100, bob: 0 })
-    const r = await transfer(db, 'alice', 'bob', 30)
+    const r = await transfer(db, { from: 'alice', to: 'bob', amount: 30 })
     expect(r.unwrap()).toStrictEqual({ from: 'alice', to: 'bob', amount: 30 })
     expect(Object.fromEntries(db.accounts)).toStrictEqual({ alice: 70, bob: 30 })
     expect(db.log).toStrictEqual(['begin', 'commit'])
@@ -19,7 +19,7 @@ describe('transfer (await using + genAsync)', () => {
 
   it('rolls back on insufficient funds; balances untouched', async () => {
     const db = new Db({ alice: 10, bob: 0 })
-    const r = await transfer(db, 'alice', 'bob', 30)
+    const r = await transfer(db, { from: 'alice', to: 'bob', amount: 30 })
     expect(r.match({ ok: () => '', err: describeError })).toBe('account alice has 10, needs 30')
     expect(Object.fromEntries(db.accounts)).toStrictEqual({ alice: 10, bob: 0 })
     expect(db.log).toStrictEqual(['begin', 'rollback'])
@@ -27,14 +27,14 @@ describe('transfer (await using + genAsync)', () => {
 
   it('rolls back on unknown account', async () => {
     const db = new Db({ alice: 10 })
-    const r = await transfer(db, 'alice', 'carol', 5)
+    const r = await transfer(db, { from: 'alice', to: 'carol', amount: 5 })
     expect(describeError(r.unwrapErr())).toBe('account carol does not exist')
     expect(db.log).toStrictEqual(['begin', 'rollback'])
   })
 
   it('invalid amount fails before a transaction is opened', async () => {
     const db = new Db({ alice: 10, bob: 0 })
-    const r = await transfer(db, 'alice', 'bob', -5)
+    const r = await transfer(db, { from: 'alice', to: 'bob', amount: -5 })
     expect(describeError(r.unwrapErr())).toBe('invalid amount: -5')
     expect(db.log).toStrictEqual([])
   })
@@ -148,14 +148,14 @@ describe('handleRequest (nested using across gen boundaries)', () => {
 describe('transferOrPark (catchTag)', () => {
   it('unknown destination is recovered as a parked payment', async () => {
     const db = new Db({ alice: 10 })
-    const r = await transferOrPark(db, 'alice', 'carol', 5)
+    const r = await transferOrPark(db, { from: 'alice', to: 'carol', amount: 5 })
     expect(r.unwrap()).toStrictEqual({ parked: true, missing: 'carol', amount: 5 })
     expect(db.log).toStrictEqual(['begin', 'rollback'])
   })
 
   it('other errors pass through', async () => {
     const db = new Db({ alice: 1, bob: 0 })
-    const r = await transferOrPark(db, 'alice', 'bob', 5)
+    const r = await transferOrPark(db, { from: 'alice', to: 'bob', amount: 5 })
     expect(r.unwrapErr().type).toBe('InsufficientFunds')
   })
 })

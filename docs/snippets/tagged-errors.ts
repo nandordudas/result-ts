@@ -32,9 +32,7 @@ type Remaining = ErrOf<typeof charged> // CardDeclined | InsufficientFunds
 
 // #region isTagged
 const e = { type: 'ProviderDown', retryAfter: 30 } as PaymentError
-if (isTagged(e, 'ProviderDown')) {
-  e.retryAfter // narrowed to the ProviderDown member
-}
+if (isTagged(e, 'ProviderDown')) e.retryAfter // narrowed to the ProviderDown member
 
 // #endregion isTagged
 

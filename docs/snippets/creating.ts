@@ -2,7 +2,7 @@ import { err, ok } from '@nandordudas/result-ts'
 import type { Result } from '@nandordudas/result-ts'
 
 // #region basics
-const port = ok(8080) // Result<number, never>
+const port = ok(8_080) // Result<number, never>
 const failure = err('timeout') // Result<never, 'timeout'> - literal type kept
 const done = ok() // Result<void, never>: success without a value
 // #endregion basics

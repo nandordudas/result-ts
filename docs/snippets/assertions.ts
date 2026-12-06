@@ -1,7 +1,7 @@
 import { assertErr, assertOk, err, Ok, ok, Result, UnwrapError } from '@nandordudas/result-ts'
 import type { Result as R } from '@nandordudas/result-ts'
 
-const loaded: R<{ port: number }, string> = ok({ port: 8080 })
+const loaded: R<{ port: number }, string> = ok({ port: 8_080 })
 
 // #region assert
 assertOk(loaded) // throws UnwrapError unless Ok…

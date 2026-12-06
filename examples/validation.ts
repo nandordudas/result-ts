@@ -21,9 +21,9 @@ export async function validate<S extends StandardSchemaV1>(
   input: unknown,
 ): AsyncResult<StandardSchemaV1.InferOutput<S>, SchemaError> {
   const result = await schema['~standard'].validate(input)
-  if (result.issues) {
+  if (result.issues)
     return err({ type: 'SchemaError', issues: result.issues.map(i => ({ path: toPath(i.path), message: i.message })) })
-  }
+
   return ok(result.value)
 }
 // #endregion validate

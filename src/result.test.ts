@@ -537,9 +537,8 @@ describe('isResultJSON / fromJSON validation', () => {
   })
 
   it('rejects malformed input', () => {
-    for (const bad of [null, 1, 'ok', {}, { ok: true }, { ok: false }, { ok: 'true', value: 1 }, { ok: 1, error: 1 }]) {
+    for (const bad of [null, 1, 'ok', {}, { ok: true }, { ok: false }, { ok: 'true', value: 1 }, { ok: 1, error: 1 }])
       expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false)
-    }
   })
 
   it('fromJSON throws TypeError on malformed input', () => {

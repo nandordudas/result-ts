@@ -44,19 +44,21 @@ export function getJson(
 
 export type User = { id: number; name: string; email: string }
 
-const field = <T>(obj: Record<string, unknown>, key: string, check: (v: unknown) => v is T, expected: string) =>
-  check(obj[key]) ? ok(obj[key]) : err<DecodeError>({ type: 'Decode', path: `$.${key}`, expected })
+type Check<T> = { is: (v: unknown) => v is T; expected: string }
 
-const isNumber = (v: unknown): v is number => typeof v === 'number'
-const isString = (v: unknown): v is string => typeof v === 'string'
+const field = <T>(obj: Record<string, unknown>, key: string, check: Check<T>) =>
+  check.is(obj[key]) ? ok(obj[key]) : err<DecodeError>({ type: 'Decode', path: `$.${key}`, expected: check.expected })
+
+const number: Check<number> = { is: (v): v is number => typeof v === 'number', expected: 'number' }
+const string: Check<string> = { is: (v): v is string => typeof v === 'string', expected: 'string' }
 
 export function decodeUser(json: unknown): Result<User, DecodeError> {
   if (typeof json !== 'object' || json === null) return err({ type: 'Decode', path: '$', expected: 'object' })
   const obj: Record<string, unknown> = { ...json }
   return Result.all({
-    id: field(obj, 'id', isNumber, 'number'),
-    name: field(obj, 'name', isString, 'string'),
-    email: field(obj, 'email', isString, 'string'),
+    id: field(obj, 'id', number),
+    name: field(obj, 'name', string),
+    email: field(obj, 'email', string),
   })
 }
 

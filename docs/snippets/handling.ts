@@ -6,12 +6,10 @@ const fake: typeof lookup = key => (key === 'a' ? ok(1) : err('NotFound'))
 const r = fake('a')
 
 // #region narrow
-if (r.ok) {
-  r.value // number
-}
-if (r.isErr()) {
-  r.error // 'NotFound'
-}
+if (r.ok) r.value // number
+
+if (r.isErr()) r.error // 'NotFound'
+
 // #endregion narrow
 
 // #region match

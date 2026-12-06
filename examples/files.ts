@@ -17,22 +17,19 @@ export type FileError =
 
 // #region errno
 /** Maps a thrown Node.js fs error to a tagged FileError. */
+const errnoTypes = {
+  ENOENT: 'NotFound',
+  EACCES: 'PermissionDenied',
+  EPERM: 'PermissionDenied',
+  EEXIST: 'AlreadyExists',
+  ENOTDIR: 'NotADirectory',
+} as const satisfies Record<string, FileError['type']>
+
 export function toFileError(path: string) {
   return (thrown: unknown): FileError => {
     const code = (thrown as NodeJS.ErrnoException | undefined)?.code ?? 'UNKNOWN'
-    switch (code) {
-      case 'ENOENT':
-        return { type: 'NotFound', path }
-      case 'EACCES':
-      case 'EPERM':
-        return { type: 'PermissionDenied', path }
-      case 'EEXIST':
-        return { type: 'AlreadyExists', path }
-      case 'ENOTDIR':
-        return { type: 'NotADirectory', path }
-      default:
-        return { type: 'Io', path, code }
-    }
+    const type = Object.hasOwn(errnoTypes, code) ? errnoTypes[code as keyof typeof errnoTypes] : undefined
+    return type ? { type, path } : { type: 'Io', path, code }
   }
 }
 // #endregion errno

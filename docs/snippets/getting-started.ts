@@ -13,11 +13,8 @@ export function parsePort(raw: string): Result<number, ParseError> {
 // #region use
 const result = parsePort('8080')
 
-if (result.ok) {
-  result.value // number
-} else {
-  result.error // ParseError
-}
+if (result.ok) result.value // number
+else result.error // ParseError
 
 export const message = parsePort('http').match({
   ok: port => `listening on ${port}`,

@@ -15,4 +15,4 @@ A money transfer inside a transaction. `await using` plus `Result.genAsync` mean
 
 Tested in [`examples/examples.test.ts`](https://github.com/nandordudas/result-ts/blob/main/examples/examples.test.ts):
 
-<<< @/../examples/transfer.ts{66-80}
+<<< @/../examples/transfer.ts{68-82}

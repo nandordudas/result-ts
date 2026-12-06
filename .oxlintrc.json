@@ -596,6 +596,16 @@
       }
     },
     {
+      "files": ["**/*.{ts,mts,cts,tsx}"],
+      "rules": {
+        "curly": ["error", "multi-or-nest", "consistent"],
+        "unicorn/numeric-separators-style": ["error", { "number": { "minimumDigits": 4, "groupLength": 3 } }],
+        "complexity": ["error", 5],
+        "max-params": ["error", { "max": 3 }]
+      },
+      "plugins": ["unicorn"]
+    },
+    {
       "files": [
         "**/__tests__/**/*.?([cm])[jt]s?(x)",
         "**/*.spec.?([cm])[jt]s?(x)",

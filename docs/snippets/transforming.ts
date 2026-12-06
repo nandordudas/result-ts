@@ -26,7 +26,7 @@ const port = read(env, 'PORT').andThen(toPort) // Result<number, ConfigError>
 // orElse recovers from an Err with another Result (a fallback source, a default…).
 const withDefault = read({}, 'PORT')
   .andThen(toPort)
-  .orElse(e => (e.type === 'Missing' ? ok(8080) : err(e))) // Ok(8080)
+  .orElse(e => (e.type === 'Missing' ? ok(8_080) : err(e))) // Ok(8080)
 // #endregion orElse
 
 // #region inspect

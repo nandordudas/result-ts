@@ -55,15 +55,15 @@ const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inf
 }
 
 // #region transfer
-export function transfer(db: Db, from: string, to: string, amount: number) {
+export function transfer(db: Db, { from, to, amount }: { from: string; to: string; amount: number }) {
   return inTransaction(db, tx =>
     Result.genAsync(async function* () {
       if (!Number.isInteger(amount) || amount <= 0) return err({ type: 'InvalidAmount' as const, amount })
       const source = yield* await findAccount(tx, from)
       const target = yield* await findAccount(tx, to)
-      if (source.balance < amount) {
+      if (source.balance < amount)
         return err({ type: 'InsufficientFunds' as const, id: from, balance: source.balance, amount })
-      }
+
       await tx
         .update(accounts)
         .set({ balance: sql`${accounts.balance} - ${amount}` })

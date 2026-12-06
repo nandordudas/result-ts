@@ -286,8 +286,9 @@ export function assertErr<T, E>(r: Result<T, E>, message = 'Expected Err, got Ok
 
 /** Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E. */
 export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
-  if (typeof value !== 'object' || value === null || !('ok' in value)) return false
-  return value.ok === true ? 'value' in value : value.ok === false && 'error' in value
+  if (typeof value !== 'object' || !value) return false
+  const { ok } = value as { ok?: unknown }
+  return ok === true ? 'value' in value : ok === false && 'error' in value
 }
 
 // ---------- tagged errors ----------
@@ -417,20 +418,22 @@ export function all<const R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
 export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
-  if (Symbol.iterator in results) {
-    const values: unknown[] = []
-    for (const r of results) {
-      if (r.isErr()) return new Err(r.error)
-      values.push(r.value)
-    }
-    return new Ok(values)
-  }
+  if (Symbol.iterator in results) return allOf(results)
   const record: Record<string, unknown> = {}
   for (const [key, r] of Object.entries(results)) {
     if (r.isErr()) return new Err(r.error)
     record[key] = r.value
   }
   return new Ok(record)
+}
+
+function allOf(results: Iterable<AnyResult>): AnyResult {
+  const values: unknown[] = []
+  for (const r of results) {
+    if (r.isErr()) return new Err(r.error)
+    values.push(r.value)
+  }
+  return new Ok(values)
 }
 
 // ---------- generators (do-notation) ----------

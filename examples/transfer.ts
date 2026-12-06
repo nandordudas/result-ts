@@ -63,7 +63,9 @@ const debit = (account: Account, amount: number): Result<number, TransferError> 
     ? ok(account.balance - amount)
     : err({ type: 'InsufficientFunds', id: account.id, balance: account.balance, amount })
 
-export function transfer(db: Db, from: string, to: string, amount: number) {
+export type TransferRequest = { from: string; to: string; amount: number }
+
+export function transfer(db: Db, { from, to, amount }: TransferRequest) {
   return Result.genAsync(async function* () {
     const valid = yield* validateAmount(amount) // sync step: no transaction opened if invalid
     await using tx = await db.begin()
@@ -88,9 +90,9 @@ export const describeError = (e: TransferError): string =>
   })
 
 /** Caller-side recovery: a missing destination becomes a parked payment; other errors stay. */
-export async function transferOrPark(db: Db, from: string, to: string, amount: number) {
-  const r = await transfer(db, from, to, amount)
-  return r.catchTag('AccountNotFound', e => ok({ parked: true as const, missing: e.id, amount }))
+export async function transferOrPark(db: Db, request: TransferRequest) {
+  const r = await transfer(db, request)
+  return r.catchTag('AccountNotFound', e => ok({ parked: true as const, missing: e.id, amount: request.amount }))
 }
 // Types derived from the implementation instead of written twice:
 export type Receipt = OkOf<typeof transfer>

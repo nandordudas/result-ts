@@ -15,4 +15,4 @@ Pénzátutalás egy tranzakción belül. Az `await using` és a `Result.genAsync
 
 Tesztelve az [`examples/examples.test.ts`](https://github.com/nandordudas/result-ts/blob/main/examples/examples.test.ts) fájlban:
 
-<<< @/../examples/transfer.ts{66-80}
+<<< @/../examples/transfer.ts{68-82}

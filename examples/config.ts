@@ -22,9 +22,9 @@ const parsePort = (path: string, raw: unknown, i: number): Result<number, Config
 export function validate(path: string, json: unknown): Result<Config, ConfigError> {
   return Result.gen(function* () {
     if (!isRecord(json)) return err({ type: 'Invalid', path, field: '$', reason: 'expected an object' })
-    if (typeof json.name !== 'string' || json.name === '') {
+    if (typeof json.name !== 'string' || json.name === '')
       return err({ type: 'Invalid', path, field: 'name', reason: 'expected a non-empty string' })
-    }
+
     if (!Array.isArray(json.ports)) return err({ type: 'Invalid', path, field: 'ports', reason: 'expected an array' })
 
     // Iterator helpers (ES2025) + Result.all: first bad port wins.

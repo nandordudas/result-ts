@@ -18,7 +18,7 @@ describe('files', () => {
   it('writeAtomic + readJson round-trip, no temp files left behind', async () => {
     const path = join(dir, 'nested', 'config.json')
     expect((await writeAtomic(path, '{"port":8080}')).unwrap()).toStrictEqual({ path, bytes: 13 })
-    expect((await readJson(path)).unwrap()).toStrictEqual({ port: 8080 })
+    expect((await readJson(path)).unwrap()).toStrictEqual({ port: 8_080 })
     expect(await readdir(join(dir, 'nested'))).toStrictEqual(['config.json'])
   })
 

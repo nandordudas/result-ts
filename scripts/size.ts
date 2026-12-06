@@ -5,10 +5,11 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 
 const budgets = {
   'dist/result.js': 2_200, // gzip bytes
-  'dist/result.min.js': 1_600,
+  // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
+  'dist/result.min.js': 1_650,
 } as const
 
-const kb = (n: number) => `${(n / 1024).toFixed(2)} kB`
+const kb = (n: number) => `${(n / 1_024).toFixed(2)} kB`
 let failed = false
 
 for (const [file, budget] of Object.entries(budgets)) {
