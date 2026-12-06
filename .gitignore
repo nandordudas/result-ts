@@ -6,3 +6,4 @@ dist/
 .archify/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+.claude/settings.local.json
