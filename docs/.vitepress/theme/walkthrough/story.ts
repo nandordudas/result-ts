@@ -1,4 +1,4 @@
-// Experimental: the data behind <WrapStory>. Every output shown on the page comes from running
+// The data behind <WrapStory>. Every output shown on the page comes from running
 // the real library on the chosen input, so the animation cannot drift from what the code does.
 import type { Result } from '@nandordudas/result-ts'
 import { err, isResult, ok, Result as R } from '@nandordudas/result-ts'

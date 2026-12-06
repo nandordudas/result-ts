@@ -15,7 +15,7 @@ export default defineConfig({
   // Slidev deck sources, built separately by `pnpm slides:build` into public/slides/.
   srcExclude: ['slides/**'],
   vite: {
-    // Experimental pages run the library in the browser; resolve it to the source, like the snippets do.
+    // The walkthrough runs the library in the browser; resolve it to the source, like the snippets do.
     resolve: { alias: { '@nandordudas/result-ts': fileURLToPath(new URL('../../src/result.ts', import.meta.url)) } },
   },
   lastUpdated: true,
@@ -83,6 +83,8 @@ function english() {
           items: [
             { text: 'Why Result?', link: '/guide/why' },
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Visual walkthrough', link: '/guide/walkthrough' },
+            { text: 'Slides', link: '/guide/slides' },
             { text: 'Everyday examples', link: '/guide/everyday' },
             { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
@@ -139,17 +141,6 @@ function english() {
           ],
         },
       ],
-      '/experimental/': [
-        {
-          text: 'Experimental',
-          items: [
-            { text: 'Overview', link: '/experimental/' },
-            { text: 'Wrapping: Result.try', link: '/experimental/wrapping' },
-            { text: 'Wrapping: Result.fromAsync', link: '/experimental/wrapping-async' },
-            { text: 'Slides', link: '/experimental/slides' },
-          ],
-        },
-      ],
       '/reference/': [
         {
           text: 'Reference',
@@ -181,6 +172,8 @@ function hungarian() {
           items: [
             { text: 'Miért Result?', link: '/hu/guide/why' },
             { text: 'Első lépések', link: '/hu/guide/getting-started' },
+            { text: 'Vizuális bemutató', link: '/hu/guide/walkthrough' },
+            { text: 'Diák', link: '/hu/guide/slides' },
             { text: 'Hétköznapi példák', link: '/hu/guide/everyday' },
             { text: 'AI-ügynök skill', link: '/hu/guide/agent-skill' },
           ],
@@ -234,17 +227,6 @@ function hungarian() {
             { text: 'jQuery', link: '/hu/recipes/jquery' },
             { text: 'Vue', link: '/hu/recipes/vue' },
             { text: 'React', link: '/hu/recipes/react' },
-          ],
-        },
-      ],
-      '/hu/experimental/': [
-        {
-          text: 'Kísérleti',
-          items: [
-            { text: 'Áttekintés', link: '/hu/experimental/' },
-            { text: 'Becsomagolás: Result.try', link: '/hu/experimental/wrapping' },
-            { text: 'Becsomagolás: Result.fromAsync', link: '/hu/experimental/wrapping-async' },
-            { text: 'Diák', link: '/hu/experimental/slides' },
           ],
         },
       ],

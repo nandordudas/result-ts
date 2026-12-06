@@ -2,6 +2,10 @@
 
 A legtöbb API dob vagy elutasít. Alakítsd át őket **egyszer, a szélen**, és a dobott ismeretlen értéket képezd le egy címkézett hibára.
 
+::: tip Lépésről lépésre
+A [vizuális bemutató](./walkthrough) animálva mutatja be a `Result.try`-t és a `Result.fromAsync`-et a `JSON.parse`-on, a könyvtárat a választott bemenetekkel futtatva.
+:::
+
 ## `Result.try` - szinkron
 
 <<< @/snippets/interop.ts#try{5}

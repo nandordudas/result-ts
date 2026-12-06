@@ -1,14 +1,19 @@
-<!-- Experimental: steps through wrapping a throwing call in a Result, animating the code with
+<!-- Steps through wrapping a throwing call in a Result, animating the code with
      @shikijs/magic-move and showing the toolset the wrapped value gains. -->
 <script setup lang="ts">
+import { ShikiMagicMove } from '@shikijs/magic-move/vue'
 import type { HighlighterCore } from 'shiki/core'
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
 import type { Lang, Mode, Step } from './story.ts'
-import { groups, inputs, kindOf, stories, tools } from './story.ts'
+import { before, groups, inputs, kindOf, stories, tools } from './story.ts'
 
 import '@shikijs/magic-move/style.css'
+
+// Registered here, not only used in the template: oxlint's unused-imports fix cannot see
+// template usage and would delete a template-only import (test/docs-theme.test.ts guards this).
+defineOptions({ components: { ShikiMagicMove } })
 
 const props = withDefaults(defineProps<{ mode?: Mode }>(), { mode: 'sync' })
 
@@ -113,6 +118,7 @@ function onKey(event: KeyboardEvent) {
   if (event.key === 'ArrowLeft') go(index.value - 1)
 }
 
+const beforeList = computed(() => before.map(item => item[lang.value]))
 const toolIndex = (id: string) => steps.value.findIndex(s => s.tool?.id === id)
 const grouped = computed(() =>
   Object.entries(groups).map(([id, label]) => ({ id, label, tools: tools.filter(tool => tool.group === id) })),
@@ -201,7 +207,7 @@ const inline = (text: string) =>
         <div v-if="!step.wrapped" key="before" class="ws-before">
           <p class="ws-sub">{{ t.before }}</p>
           <ul>
-            <li v-for="(item, i) in before" :key="i" v-html="inline(item[lang])" />
+            <li v-for="(item, i) in beforeList" :key="i" v-html="inline(item)" />
           </ul>
         </div>
         <div v-else key="after" class="ws-after">
@@ -361,6 +367,13 @@ button.active {
 
 .ws-code :deep(.shiki-magic-move-container) {
   background: transparent !important;
+}
+
+@media (max-width: 640px) {
+  .ws-code {
+    padding: 0.7rem;
+    font-size: 0.72rem;
+  }
 }
 
 .ws-fallback {
