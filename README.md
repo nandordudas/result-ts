@@ -16,7 +16,7 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - `ResultPromise` chains async steps (`.andThen`, `.map`) without an `await` per step, and is still a `Promise<Result>`.
 - Tagged errors (`{ type: "NotFound", ... }`): `catchTag` removes a handled variant from the error type; `matchTag` is an exhaustive match. `taggedBy('_tag')` for other discriminants.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result.
-- No runtime dependencies. One ESM file for Node and browsers: 1.55 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
+- No runtime dependencies. One ESM file for Node and browsers: 1.57 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
@@ -55,7 +55,7 @@ type TransferError =
   | { type: 'AccountNotFound'; id: string }
   | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
 
-function transfer(db: Db, from: string, to: string, amount: number) {
+function transfer(db: Db, { from, to, amount }: TransferRequest) {
   return Result.genAsync(async function* () {
     await using tx = await db.begin() // rolls back on any exit unless committed
     const src = yield* await tx.getAccount(from) // Err → stop here, tx disposed
@@ -69,7 +69,7 @@ function transfer(db: Db, from: string, to: string, amount: number) {
 }
 // inferred: AsyncResult<{ from; to; amount }, TransferError>
 
-const r = await transfer(db, 'alice', 'bob', 30)
+const r = await transfer(db, { from: 'alice', to: 'bob', amount: 30 })
 const message = r.match({
   ok: receipt => `sent ${receipt.amount}`,
   err: e =>
