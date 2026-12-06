@@ -40,6 +40,10 @@ The handled tag is **removed from the error type**. Downstream code no longer ha
 
 See [Type utilities](/reference/types).
 
-::: info The discriminant is `type`
-`matchTag`, `catchTag` and `isTagged` read the `type` field. Errors without it are simply not matched by tag (and `TagOf` is `never`).
-:::
+## Another discriminant: `taggedBy` {#taggedby}
+
+`matchTag`, `catchTag` and `isTagged` read the `type` field. For unions tagged by another field (`_tag` in Effect-style code, `kind`), `taggedBy(key)` returns the same three helpers for that key:
+
+<<< @/snippets/tagged-errors.ts#taggedBy{3}
+
+`catchTag` is a function here (`catchTag(result, tag, handler)`), since the methods on `Ok` / `Err` always read `type`. `TagOf<E, '_tag'>` and `ByTag<E, K, '_tag'>` take the key as their last type argument.

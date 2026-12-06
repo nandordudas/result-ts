@@ -12,7 +12,7 @@ Without a mapper the error type is `Error`: `Error` instances are kept (includin
 
 <<< @/snippets/interop.ts#fromAsync
 
-The returned promise **never rejects**. A synchronous throw before the first `await` inside the function is caught too.
+The returned promise **never rejects**. A synchronous throw before the first `await` inside the function is caught too. To chain further async steps on it without an `await` each, wrap it in [`ResultPromise.from`](./async).
 
 ## `Result.wrap` / `wrapAsync` - lift a function once
 

@@ -1,4 +1,4 @@
-import { err, isTagged, ok, Result } from '@nandordudas/result-ts'
+import { err, isTagged, ok, Result, taggedBy } from '@nandordudas/result-ts'
 import type { ErrOf } from '@nandordudas/result-ts'
 
 // #region define
@@ -35,7 +35,23 @@ const e = { type: 'ProviderDown', retryAfter: 30 } as PaymentError
 if (isTagged(e, 'ProviderDown')) {
   e.retryAfter // narrowed to the ProviderDown member
 }
+
 // #endregion isTagged
 
+// #region taggedBy
+// Effect-style errors use `_tag` instead of `type`.
+type FetchError = { _tag: 'Timeout'; ms: number } | { _tag: 'Offline' }
+const byTag = taggedBy('_tag')
+
+function describe(e: FetchError) {
+  return byTag.matchTag(e, {
+    Timeout: e => `timed out after ${e.ms} ms`,
+    Offline: () => 'offline',
+  })
+}
+const fetched: Result<string, FetchError> = err({ _tag: 'Offline' })
+const cached = byTag.catchTag(fetched, 'Offline', () => ok('cached')) // Result<string, Timeout>
+// #endregion taggedBy
+
 export type { Remaining }
-export { charged, toHttp }
+export { cached, charged, describe, toHttp }

@@ -50,6 +50,7 @@ export default defineConfig({
           text: 'Composition',
           items: [
             { text: 'Generators (do-notation)', link: '/guide/generators' },
+            { text: 'Async chaining', link: '/guide/async' },
             { text: 'Resource cleanup', link: '/guide/resources' },
             { text: 'Collections', link: '/guide/collections' },
           ],

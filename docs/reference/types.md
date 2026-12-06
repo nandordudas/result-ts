@@ -24,6 +24,16 @@ type Tags = TagOf<PaymentError> // 'CardDeclined' | 'ProviderDown'
 type Down = ByTag<PaymentError, 'ProviderDown'> // { type: 'ProviderDown'; retryAfter: number }
 ```
 
+Both take an optional last argument naming the discriminant field, for unions tagged by something other than `type`:
+
+```ts
+type FetchError = { _tag: 'Timeout'; ms: number } | { _tag: 'Offline' }
+
+type FetchTags = TagOf<FetchError, '_tag'> // 'Timeout' | 'Offline'
+```
+
+See [`taggedBy`](/guide/tagged-errors#taggedby) for the matching runtime helpers.
+
 ## Inference tips
 
 - `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed.
