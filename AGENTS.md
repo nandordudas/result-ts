@@ -29,6 +29,7 @@
 
 - Code on the site comes from `docs/snippets/*.ts` via `<<< @/snippets/file.ts#region{lines}` imports. Snippets import `@nandordudas/result-ts` by name (resolved to `src/` by `tsconfig` paths and a vitest resolver scoped to `docs/snippets`); `tsc` typechecks them and `docs/snippets/snippets.test.ts` runs them. After editing a snippet, re-check every `{lines}` highlight that points into it.
 - Interactive diagrams: sources in `docs/diagrams/*.json`, delivered archify HTML in `docs/public/diagrams/`, embedded with `<ArchifyDiagram name="…" title="…" :height="…" />` (follows the site's dark mode). Source citations are pinned to a pushed commit.
+- **Two locales**: English at the root, Hungarian under `docs/hu/` (same file names; nav and sidebar in `hungarian()` in `.vitepress/config.ts`). A page change updates both; code and snippet imports stay identical, only prose is translated, and absolute links in `hu/` start with `/hu/`.
 - `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
 
 ## Agent skill (`skills/result-ts`)

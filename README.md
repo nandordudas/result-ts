@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/github/license/nandordudas/result-ts)](./LICENSE)
 [![docs](https://img.shields.io/badge/docs-nandordudas.github.io%2Fresult--ts-10b981)](https://nandordudas.github.io/result-ts/)
 
-**[Documentation →](https://nandordudas.github.io/result-ts/)** guide, recipes with interactive diagrams, and API reference.
+**[Documentation →](https://nandordudas.github.io/result-ts/)** guide, recipes with interactive diagrams, and API reference. Also in Hungarian: [magyar dokumentáció](https://nandordudas.github.io/result-ts/hu/).
 
 Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
