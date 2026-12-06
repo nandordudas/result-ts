@@ -1,10 +1,10 @@
 # AGENTS.md
 
-`@nandordudas/result-ts`: a typed `Result<T, E>` library. The whole library is `src/result.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API and design rules live in `README.md`.
+`@nandordudas/result-ts`: a typed `Result<T, E>` library. The whole library is `src/result.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
 
 ## Done means
 
-`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of `src/result.ts`. Every change to the library needs tests that keep coverage at 100%, both runtime (`src/result.test.ts`) and compile-time (`src/result.type-test.ts`, checked by `tsc`). Run `pnpm lint:fix` before checking.
+`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of `src/result.ts`. Every change to the library needs tests that keep coverage at 100%, both runtime (`src/result.test.ts`) and compile-time (`src/result.type-test.ts`, checked by `tsc`). `src/result.property.test.ts` checks the monad and functor laws with fast-check; a new combinator gets a law there too. Run `pnpm lint:fix` before checking.
 
 ## Library invariants
 
@@ -13,6 +13,7 @@
 - **Erasable syntax only** (`erasableSyntaxOnly`): no parameter properties, enums or namespaces. Node runs the sources directly with type stripping, and imports keep the real `.ts` extension.
 - **Browser-safe output**: no Node built-ins or globals in `src/result.ts`. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
 - **Brand `Symbol.for('result-ts.Result@1')`** makes `instanceof` work across duplicate installs. Bump the `@1` only together with a breaking major version.
+- **Every `Result` namespace member is also a standalone export** (bundlers cannot drop unused members of an object). A new helper gets both.
 - **Size budget** in `scripts/size.ts` (gzip). Raising it needs a stated reason.
 
 ## Toolchain gotchas
@@ -20,6 +21,7 @@
 - **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint.
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose.
+- **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
 - **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
 
