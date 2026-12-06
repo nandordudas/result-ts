@@ -1,9 +1,9 @@
 // HTTP client: every failure mode is a tagged error in the signature, not a surprise exception.
 // Shows: fromAsync around fetch, AbortSignal.timeout/any, Result.try for parsing,
-// decoding unknown JSON into a typed value, and a generic retry helper driven by the error type.
+// decoding unknown JSON into a typed value, ResultPromise chaining, and a generic retry helper driven by the error type.
 import { setTimeout as sleep } from 'node:timers/promises'
 
-import { err, ok, Result } from '../src/result.ts'
+import { err, ok, Result, ResultPromise } from '../src/result.ts'
 import type { AsyncResult } from '../src/result.ts'
 
 export type HttpError =
@@ -60,9 +60,9 @@ export function decodeUser(json: unknown): Result<User, DecodeError> {
   })
 }
 
-export const getUser = async (baseUrl: string, id: number, options?: GetJsonOptions) =>
-  (await getJson(`${baseUrl}/users/${id}`, options)).andThen(decodeUser)
-//  ^? Promise<Result<User, HttpError | DecodeError>>
+export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =>
+  ResultPromise.from(getJson(`${baseUrl}/users/${id}`, options)).andThen(decodeUser)
+//  ^? ResultPromise<User, HttpError | DecodeError>: chainable, and still a Promise<Result>
 
 // ---------- retry ----------
 
