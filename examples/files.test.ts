@@ -43,7 +43,8 @@ describe('files', () => {
     expect((await copyNew(a, b)).unwrapErr()).toStrictEqual({ type: 'AlreadyExists', path: b })
   })
 
-  it('copyNew stops when the target cannot even be checked', async () => {
+  // Windows reports ENOENT (not ENOTDIR) for a path below a file, so there is no check failure to observe.
+  it.skipIf(process.platform === 'win32')('copyNew stops when the target cannot even be checked', async () => {
     const a = join(dir, 'c.txt')
     await writeFile(a, 'C')
     const inside = join(a, 'x.txt') // a file used as a directory
