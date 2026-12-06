@@ -63,7 +63,8 @@ export function decodeUser(json: unknown): Result<User, DecodeError> {
 }
 
 export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =>
-  ResultPromise.from(getJson(`${baseUrl}/users/${id}`, options)).andThen(decodeUser)
+  ResultPromise.from(getJson(`${baseUrl}/users/${id}`, options))
+    .andThen(decodeUser)
 //  ^? ResultPromise<User, HttpError | DecodeError>: chainable, and still a Promise<Result>
 
 // ---------- retry ----------

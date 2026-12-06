@@ -8,7 +8,7 @@
 //   const thumb = await images.call({ file, width: 320 })
 //
 //   // image.worker.ts
-//   serve(self, request => resize(request))
+//   serve(globalThis, request => resize(request))
 import { err, Result } from '../../src/result.ts'
 import type { AsyncResult, ResultJSON } from '../../src/result.ts'
 

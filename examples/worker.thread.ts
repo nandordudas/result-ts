@@ -21,5 +21,7 @@ export function factorial(n: number): Result<number, ComputeError> {
 }
 
 parentPort?.on('message', ({ id, n }: { id: number; n: number }) => {
-  parentPort?.postMessage({ id, result: factorial(n).toJSON() })
+  const result = factorial(n)
+    .toJSON()
+  parentPort?.postMessage({ id, result })
 })

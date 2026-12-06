@@ -71,10 +71,10 @@ export function transfer(db: Db, { from, to, amount }: TransferRequest) {
     await using tx = await db.begin()
 
     const src = yield* await tx.getAccount(from)
-    const dst = yield* await tx.getAccount(to)
     const remaining = yield* debit(src, valid)
-
     await tx.setBalance(src.id, remaining)
+    // Read the destination after the debit, so a self-transfer (from === to) nets to zero.
+    const dst = yield* await tx.getAccount(to)
     await tx.setBalance(dst.id, dst.balance + valid)
     await tx.commit()
     return ok({ from: src.id, to: dst.id, amount: valid })

@@ -19,6 +19,7 @@ const parsePort = (path: string, raw: unknown, i: number): Result<number, Config
     ? ok(raw)
     : err({ type: 'Invalid', path, field: `ports[${i}]`, reason: `not a TCP port: ${JSON.stringify(raw)}` })
 
+// #region validate
 export function validate(path: string, json: unknown): Result<Config, ConfigError> {
   return Result.gen(function* () {
     if (!isRecord(json)) return err({ type: 'Invalid', path, field: '$', reason: 'expected an object' })
@@ -32,7 +33,9 @@ export function validate(path: string, json: unknown): Result<Config, ConfigErro
     return ok({ name: json.name, ports })
   })
 }
+// #endregion validate
 
+// #region load
 export function loadConfig(path: string) {
   return Result.genAsync(async function* () {
     await using file = yield* await Result.fromAsync(
@@ -50,3 +53,4 @@ export function loadConfig(path: string) {
     return validate(path, json)
   })
 }
+// #endregion load

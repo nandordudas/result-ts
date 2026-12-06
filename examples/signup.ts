@@ -37,7 +37,9 @@ export const validateSignup = (input: Record<string, unknown>): Result<ValidSign
 export function validateSignupAll(input: Record<string, unknown>): Result<ValidSignup, InvalidField[]> {
   const checked = fields(input)
   const errors = Object.values(checked).flatMap(r => (r.isErr() ? [r.error] : []))
-  return errors.length > 0 ? err(errors) : Result.all(checked).mapErr(e => [e])
+  if (errors.length > 0) return err(errors)
+  return Result.all(checked)
+    .mapErr(e => [e])
 }
 
 // ---------- service ----------

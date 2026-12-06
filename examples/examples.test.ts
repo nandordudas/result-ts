@@ -32,6 +32,13 @@ describe('transfer (await using + genAsync)', () => {
     expect(db.log).toStrictEqual(['begin', 'rollback'])
   })
 
+  it('a self-transfer leaves the balance unchanged', async () => {
+    const db = new Db({ alice: 100 })
+    const r = await transfer(db, { from: 'alice', to: 'alice', amount: 30 })
+    expect(r.ok).toBe(true)
+    expect(Object.fromEntries(db.accounts)).toStrictEqual({ alice: 100 })
+  })
+
   it('invalid amount fails before a transaction is opened', async () => {
     const db = new Db({ alice: 10, bob: 0 })
     const r = await transfer(db, { from: 'alice', to: 'bob', amount: -5 })

@@ -81,8 +81,9 @@ export function writeAtomic(path: string, content: string): AsyncResult<{ path: 
 /** Copies only when the target does not exist yet. */
 export function copyNew(from: string, to: string): AsyncResult<void, FileError> {
   return Result.genAsync(async function* () {
-    const exists = await Result.fromAsync(() => stat(to), toFileError(to))
-    if (exists.ok) return err({ type: 'AlreadyExists', path: to })
+    const target = await Result.fromAsync(() => stat(to), toFileError(to))
+    if (target.ok) return err({ type: 'AlreadyExists', path: to })
+    if (target.error.type !== 'NotFound') return err(target.error) // e.g. PermissionDenied: not "free to write"
     const content = yield* await readText(from)
     yield* await writeAtomic(to, content)
     return ok()

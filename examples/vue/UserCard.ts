@@ -7,19 +7,20 @@ import type { AsyncResult } from '../../src/result.ts'
 import { useAsyncResult } from './useAsyncResult.ts'
 
 export type User = { id: number; name: string }
-export type UserError = { type: 'NotFound'; id: number } | { type: 'Network' }
+export type UserError = { type: 'NotFound'; id: number } | { type: 'HttpStatus'; status: number } | { type: 'Network' }
 
 export type FetchUser = (id: number) => AsyncResult<User, UserError>
 
-export const fetchUser: FetchUser = async id =>
-  Result.fromAsync(
-    async () => {
-      const res = await fetch(`/api/users/${id}`)
-      if (res.status === 404) return err({ type: 'NotFound' as const, id })
-      return ok((await res.json()) as User)
-    },
-    (): UserError => ({ type: 'Network' }),
-  ).then(r => r.andThen(inner => inner))
+const network = (): UserError => ({ type: 'Network' })
+
+export const fetchUser: FetchUser = id =>
+  Result.genAsync(async function* () {
+    const res = yield* await Result.fromAsync(() => fetch(`/api/users/${id}`), network)
+    if (res.status === 404) return err({ type: 'NotFound', id })
+    if (!res.ok) return err({ type: 'HttpStatus', status: res.status })
+    const user = yield* await Result.fromAsync(() => res.json() as Promise<User>, network)
+    return ok(user)
+  })
 
 // #region component
 export const UserCard = defineComponent({
@@ -38,7 +39,11 @@ export const UserCard = defineComponent({
       return h(
         'p',
         { class: 'error' },
-        Result.matchTag(e, { NotFound: e => `No user #${e.id}`, Network: () => 'Offline - try again' }),
+        Result.matchTag(e, {
+          NotFound: e => `No user #${e.id}`,
+          HttpStatus: e => `Server error (${e.status})`,
+          Network: () => 'Offline - try again',
+        }),
       )
     }
   },

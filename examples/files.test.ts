@@ -43,6 +43,13 @@ describe('files', () => {
     expect((await copyNew(a, b)).unwrapErr()).toStrictEqual({ type: 'AlreadyExists', path: b })
   })
 
+  it('copyNew stops when the target cannot even be checked', async () => {
+    const a = join(dir, 'c.txt')
+    await writeFile(a, 'C')
+    const inside = join(a, 'x.txt') // a file used as a directory
+    expect((await copyNew(a, inside)).unwrapErr()).toStrictEqual({ type: 'NotADirectory', path: inside })
+  })
+
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'failed write removes its temp file (await using)',
     async () => {
