@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig } from 'vitepress'
 
 const repo = 'https://github.com/nandordudas/result-ts'
@@ -10,6 +12,12 @@ export default defineConfig({
   base: '/result-ts/', // GitHub Pages project site: https://nandordudas.github.io/result-ts/
   lang: 'en-US',
   cleanUrls: true,
+  // Slidev deck sources, built separately by `pnpm slides:build` into public/slides/.
+  srcExclude: ['slides/**'],
+  vite: {
+    // Experimental pages run the library in the browser; resolve it to the source, like the snippets do.
+    resolve: { alias: { '@nandordudas/result-ts': fileURLToPath(new URL('../../src/result.ts', import.meta.url)) } },
+  },
   lastUpdated: true,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-ts/logo.svg' }],
@@ -131,6 +139,17 @@ function english() {
           ],
         },
       ],
+      '/experimental/': [
+        {
+          text: 'Experimental',
+          items: [
+            { text: 'Overview', link: '/experimental/' },
+            { text: 'Wrapping: Result.try', link: '/experimental/wrapping' },
+            { text: 'Wrapping: Result.fromAsync', link: '/experimental/wrapping-async' },
+            { text: 'Slides', link: '/experimental/slides' },
+          ],
+        },
+      ],
       '/reference/': [
         {
           text: 'Reference',
@@ -215,6 +234,17 @@ function hungarian() {
             { text: 'jQuery', link: '/hu/recipes/jquery' },
             { text: 'Vue', link: '/hu/recipes/vue' },
             { text: 'React', link: '/hu/recipes/react' },
+          ],
+        },
+      ],
+      '/hu/experimental/': [
+        {
+          text: 'Kísérleti',
+          items: [
+            { text: 'Áttekintés', link: '/hu/experimental/' },
+            { text: 'Becsomagolás: Result.try', link: '/hu/experimental/wrapping' },
+            { text: 'Becsomagolás: Result.fromAsync', link: '/hu/experimental/wrapping-async' },
+            { text: 'Diák', link: '/hu/experimental/slides' },
           ],
         },
       ],
