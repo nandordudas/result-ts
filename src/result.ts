@@ -39,19 +39,24 @@ export type ErrOf<R> = R extends (...args: any) => infer X
       ? E
       : never
 
-/** Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors. */
-export type TagOf<E> = E extends { readonly type: infer K extends PropertyKey } ? K : never
-/** The member(s) of a tagged union with discriminant `K`. */
-export type ByTag<E, K> = Extract<E, { readonly type: K }>
+/** Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors. `Key` selects another field. */
+export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
+  ? K
+  : never
+/** The member(s) of a tagged union with discriminant `K`. `Key` selects another field. */
+export type ByTag<E, K, Key extends PropertyKey = 'type'> = Extract<E, { readonly [P in Key]: K }>
 
 /** Thrown by `unwrap`, `expect` and `unwrapErr`. The unexpected payload is in `cause`. */
 export class UnwrapError extends Error {
   override name = 'UnwrapError'
 }
 
+const hasTag = (key: PropertyKey, value: unknown, tag: unknown): boolean =>
+  typeof value === 'object' && value !== null && (value as Record<PropertyKey, unknown>)[key] === tag
+
 /** Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member. */
 export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTag<E, K> {
-  return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === tag
+  return hasTag('type', value, tag)
 }
 
 /**
@@ -295,8 +300,35 @@ export function matchTag<
   E extends { readonly type: PropertyKey },
   H extends { readonly [K in E['type']]: (error: ByTag<E, K>) => unknown },
 >(error: E, handlers: H): ReturnType<H[E['type']]> {
-  const handler = handlers[error.type as E['type']] as (error: E) => ReturnType<H[E['type']]>
-  return handler(error)
+  return (handlers[error.type as E['type']] as (error: E) => ReturnType<H[E['type']]>)(error)
+}
+
+/**
+ * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
+ * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
+ */
+export function taggedBy<const Key extends PropertyKey>(key: Key) {
+  return {
+    isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K): value is ByTag<E, K, Key> => hasTag(key, value, tag),
+    matchTag: <
+      E extends { readonly [P in Key]: PropertyKey },
+      H extends { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => unknown },
+    >(
+      error: E,
+      handlers: H,
+    ): ReturnType<H[E[Key]]> => (handlers[error[key]] as (error: E) => ReturnType<H[E[Key]]>)(error),
+    /** Function form of the `catchTag` method, reading `key` instead of `type`. */
+    catchTag: <T, E, K extends TagOf<E, Key>, U, F = never>(
+      r: Result<T, E>,
+      tag: K,
+      f: (error: ByTag<E, K, Key>) => Result<U, F>,
+    ): Result<T | U, Exclude<E, { readonly [P in Key]: K }> | F> =>
+      r.ok
+        ? new Ok(r.value)
+        : hasTag(key, r.error, tag)
+          ? f(r.error as ByTag<E, K, Key>)
+          : new Err(r.error as Exclude<E, { readonly [P in Key]: K }>),
+  } as const
 }
 
 // ---------- interop with throwing code ----------
@@ -310,9 +342,9 @@ const isError: (value: unknown) => value is Error =
 
 const toError = (e: unknown): Error => (isError(e) ? e : new Error(String(e), { cause: e }))
 
-function tryCatch<T>(f: () => T): Result<T>
-function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
-function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
+export function tryCatch<T>(f: () => T): Result<T>
+export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
+export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
   try {
     return new Ok(f())
   } catch (thrown) {
@@ -320,9 +352,12 @@ function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = to
   }
 }
 
-function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
-function fromAsync<T, E>(f: () => T | PromiseLike<T>, onReject: (thrown: unknown) => E): AsyncResult<Awaited<T>, E>
-function fromAsync<T, E>(
+export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
+export function fromAsync<T, E>(
+  f: () => T | PromiseLike<T>,
+  onReject: (thrown: unknown) => E,
+): AsyncResult<Awaited<T>, E>
+export function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E | Error = toError,
 ): AsyncResult<Awaited<T>, E | Error> {
@@ -339,12 +374,12 @@ function fromAsync<T, E>(
  * Generic or overloaded functions are lifted at their last signature; wrap a typed arrow if that matters.
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
  */
-function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
-function wrap<A extends readonly unknown[], T, E>(
+export function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
+export function wrap<A extends readonly unknown[], T, E>(
   f: (...args: A) => T,
   onThrow: (thrown: unknown) => E,
 ): (...args: A) => Result<T, E>
-function wrap<A extends readonly unknown[], T, E>(
+export function wrap<A extends readonly unknown[], T, E>(
   f: (...args: A) => T,
   onThrow: (thrown: unknown) => E | Error = toError,
 ): (...args: A) => Result<T, E | Error> {
@@ -352,14 +387,14 @@ function wrap<A extends readonly unknown[], T, E>(
 }
 
 /** Async counterpart of `wrap`: the returned function never rejects. */
-function wrapAsync<A extends readonly unknown[], T>(
+export function wrapAsync<A extends readonly unknown[], T>(
   f: (...args: A) => T | PromiseLike<T>,
 ): (...args: A) => AsyncResult<Awaited<T>>
-function wrapAsync<A extends readonly unknown[], T, E>(
+export function wrapAsync<A extends readonly unknown[], T, E>(
   f: (...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
 ): (...args: A) => AsyncResult<Awaited<T>, E>
-function wrapAsync<A extends readonly unknown[], T, E>(
+export function wrapAsync<A extends readonly unknown[], T, E>(
   f: (...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E | Error = toError,
 ): (...args: A) => AsyncResult<Awaited<T>, E | Error> {
@@ -374,14 +409,14 @@ type AnyResult = Result<unknown, unknown>
  * First Err wins; otherwise Ok of all values, in the input's shape:
  * tuple → tuple, iterable → array, record → record.
  */
-function all<const R extends readonly AnyResult[]>(
+export function all<const R extends readonly AnyResult[]>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[number]>>
-function all<T, E>(results: Iterable<Result<T, E>>): Result<T[], E>
-function all<const R extends Readonly<Record<string, AnyResult>>>(
+export function all<T, E>(results: Iterable<Result<T, E>>): Result<T[], E>
+export function all<const R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
-function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
+export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
   if (Symbol.iterator in results) {
     const values: unknown[] = []
     for (const r of results) {
@@ -412,7 +447,7 @@ const INTERRUPTED_CLEANUP =
  * Exceptions thrown by the body are not caught: they are defects, not Errs.
  * Do not `yield*` inside `finally`: cleanup would be suspended, so `gen` throws instead.
  */
-function gen<Y extends Err<never, unknown>, R extends AnyResult>(
+export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,
 ): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>> {
   const it = body()
@@ -427,7 +462,7 @@ function gen<Y extends Err<never, unknown>, R extends AnyResult>(
  * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
  * Async disposal finishes before the returned promise settles.
  */
-async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
+export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => AsyncGenerator<Y, R>,
 ): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>> {
   const it = body()
@@ -437,21 +472,105 @@ async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }
 
-/** Same name as the `Result` type: usable as a type and as a value namespace. */
+// ---------- async chaining ----------
+
+type MaybeAsync<R> = R | PromiseLike<R>
+
+/**
+ * A Promise of a Result with the Result methods on it, so async steps chain without an
+ * `await` per step. Callbacks may return values or promises. It is a real Promise:
+ * `await` it, or return it where an `AsyncResult` is expected.
+ * Like the sync methods, it never catches: a callback that throws rejects the promise.
+ * @example const name = await ResultPromise.from(getUser(id)).map(user => user.name).unwrapOr('guest')
+ */
+export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
+  // `then` / `catch` / `finally` return plain Promises: their callbacks may resolve to anything.
+  static override get [Symbol.species](): PromiseConstructor {
+    return Promise
+  }
+
+  /** Wraps a Result or a Promise of one (returned as is if it already is a ResultPromise). */
+  static from<R extends MaybeAsync<AnyResult>>(source: R): ResultPromise<OkOf<R>, ErrOf<R>> {
+    return source instanceof ResultPromise
+      ? source
+      : new ResultPromise<OkOf<R>, ErrOf<R>>(resolve => resolve(source as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>))
+  }
+
+  private next<U, F>(f: (r: Result<T, E>) => MaybeAsync<Result<U, F>>): ResultPromise<U, F> {
+    return ResultPromise.from(this.then(f) as Promise<Result<U, F>>)
+  }
+
+  map<U>(f: (value: T) => MaybeAsync<U>): ResultPromise<Awaited<U>, E> {
+    return this.next(async r => (r.ok ? new Ok(await f(r.value)) : new Err(r.error)))
+  }
+  mapErr<F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
+    return this.next(async r => (r.ok ? new Ok(r.value) : new Err(await f(r.error))))
+  }
+  andThen<R extends MaybeAsync<AnyResult>>(f: (value: T) => R): ResultPromise<OkOf<R>, E | ErrOf<R>> {
+    return this.next<OkOf<R>, E | ErrOf<R>>(r =>
+      r.ok ? (f(r.value) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>) : new Err(r.error),
+    )
+  }
+  orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
+    return this.next<T | OkOf<R>, ErrOf<R>>(r =>
+      r.ok ? new Ok(r.value) : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
+    )
+  }
+  catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
+    tag: K,
+    f: (error: ByTag<E, K>) => R,
+  ): ResultPromise<T | OkOf<R>, Exclude<E, { readonly type: K }> | ErrOf<R>> {
+    return this.next<T | OkOf<R>, Exclude<E, { readonly type: K }> | ErrOf<R>>(r =>
+      r.ok || !isTagged(r.error, tag)
+        ? (r as Result<T, Exclude<E, { readonly type: K }>>)
+        : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
+    )
+  }
+  inspect(f: (value: T) => void): ResultPromise<T, E> {
+    return this.next(r => r.inspect(f))
+  }
+  inspectErr(f: (error: E) => void): ResultPromise<T, E> {
+    return this.next(r => r.inspectErr(f))
+  }
+
+  match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): Promise<Awaited<A | B>> {
+    return this.then(r => r.match(handlers)) as Promise<Awaited<A | B>>
+  }
+  unwrap(): Promise<T> {
+    return this.then(r => r.unwrap())
+  }
+  unwrapOr<U>(fallback: U): Promise<T | U> {
+    return this.then(r => r.unwrapOr(fallback))
+  }
+  unwrapOrElse<U>(f: (error: E) => U): Promise<T | U> {
+    return this.then(r => r.unwrapOrElse(f))
+  }
+}
+
+// ---------- namespace ----------
+
+/** Ok or Err (brand-based, so it also recognizes instances from another copy of this module). */
+export const isResult = (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err
+
+/**
+ * Rebuild a Result from its plain form. The shape is validated (TypeError if malformed);
+ * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
+ */
+export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
+  if (!isResultJSON(json)) throw new TypeError('Result.fromJSON: expected { ok: true, value } or { ok: false, error }')
+  return json.ok ? new Ok(json.value) : new Err(json.error)
+}
+
+/**
+ * Same name as the `Result` type: usable as a type and as a value namespace.
+ * Every member is also a standalone export; import those to let bundlers drop the rest.
+ */
 export const Result = {
   ok,
   err,
-  is: (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err,
+  is: isResult,
   isJSON: isResultJSON,
-  /**
-   * Rebuild a Result from its plain form. The shape is validated (TypeError if malformed);
-   * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
-   */
-  fromJSON: <T, E>(json: ResultJSON<T, E>): Result<T, E> => {
-    if (!isResultJSON(json))
-      throw new TypeError('Result.fromJSON: expected { ok: true, value } or { ok: false, error }')
-    return json.ok ? new Ok(json.value) : new Err(json.error)
-  },
+  fromJSON,
   isTagged,
   try: tryCatch,
   fromAsync,

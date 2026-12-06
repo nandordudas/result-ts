@@ -6,7 +6,29 @@ import { pathToFileURL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 
 import type * as ResultModule from './result.ts'
-import { assertErr, assertOk, Err, err, isResultJSON, isTagged, Ok, ok, Result, UnwrapError } from './result.ts'
+import {
+  all,
+  assertErr,
+  assertOk,
+  Err,
+  err,
+  fromAsync,
+  fromJSON,
+  gen,
+  genAsync,
+  isResult,
+  isResultJSON,
+  isTagged,
+  Ok,
+  ok,
+  Result,
+  ResultPromise,
+  taggedBy,
+  tryCatch,
+  UnwrapError,
+  wrap,
+  wrapAsync,
+} from './result.ts'
 
 const parseNum = (raw: string): Result<number, string> => {
   const n = Number(raw)
@@ -548,5 +570,157 @@ describe('runtimes without Error.isError (older browsers)', () => {
     } finally {
       Object.defineProperty(Error, 'isError', original)
     }
+  })
+})
+
+describe('standalone exports', () => {
+  it('are the namespace members', () => {
+    expect([isResult, fromJSON, tryCatch, fromAsync, wrap, wrapAsync, all, gen, genAsync]).toEqual([
+      Result.is,
+      Result.fromJSON,
+      Result.try,
+      Result.fromAsync,
+      Result.wrap,
+      Result.wrapAsync,
+      Result.all,
+      Result.gen,
+      Result.genAsync,
+    ])
+  })
+})
+
+describe('taggedBy', () => {
+  type E = { _tag: 'NotFound'; id: number } | { _tag: 'Forbidden' }
+  const { isTagged: is, matchTag: match, catchTag: recover } = taggedBy('_tag')
+  const notFound = { _tag: 'NotFound', id: 1 } as E
+  const forbidden = { _tag: 'Forbidden' } as E
+
+  it('isTagged reads the given key', () => {
+    expect(is(notFound, 'NotFound')).toBe(true)
+    expect(is(forbidden, 'NotFound')).toBe(false)
+    expect(is(null as unknown as E, 'NotFound')).toBe(false)
+    expect(isTagged({ type: 'NotFound' }, 'NotFound')).toBe(true)
+  })
+
+  it('matchTag dispatches on the given key', () => {
+    const handlers = { NotFound: (e: { id: number }) => `missing ${e.id}`, Forbidden: () => 'denied' }
+    expect(match(notFound, handlers)).toBe('missing 1')
+    expect(match(forbidden, handlers)).toBe('denied')
+  })
+
+  it('catchTag recovers the matching variant only', () => {
+    const r = (e: E): Result<number, E> => err(e)
+    expect(recover(r(notFound), 'NotFound', e => ok(e.id)).unwrap()).toBe(1)
+    expect(recover(r(forbidden), 'NotFound', () => ok(0)).unwrapErr()).toBe(forbidden)
+    expect(recover(ok(5) as Result<number, E>, 'NotFound', () => ok(0)).unwrap()).toBe(5)
+  })
+})
+
+describe('ResultPromise', () => {
+  type NotFound = { type: 'NotFound' }
+  const found = (n: number): ResultPromise<number, NotFound> => ResultPromise.from(Promise.resolve(ok(n)))
+  const missing = (): ResultPromise<number, NotFound> => ResultPromise.from(err({ type: 'NotFound' }))
+
+  it('is a Promise whose derived promises are plain Promises', async () => {
+    const p = found(1)
+    expect(p).toBeInstanceOf(Promise)
+    expect(p.then(r => r)).not.toBeInstanceOf(ResultPromise)
+    expect(ResultPromise.from(p)).toBe(p)
+    expect((await p).unwrap()).toBe(1)
+  })
+
+  it('map / mapErr / andThen / orElse accept sync and async callbacks', async () => {
+    expect(
+      await found(2)
+        .map(n => n * 2)
+        .unwrap(),
+    ).toBe(4)
+    expect(
+      await found(2)
+        .map(async n => n * 3)
+        .unwrap(),
+    ).toBe(6)
+    expect((await missing().map(n => n * 2)).unwrapErr()).toEqual({ type: 'NotFound' })
+    expect(
+      await missing()
+        .mapErr(async e => e.type)
+        .match({ ok: () => '', err: e => e }),
+    ).toBe('NotFound')
+    expect(
+      await found(1)
+        .mapErr(e => e.type)
+        .unwrap(),
+    ).toBe(1)
+    expect(
+      await found(1)
+        .andThen(async n => ok(n + 1))
+        .unwrap(),
+    ).toBe(2)
+    expect(
+      await found(1)
+        .andThen(n => found(n + 2))
+        .unwrap(),
+    ).toBe(3)
+    expect((await missing().andThen(n => ok(n))).isErr()).toBe(true)
+    expect(
+      await missing()
+        .orElse(() => ok('fallback'))
+        .unwrap(),
+    ).toBe('fallback')
+    expect(
+      await found(1)
+        .orElse(() => ok(0))
+        .unwrap(),
+    ).toBe(1)
+  })
+
+  it('catchTag recovers the matching variant only', async () => {
+    type E = NotFound | { type: 'Forbidden' }
+    const fail = (e: E) => ResultPromise.from(Promise.resolve(err(e) as Result<number, E>))
+    expect(
+      await fail({ type: 'NotFound' })
+        .catchTag('NotFound', async () => ok(0))
+        .unwrap(),
+    ).toBe(0)
+    expect((await fail({ type: 'Forbidden' }).catchTag('NotFound', () => ok(0))).unwrapErr()).toEqual({
+      type: 'Forbidden',
+    })
+    expect(
+      await found(7)
+        .catchTag('NotFound', () => ok(0))
+        .unwrap(),
+    ).toBe(7)
+  })
+
+  it('inspect / inspectErr / unwrapOr / unwrapOrElse', async () => {
+    const seen: unknown[] = []
+    await found(1)
+      .inspect(v => seen.push(v))
+      .inspectErr(e => seen.push(e))
+    await missing()
+      .inspect(v => seen.push(v))
+      .inspectErr(e => seen.push(e.type))
+    expect(seen).toEqual([1, 'NotFound'])
+    expect(await missing().unwrapOr(-1)).toBe(-1)
+    expect(await missing().unwrapOrElse(e => e.type)).toBe('NotFound')
+    await expect(missing().unwrap()).rejects.toBeInstanceOf(UnwrapError)
+  })
+
+  it('never catches: a throwing callback rejects', async () => {
+    const boom = new Error('defect')
+    await expect(
+      found(1).map(() => {
+        throw boom
+      }),
+    ).rejects.toBe(boom)
+  })
+
+  it('works with genAsync and AsyncResult annotations', async () => {
+    const total = await genAsync(async function* () {
+      const a = yield* await found(1)
+      const b = yield* await found(2).map(n => n * 10)
+      return ok(a + b)
+    })
+    expect(total.unwrap()).toBe(21)
   })
 })

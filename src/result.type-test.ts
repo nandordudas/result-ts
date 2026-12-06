@@ -1,6 +1,17 @@
 // Compile-time checks only (run by `tsc`, never executed).
 import type { AsyncResult, ByTag, Err, ErrOf, Ok, OkOf, TagOf } from './result.ts'
-import { assertErr, assertOk, err, Err as ErrClass, isTagged, ok, Ok as OkClass, Result } from './result.ts'
+import {
+  assertErr,
+  assertOk,
+  err,
+  Err as ErrClass,
+  isTagged,
+  ok,
+  Ok as OkClass,
+  Result,
+  ResultPromise,
+  taggedBy,
+} from './result.ts'
 
 type Equal<A, B> = (<X>() => X extends A ? 1 : 2) extends <X>() => X extends B ? 1 : 2 ? true : false
 const expectType = <T extends true>(_: T) => {}
@@ -116,3 +127,39 @@ if (a3 instanceof ErrClass) expectType<Equal<typeof a3, Err<number, string>>>(tr
 if (isTagged(de, 'Conflict')) expectType<Equal<typeof de, { type: 'Conflict'; version: number }>>(true)
 // @ts-expect-error: unknown tag
 isTagged(de, 'Nope')
+
+// ---------- taggedBy: another discriminant key ----------
+
+type KindError = { kind: 'Timeout'; ms: number } | { kind: 'Offline' }
+declare const ke: KindError
+const byKind = taggedBy('kind')
+expectType<Equal<TagOf<KindError, 'kind'>, 'Timeout' | 'Offline'>>(true)
+if (byKind.isTagged(ke, 'Timeout')) expectType<Equal<typeof ke, { kind: 'Timeout'; ms: number }>>(true)
+const kindText = byKind.matchTag(ke, { Timeout: e => e.ms, Offline: () => 'offline' })
+expectType<Equal<typeof kindText, number | string>>(true)
+// @ts-expect-error: missing Offline handler
+byKind.matchTag(ke, { Timeout: e => e.ms })
+declare const kr: Result<string, KindError>
+const kindRecovered = byKind.catchTag(kr, 'Offline', () => ok(0))
+expectType<Equal<typeof kindRecovered, Result<string | number, { kind: 'Timeout'; ms: number }>>>(true)
+// @ts-expect-error: unknown tag
+byKind.catchTag(kr, 'Nope', () => ok(0))
+
+// ---------- ResultPromise ----------
+
+declare const rp: ResultPromise<number, DomainError>
+// assignable where an AsyncResult is expected
+const asAsync: AsyncResult<number, DomainError> = rp
+void asAsync
+expectType<Equal<Awaited<typeof rp>, Result<number, DomainError>>>(true)
+expectType<Equal<typeof ResultPromise.from<typeof num>, (source: typeof num) => ResultPromise<number, 'nan'>>>(true)
+const rpMapped = rp.map(async n => String(n))
+expectType<Equal<typeof rpMapped, ResultPromise<string, DomainError>>>(true)
+const rpChained = rp.andThen(async n => (n > 0 ? ok(n) : err({ type: 'Negative' })))
+expectType<Equal<typeof rpChained, ResultPromise<number, DomainError | { readonly type: 'Negative' }>>>(true)
+const rpRecovered = rp.catchTag('NotFound', () => ok('none'))
+expectType<Equal<typeof rpRecovered, ResultPromise<number | string, { type: 'Conflict'; version: number }>>>(true)
+const rpMatched = rp.match({ ok: n => n, err: e => e.type })
+expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
+// @ts-expect-error: unknown tag
+void rp.catchTag('Nope', () => ok(0))
