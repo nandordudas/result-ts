@@ -1,0 +1,46 @@
+# Contributing
+
+Issues and pull requests are welcome. For a larger change, open an issue first so we can agree on the API.
+
+[`AGENTS.md`](./AGENTS.md) holds the project rules (library invariants, toolchain gotchas, docs conventions); they apply to people as much as to coding agents.
+
+## Development
+
+```sh
+pnpm install
+pnpm check   # lint (oxfmt --check + oxlint) → typecheck → build (+ size budget) → lint:pkg (publint, attw) → test (100% coverage gate)
+pnpm bench          # vitest benchmarks (bench/)
+pnpm test:install   # install the published package with npm and pnpm, check ESM, require(), types, provenance
+pnpm deps           # list outdated dependencies, majors included (taze)
+pnpm deps:update    # choose updates interactively, write package.json, install
+```
+
+| Tool                           | Role                                                                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 7 (`tsc`)           | typecheck, including the compile-time tests in `src/result.type-test.ts`                                                                                         |
+| vitest + `@vitest/coverage-v8` | runtime tests in `src/`, `examples/`, and `test/dist.test.ts` (imports the built package through its `exports` map); benchmarks                                  |
+| Rslib                          | `dist/result.js` (ESM, dead code removed), `dist/result.min.js`, declarations via `tsgo`                                                                         |
+| oxlint                         | the rules of `@antfu/eslint-config`, migrated with `@oxlint/migrate --type-aware`, plus its ESLint plugins as oxlint JS plugins; type-aware rules via `tsgolint` |
+| oxfmt                          | formatting in antfu style (single quotes, no semicolons), import sorting                                                                                         |
+
+ESLint itself is not used: typescript-eslint needs the TypeScript JS API, which TypeScript 7 no longer ships. VS Code settings and recommended extensions are in `.vscode/`.
+
+## Releases
+
+Every third-party action is pinned to a commit SHA (Dependabot keeps them current); workflows pass actionlint and zizmor.
+
+- `unit-test.yml`: lint, typecheck, build and package checks; tests on Ubuntu and Windows with Node 24 and 26, for every push and pull request to `main`.
+- `release.yml`: runs when a `v*` tag is pushed. It checks the tag against `package.json`, runs `pnpm check`, publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, with provenance, no npm token stored in GitHub), then writes the GitHub release notes from conventional commits with [changelogithub](https://github.com/made-in-common/changelogithub).
+- `install-test.yml`: after each release (or on demand), installs the published version with npm and pnpm on Node 22, 24 and 26.
+
+Repository rulesets: `main` cannot be force-pushed or deleted; only admins can create, move or delete `v*` tags, so only they can trigger a publish.
+
+```sh
+pnpm release   # bumpp: choose the version, commit, tag v<version> and push → release.yml publishes
+```
+
+## Pull requests
+
+- `pnpm check` passes, with 100% coverage of `src/result.ts` (runtime tests and compile-time tests in `src/result.type-test.ts`).
+- Conventional commit messages (`feat:`, `fix:`, `docs:` …): release notes are generated from them.
+- API changes update the docs (`docs/`), the agent skill (`skills/result-ts`) and, where it applies, an example in `examples/`.
