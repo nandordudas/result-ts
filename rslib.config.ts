@@ -6,7 +6,13 @@ const shared = {
   format: 'esm',
   syntax: 'es2022', // generators, class fields, Symbol.* - no down-levelling needed
   // Entry named after the source file so dist/result.js pairs with dist/result.d.ts.
-  source: { entry: { result: './src/result.ts' }, tsconfigPath: './tsconfig.build.json' },
+  source: {
+    entry: { result: './src/result.ts' },
+    tsconfigPath: './tsconfig.build.json',
+    // The source has no decorators. The default decorator transform still rewrites every computed
+    // class key (`[Symbol.iterator]`) into top-level helper calls, which bundlers cannot drop.
+    decorators: { version: 'legacy' },
+  },
   output: { target: 'web' },
 } as const
 

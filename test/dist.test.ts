@@ -50,4 +50,10 @@ describe.skipIf(!built)('dist', () => {
       expect(code, file).not.toMatch(/\bnode:|\brequire\(|\bprocess\.|\bBuffer\b|__dirname/)
     }
   })
+
+  it('keeps every top-level statement droppable: no hoisted helper calls', () => {
+    // Bundlers keep any top-level call they cannot prove pure, and everything it references.
+    const code = readFileSync(new URL('../dist/result.js', import.meta.url), 'utf8')
+    expect(code).not.toMatch(/_to_property_key|_computedKey/)
+  })
 })
