@@ -20,6 +20,7 @@
 
 - **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint.
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
+  Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.

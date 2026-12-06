@@ -2,7 +2,16 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
   "sortImports": {},
-  "ignorePatterns": ["dist/**", "coverage/**", "pnpm-lock.yaml"],
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    "pnpm-lock.yaml",
+    "docs/snippets/**",
+    "!docs/snippets/**/*.test.ts",
+    "examples/**",
+    "!examples/**/*.test.ts",
+    "!examples/**/*.test.tsx"
+  ],
   "singleQuote": true,
   "semi": false,
   "arrowParens": "avoid",
