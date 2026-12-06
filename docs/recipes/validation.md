@@ -11,7 +11,10 @@ Zod, Valibot and ArkType all implement [Standard Schema](https://standardschema.
 It is async because a schema may contain async refinements. Inside `Result.genAsync`:
 
 ```ts
-const user = yield * (await validate(UserSchema, body)) // Zod or Valibot schema
+Result.genAsync(async function* () {
+  const user = yield* await validate(UserSchema, body) // Zod or Valibot schema
+  // …
+})
 ```
 
 ## Synchronous helpers
