@@ -16,7 +16,7 @@ Measured with `pnpm bench` (vitest bench) on Node 26, Apple Silicon. Absolute nu
 | `err({ type })`    | ~38 000 000 | **~30× faster**             |
 | `err(new Error())` | ~1 200 000  | stack trace on construction |
 
-These two gaps are asserted in the benchmark suite (at least 5×), so a regression fails CI's bench run.
+Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fails if either shrinks. Benchmarks run locally, not in CI: timings on shared runners are too noisy to gate on.
 
 ## Composition overhead
 
@@ -34,9 +34,22 @@ These two gaps are asserted in the benchmark suite (at least 5×), so a regressi
 
 ## Size
 
-| File                             | gzip   |
-| -------------------------------- | ------ |
-| `dist/result.js` (ESM, readable) | 1.9 kB |
-| `dist/result.min.js`             | 1.4 kB |
+| File                             | gzip    |
+| -------------------------------- | ------- |
+| `dist/result.js` (ESM, readable) | 1.9 kB  |
+| `dist/result.min.js`             | 1.55 kB |
 
 A size budget in CI fails the build if either grows past its limit.
+
+### What a bundler keeps
+
+The package is one ESM file with `sideEffects: false`, and every helper is also a standalone export, so a bundler keeps only what you import. `Ok` and `Err` are always included (methods cannot be dropped individually). Measured with esbuild, minified + gzip:
+
+| Import                                 | gzip   |
+| -------------------------------------- | ------ |
+| `{ ok, err }`                          | 0.7 kB |
+| `{ ok, err, gen }`                     | 0.8 kB |
+| `{ ok, ResultPromise }`                | 0.9 kB |
+| `{ ok, Result }` (the whole namespace) | 1.2 kB |
+
+Import `gen`, `all`, `fromAsync` … directly instead of through `Result.` when bundle size matters. One file is also the fastest to load without a bundler: one request, about 0.5 ms to import in Node.
