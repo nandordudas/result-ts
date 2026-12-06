@@ -59,6 +59,7 @@ Telepítsd a [result-ts ügynök skillt](./agent-skill), hogy a Claude Code, a C
 
 ## Merre tovább
 
+- [Hétköznapi példák](./everyday) - query paraméterek, keresés, beállítások, környezeti változók, dátumok, fetch.
 - [Resultok létrehozása](./creating) - `ok`, `err`, tippek a típusokhoz.
 - [Generátorok](./generators) - a legfontosabb funkció valódi kódhoz.
 - [Receptek](/hu/recipes/http) - teljes, tesztelt példák.

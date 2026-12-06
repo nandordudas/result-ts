@@ -59,6 +59,7 @@ Install the [result-ts agent skill](./agent-skill) so Claude Code, Cursor, Codex
 
 ## Where next
 
+- [Everyday examples](./everyday) - query params, lookups, settings, env vars, dates, fetch.
 - [Creating results](./creating) - `ok`, `err`, typing tips.
 - [Generators](./generators) - the most important feature for real code.
 - [Recipes](/recipes/http) - complete, tested examples.

@@ -75,6 +75,7 @@ function english() {
           items: [
             { text: 'Why Result?', link: '/guide/why' },
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Everyday examples', link: '/guide/everyday' },
             { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
         },
@@ -161,6 +162,7 @@ function hungarian() {
           items: [
             { text: 'Miért Result?', link: '/hu/guide/why' },
             { text: 'Első lépések', link: '/hu/guide/getting-started' },
+            { text: 'Hétköznapi példák', link: '/hu/guide/everyday' },
             { text: 'AI-ügynök skill', link: '/hu/guide/agent-skill' },
           ],
         },
