@@ -31,7 +31,7 @@ Every third-party action is pinned to a commit SHA (Dependabot keeps them curren
 
 - `unit-test.yml`: lint, typecheck, build and package checks; tests on Ubuntu and Windows with Node 24 and 26, for every push and pull request to `main`.
 - `release.yml`: runs when a `v*` tag is pushed. It checks the tag against `package.json`, runs `pnpm check`, publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, with provenance, no npm token stored in GitHub), then writes the GitHub release notes from conventional commits with [changelogithub](https://github.com/made-in-common/changelogithub).
-- `install-test.yml`: after each release (or on demand), installs the published version with npm and pnpm on Node 22, 24 and 26.
+- `install-test.yml`: after each release (or on demand), installs the published version with npm and pnpm on Ubuntu and Windows with Node 22, 24 and 26.
 
 Repository rulesets: `main` cannot be force-pushed or deleted; only admins can create, move or delete `v*` tags, so only they can trigger a publish.
 
