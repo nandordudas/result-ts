@@ -8,17 +8,17 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 
 | Invalid requests | throw / catch | Result `andThen`   | manual `if (!r.ok) return err(r.error)` | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------------------------------- | --------------- |
-| **0 %**          | 124 ns        | 133 ns (**+7 %**)  | 128 ns (**+3 %**)                       | 411 ns (+231 %) |
-| **10 %**         | 255 ns        | 209 ns (**−18 %**) | 208 ns (**−18 %**)                      | 499 ns (+96 %)  |
-| **50 %**         | 781 ns        | 520 ns (**−33 %**) | 502 ns (**−36 %**)                      | 813 ns (+4 %)   |
+| **0 %**          | 129 ns        | 132 ns (**+2 %**)  | 130 ns (**+1 %**)                       | 411 ns (+219 %) |
+| **10 %**         | 257 ns        | 209 ns (**−19 %**) | 213 ns (**−17 %**)                      | 505 ns (+96 %)  |
+| **50 %**         | 804 ns        | 498 ns (**−38 %**) | 505 ns (**−37 %**)                      | 827 ns (+3 %)   |
 
 <small>Time per request; lower is better. Percentages relative to throw / catch.</small>
 
 ### Reading the table
 
-- **Happy path cost: 4–9 ns per request** with `andThen` or a manual early return - two small object allocations. Against a 124 ns handler that is 3–7 %; against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
+- **Happy path cost: a few ns per request** with `andThen` or a manual early return - two small object allocations. Against a ~130 ns handler that is +1–7 % (this run: +1–2 %; earlier runs measured up to +7 %); against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
 - **Break-even is low.** Throwing captures a stack trace (~1 µs). Once a few percent of calls fail, Result is **faster**; at 10 % failures it already wins by 18 %.
-- **`Result.gen` costs ~290 ns per call** (generator object + driver). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
+- **`Result.gen` costs ~280 ns per call** (generator object + driver). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
 
 ## Micro benchmarks
 
@@ -26,7 +26,7 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 | ------------------------------------------------------- | -------------------------------- |
 | `return err({ type })` vs `throw new Error()` + `catch` | **~40× faster**                  |
 | `err({ type })` vs `err(new Error())`                   | **~30× faster** (no stack trace) |
-| `ok(x).map(f).map(g)` vs plain code                     | ~4 % slower                      |
+| `ok(x).map(f).map(g)` vs plain code                     | ~6 % slower                      |
 | `r.ok` vs `instanceof Ok`                               | ~1.6× faster (brand check)       |
 
 The ~30× gap is the stack trace an `Error` captures on construction. Why leaving it out is right for expected failures, and what you lose, is in [Creating results](/guide/creating#no-stack-trace).

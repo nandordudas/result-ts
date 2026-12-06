@@ -8,17 +8,17 @@ A `bench/realistic.bench.ts` egy rendeléskezelőt futtat: JSON-törzs feldolgoz
 
 | Érvénytelen kérések | throw / catch | Result `andThen`   | kézi `if (!r.ok) return err(r.error)` | `Result.gen`    |
 | ------------------- | ------------- | ------------------ | ------------------------------------- | --------------- |
-| **0 %**             | 124 ns        | 133 ns (**+7 %**)  | 128 ns (**+3 %**)                     | 411 ns (+231 %) |
-| **10 %**            | 255 ns        | 209 ns (**−18 %**) | 208 ns (**−18 %**)                    | 499 ns (+96 %)  |
-| **50 %**            | 781 ns        | 520 ns (**−33 %**) | 502 ns (**−36 %**)                    | 813 ns (+4 %)   |
+| **0 %**             | 129 ns        | 132 ns (**+2 %**)  | 130 ns (**+1 %**)                     | 411 ns (+219 %) |
+| **10 %**            | 257 ns        | 209 ns (**−19 %**) | 213 ns (**−17 %**)                    | 505 ns (+96 %)  |
+| **50 %**            | 804 ns        | 498 ns (**−38 %**) | 505 ns (**−37 %**)                    | 827 ns (+3 %)   |
 
 <small>Idő kérésenként; a kisebb a jobb. A százalékok a throw / catch-hez viszonyítanak.</small>
 
 ### Hogyan olvasd a táblázatot
 
-- **A sikeres ág költsége kérésenként 4–9 ns** `andThen`-nel vagy kézi korai visszatéréssel - két kis objektum lefoglalása. Egy 124 ns-os kezelőhöz képest ez 3–7 %; bármihez képest, ami I/O-t végez (egy tipikus adatbázis-lekérdezés 0,1–1 ms, azaz 100 000–1 000 000 ns), mérhetetlen.
+- **A sikeres ág költsége kérésenként néhány ns** `andThen`-nel vagy kézi korai visszatéréssel - két kis objektum lefoglalása. Egy ~130 ns-os kezelőhöz képest ez +1–7 % (ebben a mérésben +1–2 %; korábbi mérésekben legfeljebb +7 %); bármihez képest, ami I/O-t végez (egy tipikus adatbázis-lekérdezés 0,1–1 ms, azaz 100 000–1 000 000 ns), mérhetetlen.
 - **A megtérülési pont alacsony.** A dobás stack trace-t rögzít (~1 µs). Amint a hívások néhány százaléka hibázik, a Result **gyorsabb**; 10 % hibánál már 18 %-kal nyer.
-- **A `Result.gen` hívásonként ~290 ns** (generátorobjektum + meghajtó). I/O mellett lényegtelen, szoros CPU-ciklusokban észrevehető. Szolgáltatásokban és kezelőkben az olvashatóságért használd; forró ciklusokban `andThen`-t vagy korai visszatérést.
+- **A `Result.gen` hívásonként ~280 ns** (generátorobjektum + meghajtó). I/O mellett lényegtelen, szoros CPU-ciklusokban észrevehető. Szolgáltatásokban és kezelőkben az olvashatóságért használd; forró ciklusokban `andThen`-t vagy korai visszatérést.
 
 ## Mikrobenchmarkok
 
@@ -26,7 +26,7 @@ A `bench/realistic.bench.ts` egy rendeléskezelőt futtat: JSON-törzs feldolgoz
 | ------------------------------------------------------- | ------------------------------------- |
 | `return err({ type })` vs `throw new Error()` + `catch` | **~40× gyorsabb**                     |
 | `err({ type })` vs `err(new Error())`                   | **~30× gyorsabb** (nincs stack trace) |
-| `ok(x).map(f).map(g)` vs sima kód                       | ~4 %-kal lassabb                      |
+| `ok(x).map(f).map(g)` vs sima kód                       | ~6 %-kal lassabb                      |
 | `r.ok` vs `instanceof Ok`                               | ~1,6× gyorsabb (márkaellenőrzés)      |
 
 A ~30×-os különbség az a stack trace, amit egy `Error` létrehozáskor rögzít. Hogy várható hibáknál miért jó elhagyni, és mit veszítesz vele, a [Resultok létrehozása](/hu/guide/creating#no-stack-trace) oldalon olvasható.

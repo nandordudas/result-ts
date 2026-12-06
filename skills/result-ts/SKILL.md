@@ -73,4 +73,4 @@ When reviewing code that uses the library, check each item:
 - Assertion functions narrow only when called by name (`assertOk(r)`); through an untyped object they are TS2775.
 - `matchTag`, `catchTag` and `isTagged` read the `type` field. For `_tag` / `kind` unions use `taggedBy('_tag')`.
 - Bundle size: import `gen`, `all`, `fromAsync` … directly; the `Result` namespace object pulls in every helper.
-- Performance: `andThen` / early returns cost ~5–10 ns per call and beat throw/catch once ~10 % of calls fail; `Result.gen` adds ~290 ns per call. Use `gen` for clarity, `andThen` or early returns in hot loops.
+- Performance: `andThen` / early returns cost a few ns per call and beat throw/catch once ~10 % of calls fail; `Result.gen` adds ~280 ns per call. Use `gen` for clarity, `andThen` or early returns in hot loops.

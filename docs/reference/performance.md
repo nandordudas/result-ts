@@ -50,6 +50,6 @@ The package is one ESM file with `sideEffects: false`, and every helper is also 
 | `{ ok, err }`                          | 0.7 kB |
 | `{ ok, err, gen }`                     | 0.8 kB |
 | `{ ok, ResultPromise }`                | 0.9 kB |
-| `{ ok, Result }` (the whole namespace) | 1.2 kB |
+| `{ ok, Result }` (the whole namespace) | 1.3 kB |
 
 Import `gen`, `all`, `fromAsync` … directly instead of through `Result.` when bundle size matters. One file is also the fastest to load without a bundler: one request, about 0.5 ms to import in Node.

@@ -255,7 +255,7 @@
     {
       "dot": "cyan",
       "title": "Runtime",
-      "items": ["One ESM file for Node and browsers", "\u22481.9 kB gzip, no dependencies"]
+      "items": ["One ESM file for Node and browsers", "\u22481.6 kB min+gzip, no dependencies"]
     }
   ]
 }

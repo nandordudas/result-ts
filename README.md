@@ -32,11 +32,11 @@ Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple S
 
 | Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------- |
-| 0 %              | 124 ns        | 133 ns (**+7 %**)  | 411 ns (+231 %) |
-| 10 %             | 255 ns        | 209 ns (**−18 %**) | 499 ns (+96 %)  |
-| 50 %             | 781 ns        | 520 ns (**−33 %**) | 813 ns (+4 %)   |
+| 0 %              | 129 ns        | 132 ns (**+2 %**)  | 411 ns (+219 %) |
+| 10 %             | 257 ns        | 209 ns (**−19 %**) | 505 ns (+96 %)  |
+| 50 %             | 804 ns        | 498 ns (**−38 %**) | 827 ns (+3 %)   |
 
-A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~290 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
 
 ## Install
 
@@ -80,7 +80,7 @@ const message = r.match({
 })
 ```
 
-Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
+Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http), small ones in [everyday examples](https://nandordudas.github.io/result-ts/guide/everyday); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
 
 ## Agent skill
 

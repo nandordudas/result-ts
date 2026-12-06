@@ -50,6 +50,6 @@ A csomag egyetlen ESM fájl `sideEffects: false` beállítással, és minden seg
 | `{ ok, err }`                      | 0,7 kB |
 | `{ ok, err, gen }`                 | 0,8 kB |
 | `{ ok, ResultPromise }`            | 0,9 kB |
-| `{ ok, Result }` (a teljes névtér) | 1,2 kB |
+| `{ ok, Result }` (a teljes névtér) | 1,3 kB |
 
 Ha számít a csomagméret, a `gen`, `all`, `fromAsync` … függvényeket közvetlenül importáld, ne a `Result.`-on keresztül. Bundler nélkül is egyetlen fájl tölt be a leggyorsabban: egy kérés, Node-ban kb. 0,5 ms az import.
