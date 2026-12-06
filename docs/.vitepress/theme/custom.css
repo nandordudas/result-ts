@@ -12,7 +12,10 @@
 
   --vp-custom-block-tip-border: var(--vp-c-brand-2);
 
-  /* Maple Mono (self-hosted via @fontsource/maple-mono), VitePress's stack as fallback. */
+  /* Self-hosted via Fontsource, VitePress's stacks as fallback. */
+  --vp-font-family-base:
+    'Figtree Variable', -apple-system, BlinkMacSystemFont, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
   --vp-font-family-mono:
     'Maple Mono', ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
 }
