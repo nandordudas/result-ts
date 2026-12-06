@@ -6,7 +6,9 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 const budgets = {
   'dist/result.js': 2_200, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
-  'dist/result.min.js': 1_650,
+  // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,
+  // `this` forwarding in wrap, a never-throwing default mapper, quoted tags in errors (+~60 B).
+  'dist/result.min.js': 1_700,
 } as const
 
 const kb = (n: number) => `${(n / 1_024).toFixed(2)} kB`

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 
 import type * as ResultModule from './result.ts'
+import type { AsyncResult } from './result.ts'
 import {
   all,
   assertErr,
@@ -89,6 +90,14 @@ describe('Ok', () => {
     expect(r.unwrapOrElse(() => 0)).toBe(21)
   })
 
+  it('passthroughs return the same immutable instance (no copy)', () => {
+    const f = vi.fn()
+    expect(r.mapErr(f)).toBe(r)
+    expect(r.orElse(f)).toBe(r)
+    expect(r.catchTag('NotFound' as never, f)).toBe(r)
+    expect(f).not.toHaveBeenCalled()
+  })
+
   it('unwrapErr throws UnwrapError with the value as cause', () => {
     expect(() => r.unwrapErr()).toThrow(UnwrapError)
     expect(() => r.unwrapErr()).toThrow(expect.objectContaining({ name: 'UnwrapError', cause: 21 }))
@@ -109,6 +118,13 @@ describe('Err', () => {
     expect(r.isErr()).toBe(true)
     assertErr(r)
     expect(r.error).toBe('NaN: x')
+  })
+
+  it('passthroughs return the same immutable instance (no copy)', () => {
+    const f = vi.fn()
+    expect(r.map(f)).toBe(r)
+    expect(r.andThen(f)).toBe(r)
+    expect(f).not.toHaveBeenCalled()
   })
 
   it('map / andThen skip, mapErr / orElse apply', () => {
@@ -133,6 +149,13 @@ describe('Err', () => {
     expect(r.unwrapOr(-1)).toBe(-1)
     expect(r.unwrapOrElse(e => e.length)).toBe(6)
     expect(r.unwrapErr()).toBe('NaN: x')
+  })
+
+  it('UnwrapError keeps `name` on the prototype, like the built-in errors', () => {
+    const e = new UnwrapError('x')
+    expect(e.name).toBe('UnwrapError')
+    expect(Object.keys(e)).toStrictEqual([])
+    expect(String(e)).toBe('UnwrapError: x')
   })
 
   it('unwrap / expect throw UnwrapError with the error as cause', () => {
@@ -184,6 +207,26 @@ describe('Result.try', () => {
     expect(e instanceof Error).toBeTruthy()
     expect(e.message).toBe('plain string')
     expect(e.cause).toBe('plain string')
+  })
+
+  it('default mapper never throws, even for values that cannot be stringified', async () => {
+    const hostile = [
+      Object.create(null),
+      {
+        toString() {
+          throw new Error('toString exploded')
+        },
+      },
+    ]
+    for (const thrown of hostile) {
+      const sync = Result.try(() => {
+        throw thrown
+      }).unwrapErr()
+      expect(sync.message).toBe('Non-Error value thrown')
+      expect(sync.cause).toBe(thrown)
+      const async = (await Result.fromAsync(() => Promise.reject(thrown))).unwrapErr()
+      expect(async.cause).toBe(thrown)
+    }
   })
 
   it('custom mapper', () => {
@@ -391,6 +434,16 @@ describe('matchTag', () => {
     expect(describe_({ type: 'Conflict', version: 2 })).toBe('conflict at v2')
     expect(describe_({ type: 'Timeout', ms: 9 })).toBe(9)
   })
+
+  it('a tag the types did not foresee is a TypeError, never an Object.prototype member', () => {
+    const lie = (type: string) => ({ type }) as unknown as DomainError
+    for (const type of ['Unknown', 'constructor', 'toString', '__proto__'])
+      expect(() => describe_(lie(type))).toThrow(new TypeError(`matchTag: no handler for "${type}"`))
+    // An untrusted tag is quoted and escaped, so it cannot forge a line in a log.
+    expect(() => describe_(lie('x\nFAKE LOG LINE'))).toThrow(
+      new TypeError('matchTag: no handler for "x\\nFAKE LOG LINE"'),
+    )
+  })
 })
 
 describe('Result.wrap / wrapAsync', () => {
@@ -410,6 +463,24 @@ describe('Result.wrap / wrapAsync', () => {
     )
     expect(div(6, 3).unwrap()).toBe(2)
     expect(div(1, 0).unwrapErr()).toStrictEqual({ type: 'DivByZero' })
+  })
+
+  it('wrap / wrapAsync forward `this`, so wrapped methods keep working', async () => {
+    const client = {
+      prefix: 'db:',
+      query(this: { prefix: string }, q: string) {
+        return `${this.prefix}${q}`
+      },
+      safeQuery: undefined as unknown as (q: string) => Result<string>,
+      safeQueryAsync: undefined as unknown as (q: string) => AsyncResult<string>,
+    }
+    // Passing the method unbound is the point: the wrapper is installed as a method and forwards `this`.
+    // oxlint-disable-next-line typescript/unbound-method -- see above
+    client.safeQuery = Result.wrap(client.query)
+    // oxlint-disable-next-line typescript/unbound-method -- see above
+    client.safeQueryAsync = Result.wrapAsync(client.query)
+    expect(client.safeQuery('x').unwrap()).toBe('db:x')
+    expect((await client.safeQueryAsync('y')).unwrap()).toBe('db:y')
   })
 
   it('wrapAsync never rejects', async () => {
@@ -440,6 +511,15 @@ describe('Result.all (record)', () => {
 
   it('empty record → Ok({})', () => {
     expect(Result.all({}).unwrap()).toStrictEqual({})
+  })
+
+  it('a "__proto__" key stays an own key and never replaces the prototype', () => {
+    const input: Record<string, unknown> = JSON.parse('{"__proto__": {"isAdmin": true}, "name": "ada"}')
+    const r = Result.all(Object.fromEntries(Object.entries(input).map(([k, v]) => [k, ok(v)])))
+    const value = r.unwrap() as Record<string, unknown>
+    expect(Object.getPrototypeOf(value)).toBe(Object.prototype)
+    expect(Object.keys(value)).toStrictEqual(['__proto__', 'name'])
+    expect('isAdmin' in value).toBe(false)
   })
 })
 
@@ -541,6 +621,13 @@ describe('isResultJSON / fromJSON validation', () => {
       expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false)
   })
 
+  it('ignores `value` / `error` inherited from a (polluted) prototype', () => {
+    const inherited = (key: string) =>
+      Object.assign(Object.create({ [key]: 'from prototype' }), { ok: key === 'value' })
+    expect(isResultJSON(inherited('value'))).toBe(false)
+    expect(isResultJSON(inherited('error'))).toBe(false)
+  })
+
   it('fromJSON throws TypeError on malformed input', () => {
     expect(() => Result.fromJSON(JSON.parse('{"ok":true}'))).toThrow(TypeError)
   })
@@ -605,6 +692,7 @@ describe('taggedBy', () => {
     const handlers = { NotFound: (e: { id: number }) => `missing ${e.id}`, Forbidden: () => 'denied' }
     expect(match(notFound, handlers)).toBe('missing 1')
     expect(match(forbidden, handlers)).toBe('denied')
+    expect(() => match({ _tag: 'constructor' } as unknown as E, handlers)).toThrow(TypeError)
   })
 
   it('catchTag recovers the matching variant only', () => {
@@ -625,6 +713,7 @@ describe('ResultPromise', () => {
     expect(p).toBeInstanceOf(Promise)
     expect(p.then(r => r)).not.toBeInstanceOf(ResultPromise)
     expect(ResultPromise.from(p)).toBe(p)
+    expect('next' in p).toBe(false) // no helper leaks onto the public surface
     expect((await p).unwrap()).toBe(1)
   })
 
