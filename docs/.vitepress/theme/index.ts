@@ -5,10 +5,10 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
 import { h } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
-import ExperimentalBanner from './experimental/ExperimentalBanner.vue'
-import SlidevDeck from './experimental/SlidevDeck.vue'
-import WrapStory from './experimental/WrapStory.vue'
+import ExperimentalBanner from './ExperimentalBanner.vue'
 import HeroLogo from './HeroLogo.vue'
+import SlidevDeck from './walkthrough/SlidevDeck.vue'
+import WrapStory from './walkthrough/WrapStory.vue'
 
 import '@fontsource-variable/figtree/wght.css'
 import '@fontsource-variable/figtree/wght-italic.css'

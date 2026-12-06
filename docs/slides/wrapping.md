@@ -1,6 +1,6 @@
 ---
 title: Wrapping throwing code in a Result
-info: Experimental deck for @nandordudas/result-ts
+info: Walkthrough deck for @nandordudas/result-ts
 theme: default
 routerMode: hash
 colorSchema: dark
@@ -12,7 +12,7 @@ mdc: true
 
 <span class="opacity-70">`Result.try` and `Result.fromAsync`, step by step</span>
 
-<div class="abs-br m-6 text-sm opacity-50">EXPERIMENTAL · @nandordudas/result-ts</div>
+<div class="abs-br m-6 text-sm opacity-50">@nandordudas/result-ts</div>
 
 ---
 

@@ -2,6 +2,10 @@
 
 Most APIs throw or reject. Convert them **once, at the edge**, and map the unknown thrown value to a tagged error.
 
+::: tip See it step by step
+The [visual walkthrough](./walkthrough) animates `Result.try` and `Result.fromAsync` on `JSON.parse`, running the library on inputs you pick.
+:::
+
 ## `Result.try` - synchronous
 
 <<< @/snippets/interop.ts#try{5}

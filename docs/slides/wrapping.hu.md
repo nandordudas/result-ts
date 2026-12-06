@@ -1,6 +1,6 @@
 ---
 title: Dobó kód becsomagolása Result-ba
-info: Kísérleti diasor a @nandordudas/result-ts-hez
+info: Bemutató diasor a @nandordudas/result-ts-hez
 theme: default
 routerMode: hash
 colorSchema: dark
@@ -12,7 +12,7 @@ mdc: true
 
 <span class="opacity-70">`Result.try` és `Result.fromAsync`, lépésről lépésre</span>
 
-<div class="abs-br m-6 text-sm opacity-50">KÍSÉRLETI · @nandordudas/result-ts</div>
+<div class="abs-br m-6 text-sm opacity-50">@nandordudas/result-ts</div>
 
 ---
 
