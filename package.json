@@ -84,6 +84,7 @@
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-regexp": "^3.3.3",
     "eslint-plugin-unused-imports": "^4.4.1",
+    "fast-check": "^4.11.0",
     "happy-dom": "^21.0.4",
     "jquery": "^4.1.0",
     "oxfmt": "^0.81.0",
