@@ -25,6 +25,7 @@ Reach for the references when the task needs them:
 3. **Compose:**
    - 3+ dependent steps, conditions between steps, or resources → `Result.gen(function* () { const a = yield* stepA(); …; return ok(x) })`; async → `Result.genAsync(async function* () { const a = yield* await stepA() })`.
    - 1–2 steps → `.andThen` / `.map` / `.mapErr`.
+   - An async pipeline where each step uses the previous value → `ResultPromise.from(getUser(id)).andThen(u => getTeam(u.teamId)).map(t => t.name)`.
    - Independent results → `Result.all([…])` or `Result.all({ … })` (first `Err` wins).
    - Early return with a different success type → `if (!r.ok) return err(r.error)`. Returning the narrowed `r` itself does not typecheck.
 4. **Wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network' as const, cause })`. Inside your own code, return `err` directly.
@@ -65,5 +66,6 @@ When reviewing code that uses the library, check each item:
 - `yield*` inside a `finally` block of a `gen` body makes `gen` throw (cleanup cannot be suspended). Put cleanup in `using` declarations.
 - Overloaded or generic functions passed to `Result.wrap` keep only their last overload. Wrap a typed arrow: `Result.wrap((text: string): unknown => JSON.parse(text))`.
 - Assertion functions narrow only when called by name (`assertOk(r)`); through an untyped object they are TS2775.
-- `matchTag`, `catchTag` and `isTagged` read the `type` field. Errors without it are not matched by tag.
+- `matchTag`, `catchTag` and `isTagged` read the `type` field. For `_tag` / `kind` unions use `taggedBy('_tag')`.
+- Bundle size: import `gen`, `all`, `fromAsync` … directly; the `Result` namespace object pulls in every helper.
 - Performance: `andThen` / early returns cost ~5–10 ns per call and beat throw/catch once ~10 % of calls fail; `Result.gen` adds ~290 ns per call. Use `gen` for clarity, `andThen` or early returns in hot loops.

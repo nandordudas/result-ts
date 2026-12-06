@@ -12,6 +12,8 @@ import {
   Ok,
   ok,
   Result,
+  ResultPromise,
+  taggedBy,
   UnwrapError,
 } from '@nandordudas/result-ts'
 import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
@@ -62,10 +64,20 @@ Properties after narrowing: `Ok#value`, `Err#error`.
 
 ## Standalone exports
 
-`assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `isTagged`, `matchTag`, `isResultJSON`, `UnwrapError`, classes `Ok` / `Err`.
+Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
+
+Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapError`, classes `Ok` / `Err`.
+
+## `ResultPromise` (async chaining)
+
+`ResultPromise.from(resultOrPromise)` returns a `Promise<Result<T, E>>` subclass with `map`, `mapErr`, `andThen`, `orElse`, `catchTag`, `inspect`, `inspectErr` (callbacks may be async or return `Promise<Result>`) and `match`, `unwrap`, `unwrapOr`, `unwrapOrElse` (return plain promises). Assignable to `AsyncResult`; never catches a throwing callback.
+
+## `taggedBy(key)`
+
+`const { isTagged, matchTag, catchTag } = taggedBy('_tag')`: the tag helpers for unions discriminated by another field. `catchTag(result, tag, f)` is a function. Types: `TagOf<E, '_tag'>`, `ByTag<E, K, '_tag'>`.
 
 ## Types
 
-`Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E>`, `ByTag<E, K>`.
+`Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E, Key = 'type'>`, `ByTag<E, K, Key = 'type'>`.
 
 Full docs: https://nandordudas.github.io/result-ts/
