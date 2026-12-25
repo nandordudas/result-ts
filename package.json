@@ -56,6 +56,7 @@
     "check": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run lint:pkg && pnpm run test",
     "build": "rslib build && node scripts/size.ts",
     "bench": "vitest bench --run",
+    "charts": "node scripts/charts.ts",
     "release": "bumpp",
     "prepublishOnly": "pnpm run build",
     "test:install": "node scripts/install-test.ts",

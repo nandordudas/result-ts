@@ -31,6 +31,12 @@ Expected failures travel as typed `Err` values; defects keep throwing. Diagram s
 
 Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple Silicon):
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/costs-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/costs-light.svg">
+  <img alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 129, 257 and 804 ns, Result andThen 132, 209 and 498 ns, Result.gen 411, 505 and 827 ns." src="./docs/public/charts/costs-light.svg" width="720">
+</picture>
+
 | Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------- |
 | 0 %              | 129 ns        | 132 ns (**+2 %**)  | 411 ns (+219 %) |
@@ -38,6 +44,14 @@ Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple S
 | 50 %             | 804 ns        | 498 ns (**−38 %**) | 827 ns (+3 %)   |
 
 A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+
+A bundler keeps only what you import:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
+  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.3 kB." src="./docs/public/charts/sizes-light.svg" width="720">
+</picture>
 
 ## Install
 

@@ -45,6 +45,8 @@ A size budget in CI fails the build if either grows past its limit.
 
 The package is one ESM file with `sideEffects: false`, and every helper is also a standalone export, so a bundler keeps only what you import. `Ok` and `Err` are always included (methods cannot be dropped individually). Measured with esbuild, minified + gzip:
 
+<ChartImage name="sizes" alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.3 kB." />
+
 | Import                                 | gzip   |
 | -------------------------------------- | ------ |
 | `{ ok, err }`                          | 0.7 kB |

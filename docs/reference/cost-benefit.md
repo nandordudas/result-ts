@@ -6,6 +6,8 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 
 `bench/realistic.bench.ts` runs an order handler: parse a JSON body, validate three fields, compute a total. 100 requests per iteration; failures are half invalid JSON, half invalid fields.
 
+<ChartImage name="costs" alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 129, 257 and 804 ns, Result andThen 132, 209 and 498 ns, Result.gen 411, 505 and 827 ns." />
+
 | Invalid requests | throw / catch | Result `andThen`   | manual `if (!r.ok) return err(r.error)` | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------------------------------- | --------------- |
 | **0 %**          | 129 ns        | 132 ns (**+2 %**)  | 130 ns (**+1 %**)                       | 411 ns (+219 %) |

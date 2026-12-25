@@ -5,6 +5,7 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
 import { h } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
+import ChartImage from './ChartImage.vue'
 import ExperimentalBanner from './ExperimentalBanner.vue'
 import HeroLogo from './HeroLogo.vue'
 import SlidevDeck from './walkthrough/SlidevDeck.vue'
@@ -29,6 +30,7 @@ export default {
   },
   enhanceApp({ app }) {
     app.component('ArchifyDiagram', ArchifyDiagram)
+    app.component('ChartImage', ChartImage)
     app.component('SlidevDeck', SlidevDeck)
     app.component('WrapStory', WrapStory)
   },
