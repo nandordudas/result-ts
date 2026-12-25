@@ -1,10 +1,9 @@
+import * as lib from '@nandordudas/result-ts'
+import type { Result as R } from '@nandordudas/result-ts'
 // Realistic workload: a request handler that parses a JSON body, validates three fields and
 // computes a response. 100 requests per iteration, at 0%, 10% and 50% invalid input.
 // Compares the usual throwing style with Result in three styles (andThen, Result.gen, manual).
 import { test } from 'vitest'
-
-import * as lib from '../src/result.ts'
-import type { Result as R } from '../src/result.ts'
 
 const { Result, err, ok } = lib
 type Result<T, E> = R<T, E>

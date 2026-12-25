@@ -1,5 +1,5 @@
-import { Result } from '../../src/result.ts'
-import type { AsyncResult } from '../../src/result.ts'
+import { Result } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 import { useAsyncResult } from './useAsyncResult.ts'
 
 export type User = { id: number; name: string }

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
 
 import { describe, expect, it } from 'vitest'
@@ -5,10 +6,12 @@ import { describe, expect, it } from 'vitest'
 import { FactorialClient } from './worker.ts'
 
 const realWorker = () => new Worker(new URL('./worker.thread.ts', import.meta.url))
+// The thread is plain Node, not vitest: it loads the built package, like a user's worker. Requires `pnpm build`.
+const built = existsSync('dist/result.js')
 const evalWorker = (code: string) => new Worker(code, { eval: true })
 
 describe('FactorialClient', () => {
-  it('round-trips Ok and tagged Errs through the thread boundary', async () => {
+  it.skipIf(!built)('round-trips Ok and tagged Errs through the thread boundary', async () => {
     await using client = new FactorialClient(realWorker())
     const [five, negative, huge, half] = await Promise.all([
       client.factorial(5),

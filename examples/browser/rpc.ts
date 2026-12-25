@@ -9,8 +9,8 @@
 //
 //   // image.worker.ts
 //   serve(globalThis, request => resize(request))
-import { err, Result } from '../../src/result.ts'
-import type { AsyncResult, ResultJSON } from '../../src/result.ts'
+import { err, Result } from '@nandordudas/result-ts'
+import type { AsyncResult, ResultJSON } from '@nandordudas/result-ts'
 
 /** The subset of Worker / MessagePort / DedicatedWorkerGlobalScope used here. */
 /** The part of MessageEvent used here (works for Worker, MessagePort and the worker global scope). */

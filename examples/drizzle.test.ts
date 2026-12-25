@@ -1,8 +1,8 @@
 import { PGlite } from '@electric-sql/pglite'
+import { err, ok } from '@nandordudas/result-ts'
 import { drizzle } from 'drizzle-orm/pglite'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { err, ok } from '../src/result.ts'
 import { accounts, inTransaction, transfer } from './drizzle.ts'
 import type { Db } from './drizzle.ts'
 

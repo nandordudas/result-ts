@@ -4,8 +4,8 @@
 // Shows: Promise.withResolvers for request/response correlation, `await using` for the worker.
 import type { Worker } from 'node:worker_threads'
 
-import { err, Result } from '../src/result.ts'
-import type { AsyncResult, ResultJSON } from '../src/result.ts'
+import { err, Result } from '@nandordudas/result-ts'
+import type { AsyncResult, ResultJSON } from '@nandordudas/result-ts'
 import type { ComputeError } from './worker.thread.ts'
 
 export type ClientError =

@@ -5,12 +5,12 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [
     {
-      // Docs snippets import the package by name, as users do; run them against the source.
-      // Scoped to docs/snippets: test/dist.test.ts must keep resolving the built package.
-      name: 'docs-snippets-source',
+      // Examples, benchmarks and docs import the package by name, as users do; run them against the source.
+      // Except test/: test/dist.test.ts must keep resolving the built package.
+      name: 'package-name-to-source',
       enforce: 'pre',
       resolveId(id, importer) {
-        if (id === '@nandordudas/result-ts' && importer?.includes('/docs/snippets/'))
+        if (id === '@nandordudas/result-ts' && !importer?.includes('/test/'))
           return fileURLToPath(new URL('./src/result.ts', import.meta.url))
         return null
       },

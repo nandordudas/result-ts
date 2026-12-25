@@ -4,8 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { err, ok, Result } from '../src/result.ts'
-import type { AsyncResult } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 
 export type FileError =
   | { type: 'NotFound'; path: string }

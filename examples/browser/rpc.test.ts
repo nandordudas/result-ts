@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { err, ok } from '../../src/result.ts'
+import { err, ok } from '@nandordudas/result-ts'
 import { RpcClient, serve } from './rpc.ts'
 import type { Endpoint, MessageLike } from './rpc.ts'
 

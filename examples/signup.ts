@@ -1,7 +1,7 @@
 // Layered signup flow: validation → service → HTTP controller.
 // Shows: Result.all over a record, collecting *every* field error for forms,
 // genAsync across repository calls, and mapping domain errors to HTTP with an exhaustive matchTag.
-import { err, ok, Result } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
 
 export type Field = 'email' | 'password' | 'age'
 export type InvalidField = { type: 'InvalidField'; field: Field; reason: string }

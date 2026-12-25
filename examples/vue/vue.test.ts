@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // @vitest-environment happy-dom
 import { createApp, nextTick } from 'vue'
 
-import { err, ok } from '../../src/result.ts'
+import { err, ok } from '@nandordudas/result-ts'
 import { useAsyncResult } from './useAsyncResult.ts'
 import { fetchUser, UserCard } from './UserCard.ts'
 import type { FetchUser } from './UserCard.ts'

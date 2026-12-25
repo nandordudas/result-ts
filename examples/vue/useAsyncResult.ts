@@ -2,7 +2,7 @@
 // Responses from superseded runs are dropped, so fast typing never shows stale data.
 import { computed, readonly, shallowRef } from 'vue'
 
-import type { AsyncResult, Result } from '../../src/result.ts'
+import type { AsyncResult, Result } from '@nandordudas/result-ts'
 
 export type AsyncState<T, E> = { status: 'idle' } | { status: 'loading' } | { status: 'done'; result: Result<T, E> }
 

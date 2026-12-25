@@ -1,10 +1,9 @@
+import * as lib from '@nandordudas/result-ts'
+import type { Result as R } from '@nandordudas/result-ts'
 // Performance tests: `pnpm bench`.
 // Assertions only where the gap is large and stable across machines (expected failures:
 // Err vs throw). The rest report numbers to watch for regressions without asserting on noise.
 import { expect, test } from 'vitest'
-
-import * as lib from '../src/result.ts'
-import type { Result as R } from '../src/result.ts'
 
 // Bind once: ESM live bindings are getters under vitest's module runner, and reading them
 // inside hot loops measures the getter instead of the library.

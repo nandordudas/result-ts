@@ -1,8 +1,8 @@
+import { Result } from '@nandordudas/result-ts'
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { Result } from '../src/result.ts'
 import { fromValibot, fromZod, validate } from './validation.ts'
 
 const ZodUser = z.object({ email: z.email(), age: z.int().min(18), tags: z.array(z.string()).default([]) })

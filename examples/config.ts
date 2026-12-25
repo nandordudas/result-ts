@@ -3,7 +3,7 @@
 // whether parsing succeeds, fails validation, or the read itself fails.
 import { open } from 'node:fs/promises'
 
-import { err, ok, Result } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
 
 export type Config = { name: string; ports: number[] }
 

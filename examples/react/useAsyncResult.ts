@@ -2,7 +2,7 @@
 // aborts the previous request via AbortSignal, so stale responses never overwrite newer state.
 import { useEffect, useState } from 'react'
 
-import type { AsyncResult, Result } from '../../src/result.ts'
+import type { AsyncResult, Result } from '@nandordudas/result-ts'
 
 export type AsyncState<T, E> = { status: 'loading' } | { status: 'done'; result: Result<T, E> }
 

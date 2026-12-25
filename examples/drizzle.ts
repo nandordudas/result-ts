@@ -5,8 +5,8 @@ import { eq, sql } from 'drizzle-orm'
 import { integer, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 
-import { err, ok, Result } from '../src/result.ts'
-import type { AsyncResult } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 
 export const accounts = pgTable('accounts', {
   id: text('id').primaryKey(),

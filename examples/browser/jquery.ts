@@ -2,8 +2,8 @@
 // typed Result, and match() renders either outcome. No try/catch, no .fail() callbacks.
 import $ from 'jquery'
 
-import { Result } from '../../src/result.ts'
-import type { AsyncResult } from '../../src/result.ts'
+import { Result } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 
 export type AjaxError =
   | { type: 'Network' } // status 0: offline, CORS, aborted

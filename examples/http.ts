@@ -3,8 +3,8 @@
 // decoding unknown JSON into a typed value, ResultPromise chaining, and a generic retry helper driven by the error type.
 import { setTimeout as sleep } from 'node:timers/promises'
 
-import { err, ok, Result, ResultPromise } from '../src/result.ts'
-import type { AsyncResult } from '../src/result.ts'
+import { err, ok, Result, ResultPromise } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 
 export type HttpError =
   | { type: 'Network'; url: string; cause: unknown }

@@ -2,9 +2,8 @@
 // i.e. exactly what consumers import. Requires `pnpm build` first (`pnpm check` runs it).
 import { existsSync, readFileSync } from 'node:fs'
 
+import type * as Lib from '@nandordudas/result-ts'
 import { describe, expect, it } from 'vitest'
-
-import type * as Lib from '../src/result.ts'
 
 // Specifiers go through a variable so typechecking does not need dist/ to exist (fresh clone);
 // the built files must match the source API, which these tests verify at runtime.

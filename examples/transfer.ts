@@ -1,7 +1,7 @@
 // Money transfer inside a DB transaction.
 // `await using` + Result.genAsync: any Err rolls back automatically; only the happy path commits.
-import { err, ok, Result } from '../src/result.ts'
-import type { AsyncResult, ErrOf, OkOf } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
+import type { AsyncResult, ErrOf, OkOf } from '@nandordudas/result-ts'
 
 export type Account = { id: string; balance: number }
 

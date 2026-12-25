@@ -1,7 +1,7 @@
 // Acquire several resources where each acquisition can fail.
 // DisposableStack + Result.gen: if a later acquisition fails, the earlier ones are released;
 // on success, `stack.move()` hands ownership to the caller, who releases them with `using`.
-import { err, ok, Result } from '../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
 
 export type ConnectError = { type: 'ConnectFailed'; target: string }
 

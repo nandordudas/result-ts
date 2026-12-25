@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { err, ok } from '../../src/result.ts'
+import { err, ok } from '@nandordudas/result-ts'
 import { UserCard } from './UserCard.tsx'
 import type { FetchUser } from './UserCard.tsx'
 

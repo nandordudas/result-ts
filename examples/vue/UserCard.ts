@@ -2,8 +2,8 @@
 // in a .vue file the template would read the same `state`, `data` and `error`.
 import { defineComponent, h, onMounted } from 'vue'
 
-import { err, ok, Result } from '../../src/result.ts'
-import type { AsyncResult } from '../../src/result.ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
+import type { AsyncResult } from '@nandordudas/result-ts'
 import { useAsyncResult } from './useAsyncResult.ts'
 
 export type User = { id: number; name: string }

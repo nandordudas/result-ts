@@ -5,8 +5,8 @@ import type { StandardSchemaV1 } from '@standard-schema/spec'
 import * as v from 'valibot'
 import type { z } from 'zod'
 
-import { err, ok } from '../src/result.ts'
-import type { AsyncResult, Result } from '../src/result.ts'
+import { err, ok } from '@nandordudas/result-ts'
+import type { AsyncResult, Result } from '@nandordudas/result-ts'
 
 export type Issue = { path: string; message: string }
 export type SchemaError = { type: 'SchemaError'; issues: Issue[] }
