@@ -45,7 +45,7 @@
     "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p examples/browser",
     "lint": "oxfmt --check && oxlint --deny-warnings",
     "lint:fix": "oxfmt && oxlint --fix",
     "fmt": "oxfmt",

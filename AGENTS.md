@@ -25,6 +25,7 @@
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
 - **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
+- **`examples/browser` is its own TypeScript project** (`examples/browser/tsconfig.json`, excluded from the root one): `@types/jquery` declares globals such as `$` and `Symbol` for every file in its project. Do not import jQuery anywhere else. `pnpm typecheck` checks both.
 
 ## Docs site (`docs/`, VitePress → GitHub Pages)
 

@@ -28,5 +28,8 @@
     "docs/.vitepress",
     "vitest.config.ts",
     "rslib.config.ts"
-  ]
+  ],
+  // @types/jquery declares globals (`$`, `jQuery`, even `Symbol`) for its whole project.
+  // The browser examples are a project of their own, so those never reach the library.
+  "exclude": ["examples/browser"]
 }
