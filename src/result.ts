@@ -78,7 +78,7 @@ const branded = (value: unknown, ok: boolean): boolean =>
  * Results are immutable: a method that passes a result through returns the same instance
  * (only the phantom type parameter changes) instead of allocating a copy.
  */
-interface ResultApi<T, E> {
+interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   readonly ok: boolean
   isOk(): this is Ok<T, E>
   isErr(): this is Err<T, E>
@@ -99,7 +99,6 @@ interface ResultApi<T, E> {
   unwrapOr<U>(fallback: U): T | U
   unwrapOrElse<U>(f: (error: E) => U): T | U
   toJSON(): ResultJSON<T, E>
-  [Symbol.iterator](): Generator<Err<never, E>, T>
 }
 
 export class Ok<T, E = never> implements ResultApi<T, E> {
