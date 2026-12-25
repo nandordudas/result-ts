@@ -25,7 +25,8 @@
     "test",
     "bench",
     "docs/snippets",
-    "docs/.vitepress",
+    "docs/.vitepress/*.ts",
+    "docs/.vitepress/theme/**/*.ts",
     "vitest.config.ts",
     "rslib.config.ts"
   ],
