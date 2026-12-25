@@ -29,7 +29,7 @@ export function llmsFiles({ title, description, url, srcDir, sidebar }: Options)
   for (const { text, items } of Object.values(sidebar).flat()) {
     index += `\n## ${text}\n\n`
     for (const item of items) {
-      const page = toMarkdown(readFileSync(join(srcDir, `${item.link}.md`), 'utf8'), {
+      const page = toMarkdown(readText(join(srcDir, `${item.link}.md`)), {
         srcDir,
         siteUrl: url,
         link: item.link,
@@ -72,7 +72,7 @@ function resolveProse(prose: string, { srcDir, siteUrl, link: pageLink }: Page):
       .replace(/^<<< @\/(.+)$/gm, (_, target: string) => {
         const path = target.split(/[\s#{]/, 1)[0]!
         const region = /#([\w-]+)/.exec(target)?.[1]
-        const code = snippet(readFileSync(join(srcDir, path), 'utf8'), region, path)
+        const code = snippet(readText(join(srcDir, path)), region, path)
         return `\`\`\`${extname(path).slice(1)}\n${code}\n\`\`\``
       })
   )
@@ -82,6 +82,11 @@ function containerTitle(container: string): string {
   if (container === '' || container === 'code-group') return ''
   const [type = '', ...title] = container.split(' ')
   return `**${title.join(' ') || type[0]!.toUpperCase() + type.slice(1)}**\n`
+}
+
+/** Windows checkouts have CRLF line endings; everything here matches on `\n`. */
+function readText(path: string): string {
+  return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 }
 
 function snippet(source: string, region: string | undefined, path: string): string {
