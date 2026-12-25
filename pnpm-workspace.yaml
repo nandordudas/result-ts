@@ -1,3 +1,60 @@
+# Every dependency is a devDependency: the library itself has none. package.json refers to these as `catalog:<name>`.
+# Update with `pnpm deps:update` (taze); add with `pnpm add -D <package> --save-catalog-name=<name>`.
+catalogs:
+  build:
+    '@arethetypeswrong/cli': ^0.18.5
+    '@rslib/core': ^1.1.1
+    bumpp: ^12.3.0
+    publint: ^0.3.25
+    taze: ^21.3.0
+    typescript: ^7.0.2
+  docs:
+    '@fontsource-variable/figtree': ^5.3.0
+    '@fontsource/maple-mono': ^5.3.0
+    '@shikijs/magic-move': ^4.6.0
+    '@slidev/cli': ^53.2.1
+    '@slidev/theme-default': ^0.25.0
+    shiki: ^4.6.0
+    vitepress: 2.0.0-alpha.21
+    vue: ^3.5.47
+  examples:
+    '@electric-sql/pglite': ^0.6.1
+    '@standard-schema/spec': ^1.1.0
+    drizzle-orm: ^0.45.4
+    jquery: ^4.1.0
+    kysely: ^0.29.10
+    react: ^19.3.1
+    react-dom: ^19.3.1
+    valibot: ^1.6.0
+    zod: ^4.6.7
+  lint:
+    '@e18e/eslint-plugin': ^0.8.1
+    '@stylistic/eslint-plugin': ^6.1.1
+    eslint-plugin-antfu: ^3.3.1
+    eslint-plugin-command: ^4.0.0
+    eslint-plugin-eslint-comments: 'npm:@eslint-community/eslint-plugin-eslint-comments@^4.8.1'
+    eslint-plugin-perfectionist: ^5.14.0
+    eslint-plugin-regexp: ^3.3.3
+    eslint-plugin-unused-imports: ^4.4.1
+    oxfmt: ^0.81.0
+    oxlint: ^1.96.0
+    oxlint-tsgolint: ^7.0.2009
+  test:
+    '@testing-library/react': ^16.3.3
+    '@vitest/coverage-v8': ^5.1.2
+    fast-check: ^4.11.0
+    happy-dom: ^21.0.4
+    vitest: ^5.1.2
+  types:
+    '@types/jquery': ^4.0.1
+    '@types/node': ^26.6.11
+    '@types/react': ^19.3.3
+    '@types/react-dom': ^19.3.0
+
+# Drops a catalog entry once nothing uses it.
+cleanupUnusedCatalogs: true
+
+# Install scripts these packages want to run; none is needed here.
 allowBuilds:
   taze: false
   '@slidev/cli': false
