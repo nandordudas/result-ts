@@ -1,0 +1,10 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@nandordudas/result-ts",
+  "version": "1.3.0",
+  "license": "MIT",
+  "exports": "./src/result.ts",
+  "publish": {
+    "include": ["src/result.ts", "README.md", "LICENSE"]
+  }
+}

@@ -1,0 +1,29 @@
+name: JSR
+
+# Publishes the TypeScript source to jsr.io (OIDC, no token). Separate from release.yml, so a JSR
+# problem never blocks npm. Off until the package exists on jsr.io and is linked to this repository:
+# then set the repository variable JSR_PUBLISH to `true`.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: vars.JSR_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # JSR authentication + provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npx --yes jsr@0.16.1 publish

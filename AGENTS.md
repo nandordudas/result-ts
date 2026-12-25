@@ -43,5 +43,6 @@
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.
 - Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml`, which publishes to npm via trusted publishing. Never publish from a local machine.
+- `jsr.yml` publishes the same tag's TypeScript source to JSR, once the repository variable `JSR_PUBLISH` is `true`. JSR needs explicit types on every export; check with `pnpm dlx jsr publish --dry-run --allow-dirty`. bumpp keeps the version in `jsr.json` in step.
 - `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
 - Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). Run `actionlint` and `zizmor .github/workflows` after editing workflows.
