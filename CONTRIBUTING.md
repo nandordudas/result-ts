@@ -15,13 +15,13 @@ pnpm deps           # list outdated dependencies, majors included (taze)
 pnpm deps:update    # choose updates interactively, write package.json, install
 ```
 
-| Tool                           | Role                                                                                                                                                             |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TypeScript 7 (`tsc`)           | typecheck, including the compile-time tests in `src/result.type-test.ts`                                                                                         |
-| vitest + `@vitest/coverage-v8` | runtime tests in `src/`, `examples/`, and `test/dist.test.ts` (imports the built package through its `exports` map); benchmarks                                  |
-| Rslib                          | `dist/result.js` (ESM, dead code removed), `dist/result.min.js`, declarations via `tsgo`                                                                         |
-| oxlint                         | the rules of `@antfu/eslint-config`, migrated with `@oxlint/migrate --type-aware`, plus its ESLint plugins as oxlint JS plugins; type-aware rules via `tsgolint` |
-| oxfmt                          | formatting in antfu style (single quotes, no semicolons), import sorting                                                                                         |
+| Tool                           | Role                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 7 (`tsc`)           | typecheck, including the compile-time tests in `src/result.type-test.ts`                                                                                                                                                                                                                 |
+| vitest + `@vitest/coverage-v8` | runtime tests in `src/`, `examples/`, and `test/dist.test.ts` (imports the built package through its `exports` map); benchmarks                                                                                                                                                          |
+| Rslib                          | `dist/result.js` (ESM, dead code removed), `dist/result.min.js`, declarations via `tsgo`                                                                                                                                                                                                 |
+| oxlint                         | the rules of `@antfu/eslint-config`, migrated with `@oxlint/migrate --type-aware`, plus its ESLint plugins as oxlint JS plugins; type-aware rules via `tsgolint`; `max-len` 120 in `src/` from `@stylistic/eslint-plugin` (no `brace-style: stroustrup`: oxfmt always writes `} else {`) |
+| oxfmt                          | formatting in antfu style (single quotes, no semicolons), import sorting                                                                                                                                                                                                                 |
 
 ESLint itself is not used: typescript-eslint needs the TypeScript JS API, which TypeScript 7 no longer ships. VS Code settings and recommended extensions are in `.vscode/`.
 

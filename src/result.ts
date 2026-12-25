@@ -39,7 +39,10 @@ export type ErrOf<R> = R extends (...args: any) => infer X
       ? E
       : never
 
-/** Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors. `Key` selects another field. */
+/**
+ * Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors.
+ * `Key` selects another field.
+ */
 export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
   ? K
   : never
@@ -117,6 +120,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   isOk(): this is Ok<T, E> {
     return true
   }
+
   isErr(): this is Err<T, E> {
     return false
   }
@@ -124,15 +128,19 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   map<U>(f: (value: T) => U): Result<U, E> {
     return new Ok(f(this.value))
   }
+
   mapErr<F>(_f: (error: E) => F): Result<T, F> {
     return this as unknown as Ok<T, F>
   }
+
   andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F> {
     return f(this.value)
   }
+
   orElse<U, F>(_f: (error: E) => Result<U, F>): Result<T | U, F> {
     return this as unknown as Ok<T, F>
   }
+
   catchTag<K extends TagOf<E>, U, F = never>(
     _tag: K,
     _f: (error: ByTag<E, K>) => Result<U, F>,
@@ -144,6 +152,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
     f(this.value)
     return this
   }
+
   inspectErr(_f: (error: E) => void): this {
     return this
   }
@@ -155,15 +164,19 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   unwrap(): T {
     return this.value
   }
+
   expect(_message: string): T {
     return this.value
   }
+
   unwrapErr(): never {
     throw new UnwrapError('Called unwrapErr on Ok', { cause: this.value })
   }
+
   unwrapOr<U>(_fallback: U): T | U {
     return this.value
   }
+
   unwrapOrElse<U>(_f: (error: E) => U): T | U {
     return this.value
   }
@@ -195,6 +208,7 @@ export class Err<T, E> implements ResultApi<T, E> {
   isOk(): this is Ok<T, E> {
     return false
   }
+
   isErr(): this is Err<T, E> {
     return true
   }
@@ -202,15 +216,19 @@ export class Err<T, E> implements ResultApi<T, E> {
   map<U>(_f: (value: T) => U): Result<U, E> {
     return this as unknown as Err<U, E>
   }
+
   mapErr<F>(f: (error: E) => F): Result<T, F> {
     return new Err(f(this.error))
   }
+
   andThen<U, F>(_f: (value: T) => Result<U, F>): Result<U, E | F> {
     return this as unknown as Err<U, E>
   }
+
   orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F> {
     return f(this.error)
   }
+
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
@@ -221,6 +239,7 @@ export class Err<T, E> implements ResultApi<T, E> {
   inspect(_f: (value: T) => void): this {
     return this
   }
+
   inspectErr(f: (error: E) => void): this {
     f(this.error)
     return this
@@ -233,15 +252,19 @@ export class Err<T, E> implements ResultApi<T, E> {
   unwrap(): never {
     throw new UnwrapError('Called unwrap on Err', { cause: this.error })
   }
+
   expect(message: string): never {
     throw new UnwrapError(message, { cause: this.error })
   }
+
   unwrapErr(): E {
     return this.error
   }
+
   unwrapOr<U>(fallback: U): T | U {
     return fallback
   }
+
   unwrapOrElse<U>(f: (error: E) => U): T | U {
     return f(this.error)
   }
@@ -300,7 +323,8 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
 // Own handlers only: a tag the types did not foresee (untrusted data) must not reach
 // Object.prototype members such as `constructor` or `toString`.
 function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
-  if (!Object.hasOwn(handlers, tag)) throw new TypeError(`matchTag: no handler for ${JSON.stringify(String(tag))}`) // quoted: no log injection
+  // JSON.stringify quotes the tag: no log injection.
+  if (!Object.hasOwn(handlers, tag)) throw new TypeError(`matchTag: no handler for ${JSON.stringify(String(tag))}`)
   return ((handlers as Record<PropertyKey, unknown>)[tag] as (error: unknown) => R)(error)
 }
 
@@ -528,19 +552,23 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   map<U>(f: (value: T) => MaybeAsync<U>): ResultPromise<Awaited<U>, E> {
     return chain(this, async r => (r.ok ? new Ok(await f(r.value)) : (r as Err<never, E>)))
   }
+
   mapErr<F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
     return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
   }
+
   andThen<R extends MaybeAsync<AnyResult>>(f: (value: T) => R): ResultPromise<OkOf<R>, E | ErrOf<R>> {
     return chain<T, E, OkOf<R>, E | ErrOf<R>>(this, r =>
       r.ok ? (f(r.value) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>) : (r as Err<never, E>),
     )
   }
+
   orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
     return chain<T, E, T | OkOf<R>, ErrOf<R>>(this, r =>
       r.ok ? (r as Ok<T, never>) : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
     )
   }
+
   catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
     tag: K,
     f: (error: ByTag<E, K>) => R,
@@ -551,6 +579,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
         : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
     )
   }
+
   /** Waits for `f`: a rejection from an async callback rejects the chain instead of going unhandled. */
   inspect(f: (value: T) => unknown): ResultPromise<T, E> {
     return chain(this, async r => {
@@ -558,6 +587,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
       return r
     })
   }
+
   /** Waits for `f`, like `inspect`. */
   inspectErr(f: (error: E) => unknown): ResultPromise<T, E> {
     return chain(this, async r => {
@@ -569,12 +599,15 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): Promise<Awaited<A | B>> {
     return this.then(r => r.match(handlers)) as Promise<Awaited<A | B>>
   }
+
   async unwrap(): Promise<T> {
     return this.then(r => r.unwrap())
   }
+
   async unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>
   }
+
   async unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOrElse(f)) as Promise<T | Awaited<U>>
   }

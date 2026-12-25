@@ -606,6 +606,20 @@
       "plugins": ["unicorn"]
     },
     {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "style/max-len": [
+          "error",
+          { "code": 120, "ignorePattern": ".*\\n.*", "ignoreComments": true, "ignoreUrls": true }
+        ],
+        "style/lines-between-class-members": [
+          "error",
+          { "enforce": [{ "blankLine": "always", "prev": "*", "next": "method" }] }
+        ]
+      },
+      "jsPlugins": [{ "name": "style", "specifier": "@stylistic/eslint-plugin" }]
+    },
+    {
       "files": [
         "**/__tests__/**/*.?([cm])[jt]s?(x)",
         "**/*.spec.?([cm])[jt]s?(x)",
