@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitepress'
 
+import { writeLlmsFiles } from './llms.ts'
+
 const repo = 'https://github.com/nandordudas/result-ts'
 
 const npm = 'https://www.npmjs.com/package/@nandordudas/result-ts'
@@ -25,6 +27,11 @@ export default defineConfig({
   // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
   // server-side redirects, so its 404 page sends /hu/... to the English page.
   transformHead: ({ page }) => (page === '404.md' ? [['script', {}, hungarianRedirect]] : []),
+  buildEnd({ outDir, srcDir, site }) {
+    const { title, description } = site
+    const url = 'https://nandordudas.github.io/result-ts'
+    writeLlmsFiles(outDir, { title, description, url, srcDir, sidebar: navigation().sidebar })
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-ts/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#10b981' }],

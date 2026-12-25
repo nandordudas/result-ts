@@ -39,4 +39,17 @@ Ask your agent as usual. The skill triggers on Result-related work, for example:
 - "Migrate the checkout service from try/catch to result-ts."
 - "Review this PR's error handling."
 
+## Without the skill: `llms.txt`
+
+For tools that take a documentation URL instead of a skill, the site publishes its pages as plain Markdown, following the [llms.txt](https://llmstxt.org/) convention:
+
+- [`llms.txt`](https://nandordudas.github.io/result-ts/llms.txt): an index with a link to the Markdown version of each page.
+- [`llms-full.txt`](https://nandordudas.github.io/result-ts/llms-full.txt): every page in one file, code samples included.
+
+```txt
+Use @nandordudas/result-ts for error handling. Documentation: https://nandordudas.github.io/result-ts/llms-full.txt
+```
+
+## Accuracy
+
 The code samples in the skill are typechecked against the library, like the examples on this site.
