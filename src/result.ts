@@ -552,11 +552,19 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
         : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
     )
   }
-  inspect(f: (value: T) => void): ResultPromise<T, E> {
-    return chain(this, r => r.inspect(f))
+  /** Waits for `f`: a rejection from an async callback rejects the chain instead of going unhandled. */
+  inspect(f: (value: T) => unknown): ResultPromise<T, E> {
+    return chain(this, async r => {
+      if (r.ok) await f(r.value)
+      return r
+    })
   }
-  inspectErr(f: (error: E) => void): ResultPromise<T, E> {
-    return chain(this, r => r.inspectErr(f))
+  /** Waits for `f`, like `inspect`. */
+  inspectErr(f: (error: E) => unknown): ResultPromise<T, E> {
+    return chain(this, async r => {
+      if (!r.ok) await f(r.error)
+      return r
+    })
   }
 
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): Promise<Awaited<A | B>> {

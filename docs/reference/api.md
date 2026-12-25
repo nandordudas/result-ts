@@ -81,7 +81,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | `ResultPromise.from(resultOrPromise)`           | `ResultPromise<T, E>`; returned as is if it already is one      |
 | `map(f)` / `mapErr(f)`                          | `ResultPromise`; `f` may be async                               |
 | `andThen(f)` / `orElse(f)` / `catchTag(tag, f)` | `ResultPromise`; `f` may return a `Result` or `Promise<Result>` |
-| `inspect(f)` / `inspectErr(f)`                  | `ResultPromise<T, E>`                                           |
+| `inspect(f)` / `inspectErr(f)`                  | `ResultPromise<T, E>`; waits for `f`, which may be async        |
 | `match({ ok, err })`                            | `Promise<A \| B>`                                               |
 | `unwrap()`                                      | `Promise<T>`; rejects with `UnwrapError` on `Err`               |
 | `unwrapOr(x)` / `unwrapOrElse(f)`               | `Promise<T \| U>`                                               |

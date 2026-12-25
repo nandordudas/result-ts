@@ -799,6 +799,24 @@ describe('ResultPromise', () => {
     await expect(missing().unwrap()).rejects.toBeInstanceOf(UnwrapError)
   })
 
+  it('inspect / inspectErr wait for an async callback, and its rejection rejects the chain', async () => {
+    const seen: string[] = []
+    const later = (entry: string) => async () => {
+      await Promise.resolve()
+      seen.push(entry)
+    }
+    await found(1).inspect(later('ok')).inspectErr(later('never'))
+    await missing().inspectErr(later('err')).inspect(later('never'))
+    expect(seen).toEqual(['ok', 'err'])
+
+    const boom = new Error('defect')
+    const fail = async () => {
+      throw boom
+    }
+    await expect(found(1).inspect(fail)).rejects.toBe(boom)
+    await expect(missing().inspectErr(fail)).rejects.toBe(boom)
+  })
+
   it('never catches: a throwing callback rejects', async () => {
     const boom = new Error('defect')
     await expect(

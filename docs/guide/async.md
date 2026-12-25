@@ -10,7 +10,7 @@ A function that returns `AsyncResult<T, E>` gives you a `Promise<Result<T, E>>`.
 
 <<< @/snippets/async.ts#chain{2,3}
 
-- Callbacks may return a value or a promise: `andThen` takes a step returning `Result` or `Promise<Result>`, `map` may be `async`.
+- Callbacks may return a value or a promise: `andThen` takes a step returning `Result` or `Promise<Result>`, `map` may be `async`, and `inspect` / `inspectErr` wait for an `async` callback. For work that must not delay or fail the chain, do not return its promise, and handle its errors: `.inspect(v => void track(v).catch(console.error))`.
 - Error types accumulate exactly as with the [sync methods](./transforming).
 - `match`, `unwrap`, `unwrapOr` and `unwrapOrElse` return a plain `Promise` of the value. `expect`, `unwrapErr`, `toJSON` and the `ok` / `isOk()` checks are not on `ResultPromise`: `await` it first.
 - Nothing is caught: a callback that throws rejects the promise, like a `throw` in [`Result.gen`](./generators).
