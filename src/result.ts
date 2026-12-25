@@ -288,12 +288,12 @@ export function assertErr<T, E>(r: Result<T, E>, message = 'Expected Err, got Ok
 
 /**
  * Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E.
- * Own properties only, so a polluted prototype cannot supply `value` / `error`.
+ * Own properties only, so a polluted prototype cannot supply `ok`, `value` or `error`.
  */
 export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
   if (typeof value !== 'object' || !value) return false
   const { ok } = value as { ok?: unknown }
-  return typeof ok === 'boolean' && Object.hasOwn(value, ok ? 'value' : 'error')
+  return typeof ok === 'boolean' && ['ok', ok ? 'value' : 'error'].every(key => Object.hasOwn(value, key))
 }
 
 // ---------- tagged errors ----------

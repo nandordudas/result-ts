@@ -628,6 +628,11 @@ describe('isResultJSON / fromJSON validation', () => {
     expect(isResultJSON(inherited('error'))).toBe(false)
   })
 
+  it('ignores an inherited `ok`', () => {
+    expect(isResultJSON(Object.assign(Object.create({ ok: true }), { value: 1 }))).toBe(false)
+    expect(isResultJSON(Object.assign(Object.create({ ok: false }), { error: 1 }))).toBe(false)
+  })
+
   it('fromJSON throws TypeError on malformed input', () => {
     expect(() => Result.fromJSON(JSON.parse('{"ok":true}'))).toThrow(TypeError)
   })
