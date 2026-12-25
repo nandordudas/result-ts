@@ -1,20 +1,8 @@
 <!-- Shown above every page whose frontmatter sets `experimental: true` (wired in theme/index.ts). -->
-<script setup lang="ts">
-import { useData } from 'vitepress'
-import { computed } from 'vue'
-
-const { lang } = useData()
-const hu = computed(() => lang.value.startsWith('hu'))
-</script>
-
 <template>
   <div class="experimental-banner" role="note">
-    <strong>{{ hu ? 'Kísérleti oldal' : 'Experimental page' }}</strong>
-    <span v-if="hu">
-      Ez az oldal még készül: a tartalma, az animációk és a címe is változhat vagy eltűnhet. Ne hivatkozz rá, és ne
-      építs rá, amíg nem kerül át a dokumentációba.
-    </span>
-    <span v-else>
+    <strong>Experimental page</strong>
+    <span>
       This page is a work in progress: its content, animations and URL may change or disappear. Do not link to it or
       rely on it until it moves into the docs.
     </span>

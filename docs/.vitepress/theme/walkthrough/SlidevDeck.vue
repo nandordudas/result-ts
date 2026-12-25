@@ -1,12 +1,10 @@
 <!-- Embeds a Slidev deck built by `pnpm slides:build` into docs/public/slides/<name>/. -->
 <script setup lang="ts">
-import { useData, withBase } from 'vitepress'
+import { withBase } from 'vitepress'
 import { computed } from 'vue'
 
 const props = defineProps<{ name: string; title: string }>()
 
-const { lang } = useData()
-const open = computed(() => (lang.value.startsWith('hu') ? 'Megnyitás teljes képernyőn ↗' : 'Open full screen ↗'))
 const page = computed(() => withBase(`/slides/${props.name}/index.html`))
 </script>
 
@@ -17,7 +15,7 @@ const page = computed(() => withBase(`/slides/${props.name}/index.html`))
     </div>
     <figcaption>
       <span>{{ title }}</span>
-      <a :href="`${page}#/1`" target="_blank" rel="noopener">{{ open }}</a>
+      <a :href="`${page}#/1`" target="_blank" rel="noopener">Open full screen ↗</a>
     </figcaption>
   </figure>
 </template>

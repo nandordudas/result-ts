@@ -3,10 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { rmSync } from 'node:fs'
 
-const decks = [
-  { entry: 'docs/slides/wrapping.md', name: 'wrapping' },
-  { entry: 'docs/slides/wrapping.hu.md', name: 'wrapping-hu' },
-]
+const decks = [{ entry: 'docs/slides/wrapping.md', name: 'wrapping' }]
 
 for (const { entry, name } of decks) {
   const out = `docs/public/slides/${name}`

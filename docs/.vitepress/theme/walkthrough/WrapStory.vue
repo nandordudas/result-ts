@@ -6,7 +6,7 @@ import type { HighlighterCore } from 'shiki/core'
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
-import type { Lang, Mode, Step } from './story.ts'
+import type { Mode, Step } from './story.ts'
 import { before, groups, inputs, kindOf, stories, tools } from './story.ts'
 
 import '@shikijs/magic-move/style.css'
@@ -17,42 +17,23 @@ defineOptions({ components: { ShikiMagicMove } })
 
 const props = withDefaults(defineProps<{ mode?: Mode }>(), { mode: 'sync' })
 
-const { isDark, lang: pageLang } = useData()
-const lang = computed<Lang>(() => (pageLang.value.startsWith('hu') ? 'hu' : 'en'))
+const { isDark } = useData()
 
-const ui = {
-  en: {
-    input: 'Input',
-    prev: 'Back',
-    next: 'Next',
-    play: 'Play',
-    pause: 'Pause',
-    step: 'Step',
-    of: 'of',
-    pending: 'pending…',
-    toolset: 'What you can do with `config`',
-    before: 'Before wrapping (a raw value)',
-    after: 'After wrapping (a Result)',
-    hint: 'Click a tool to see it run on the current input.',
-    out: 'Output',
-  },
-  hu: {
-    input: 'Bemenet',
-    prev: 'Vissza',
-    next: 'Tovább',
-    play: 'Lejátszás',
-    pause: 'Szünet',
-    step: 'Lépés',
-    of: '/',
-    pending: 'várakozás…',
-    toolset: 'Mit tehetsz a `config`-gal',
-    before: 'Becsomagolás előtt (nyers érték)',
-    after: 'Becsomagolás után (Result)',
-    hint: 'Kattints egy eszközre, és lefut a kiválasztott bemenettel.',
-    out: 'Kimenet',
-  },
+const t = {
+  input: 'Input',
+  prev: 'Back',
+  next: 'Next',
+  play: 'Play',
+  pause: 'Pause',
+  step: 'Step',
+  of: 'of',
+  pending: 'pending…',
+  toolset: 'What you can do with `config`',
+  before: 'Before wrapping (a raw value)',
+  after: 'After wrapping (a Result)',
+  hint: 'Click a tool to see it run on the current input.',
+  out: 'Output',
 }
-const t = computed(() => ui[lang.value])
 
 const steps = computed<Step[]>(() => stories[props.mode])
 const index = ref(0)
@@ -67,13 +48,13 @@ watch(
   async () => {
     const id = ++run
     const result = step.value.run(input.value)
-    if (result instanceof Promise) output.value = t.value.pending
+    if (result instanceof Promise) output.value = t.pending
     const value = await result
     if (id === run) output.value = value
   },
   { immediate: true },
 )
-const kind = computed(() => (output.value === t.value.pending ? 'pending' : kindOf(output.value)))
+const kind = computed(() => (output.value === t.pending ? 'pending' : kindOf(output.value)))
 const code = computed(() => step.value.code.replace('{{out}}', output.value))
 
 // Highlighter: created once, in the browser only.
@@ -118,7 +99,8 @@ function onKey(event: KeyboardEvent) {
   if (event.key === 'ArrowLeft') go(index.value - 1)
 }
 
-const beforeList = computed(() => before.map(item => item[lang.value]))
+// Referenced here for the same reason as ShikiMagicMove above.
+const beforeList = before
 const toolIndex = (id: string) => steps.value.findIndex(s => s.tool?.id === id)
 const grouped = computed(() =>
   Object.entries(groups).map(([id, label]) => ({ id, label, tools: tools.filter(tool => tool.group === id) })),
@@ -143,7 +125,7 @@ const inline = (text: string) =>
           :class="{ active: input === item.id }"
           @click="input = item.id"
         >
-          {{ item.label[lang] }}
+          {{ item.label }}
         </button>
       </div>
       <div class="ws-controls">
@@ -159,7 +141,7 @@ const inline = (text: string) =>
         :key="i"
         type="button"
         :class="{ active: i === index, tool: s.tool, wrapped: s.wrapped }"
-        :aria-label="`${t.step} ${i + 1}: ${s.title[lang]}`"
+        :aria-label="`${t.step} ${i + 1}: ${s.title}`"
         :aria-current="i === index ? 'step' : undefined"
         @click="go(i)"
       />
@@ -168,9 +150,9 @@ const inline = (text: string) =>
     <div class="ws-caption" aria-live="polite">
       <h3>
         <span class="ws-count">{{ index + 1 }} {{ t.of }} {{ steps.length }}</span>
-        <span v-html="inline(step.title[lang])" />
+        <span v-html="inline(step.title)" />
       </h3>
-      <p v-html="inline(step.text[lang])" />
+      <p v-html="inline(step.text)" />
     </div>
 
     <div class="ws-body">
@@ -214,14 +196,14 @@ const inline = (text: string) =>
           <p class="ws-sub">{{ t.after }} · {{ t.hint }}</p>
           <div class="ws-groups">
             <div v-for="(group, g) in grouped" :key="group.id" class="ws-group" :style="{ '--d': `${g * 90}ms` }">
-              <span class="ws-group-label">{{ group.label[lang] }}</span>
+              <span class="ws-group-label">{{ group.label }}</span>
               <button
                 v-for="tool in group.tools"
                 :key="tool.id"
                 type="button"
                 class="ws-tool"
                 :class="{ active: step.tool?.id === tool.id }"
-                :title="tool.says[lang]"
+                :title="tool.says"
                 @click="go(toolIndex(tool.id))"
               >
                 <code>{{ tool.name }}</code>
