@@ -32,7 +32,7 @@ Reach for the references when the task needs them:
    - Independent results → `Result.all([…])` or `Result.all({ … })` (first `Err` wins).
    - Early return with a different success type → `if (!r.ok) return err(r.error)`. Returning the narrowed `r` itself does not typecheck.
 4. **Wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network' as const, cause })`. Inside your own code, return `err` directly.
-5. **Resources**: declare them with `using` / `await using` inside the `gen` body. An `Err` closes the generator, so they are disposed in reverse order before the `Err` is returned. For several acquisitions that can each fail, use `DisposableStack` plus `stack.move()` on success.
+5. **Resources**: declare them with `using` / `await using` inside the `gen` body. An `Err` closes the generator, so they are disposed in reverse order before the `Err` is returned. For several acquisitions that can each fail, use `DisposableStack` plus `stack.move()` on success. For cleanup without a disposable object, `stack.defer(() => …)`.
 
 Done when: every expected failure is a tagged variant in the error type, no `throw` remains on an expected path, no `try` / `catch` wraps code that returns a Result, and the project's typecheck passes.
 

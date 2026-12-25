@@ -11,4 +11,11 @@ describe('docs snippets', () => {
   it.each(files)('runs %s', async file => {
     await expect(import(/* @vite-ignore */ `./${file}.ts`)).resolves.toBeDefined()
   })
+
+  it('resources: the deferred callback runs before gen returns the Err', async () => {
+    const { exported, log } = await import('./resources.ts')
+    expect(exported.unwrapErr()).toEqual({ type: 'DiskFull' })
+    const created = log.indexOf('create temp file')
+    expect(log.slice(created, created + 2)).toEqual(['create temp file', 'delete temp file'])
+  })
 })

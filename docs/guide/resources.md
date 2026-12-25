@@ -16,6 +16,14 @@ When each acquisition can fail, earlier ones must be released if a later one fai
 
 `stack.move()` transfers everything out of the stack, so leaving the generator no longer disposes them; the returned object disposes them when the caller's `using` scope ends.
 
+## Cleanup without a disposable: `defer`
+
+Not everything has a `[Symbol.dispose]` method. `defer` registers a plain callback, like Go's `defer`:
+
+<<< @/snippets/resources.ts#defer{4}
+
+Callbacks run in reverse order. Register each one right after the step it undoes. For async cleanup use `await using` with `AsyncDisposableStack` in `Result.genAsync`.
+
 ## `await using`: transactions that roll back
 
 <<< @/snippets/resources.ts#await-using{13,14}

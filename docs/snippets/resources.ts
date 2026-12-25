@@ -43,6 +43,17 @@ function openAll() {
 } // …closed here, in reverse order
 // #endregion stack
 
+// #region defer
+const exported = Result.gen(function* () {
+  using cleanup = new DisposableStack()
+  log.push('create temp file')
+  cleanup.defer(() => log.push('delete temp file')) // runs on Ok, Err and throw
+  yield* err({ type: 'DiskFull' })
+  return ok('exported')
+})
+// log: create temp file, delete temp file - and exported is Err({ type: 'DiskFull' })
+// #endregion defer
+
 // #region await-using
 class Transaction implements AsyncDisposable {
   committed = false
@@ -63,4 +74,4 @@ const transfer = await Result.genAsync(async function* () {
 })
 // #endregion await-using
 
-export { log, report, transfer }
+export { exported, log, report, transfer }
