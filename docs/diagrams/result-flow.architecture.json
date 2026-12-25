@@ -4,13 +4,13 @@
   "meta": {
     "title": "result-ts: how a value becomes a handled Result",
     "subtitle": "Expected failures travel as typed Err values; defects keep throwing",
-    "output": ".archify/architecture-result-flow-20261205-150749/result-flow.html",
+    "output": ".archify/architecture-result-flow-20261225-170724/result-flow.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/nandordudas/result-ts.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "a9150fdea66622bcf41070d5f34414f655fc0293"
+      "revision": "6dd9916294872d18b72d2419547f4b6154926400"
     },
     "legend": {
       "entries": {
@@ -53,13 +53,13 @@
       "id": "interop",
       "type": "backend",
       "label": "Interop",
-      "sublabel": "Result.try \u00b7 fromAsync \u00b7 wrap",
+      "sublabel": "Result.try · fromAsync · wrap",
       "explanation": "Catches a throw or rejection and maps it to a typed error with the caller's mapper; the default mapper keeps Error instances and wraps anything else.",
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 313,
-          "end_line": 366
+          "line": 394,
+          "end_line": 456
         }
       ]
     },
@@ -72,8 +72,8 @@
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 259,
-          "end_line": 268
+          "line": 288,
+          "end_line": 297
         }
       ]
     },
@@ -87,13 +87,13 @@
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 98,
-          "end_line": 174
+          "line": 107,
+          "end_line": 193
         },
         {
           "path": "src/result.ts",
-          "line": 176,
-          "end_line": 252
+          "line": 195,
+          "end_line": 281
         }
       ]
     },
@@ -101,12 +101,12 @@
       "id": "compose",
       "type": "backend",
       "label": "Combinators",
-      "sublabel": "map \u00b7 andThen \u00b7 Result.all",
+      "sublabel": "map · andThen · Result.all",
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 376,
-          "end_line": 398
+          "line": 466,
+          "end_line": 492
         }
       ]
     },
@@ -119,8 +119,8 @@
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 403,
-          "end_line": 437
+          "line": 496,
+          "end_line": 531
         }
       ]
     },
@@ -133,8 +133,8 @@
       "sources": [
         {
           "path": "examples/transfer.ts",
-          "line": 69,
-          "end_line": 69
+          "line": 71,
+          "end_line": 71
         },
         {
           "path": "examples/resources.ts",
@@ -147,18 +147,18 @@
       "id": "handle",
       "type": "frontend",
       "label": "Handle",
-      "sublabel": "match \u00b7 matchTag \u00b7 catchTag",
+      "sublabel": "match · matchTag · catchTag",
       "explanation": "matchTag is exhaustive over the error's type tags; catchTag recovers one tag and removes it from the error type.",
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 294,
-          "end_line": 300
+          "line": 336,
+          "end_line": 341
         },
         {
           "path": "src/result.ts",
-          "line": 208,
-          "end_line": 214
+          "line": 232,
+          "end_line": 237
         }
       ]
     },
@@ -166,17 +166,17 @@
       "id": "wire",
       "type": "messagebus",
       "label": "JSON / worker boundary",
-      "sublabel": "toJSON \u2192 isJSON \u2192 fromJSON",
+      "sublabel": "toJSON → isJSON → fromJSON",
       "sources": [
         {
           "path": "src/result.ts",
-          "line": 283,
-          "end_line": 286
+          "line": 315,
+          "end_line": 319
         },
         {
           "path": "src/result.ts",
-          "line": 449,
-          "end_line": 453
+          "line": 638,
+          "end_line": 641
         }
       ]
     }
@@ -244,18 +244,18 @@
   "cards": [
     {
       "dot": "emerald",
-      "title": "Expected failure \u2192 Err",
-      "items": ["Tagged plain objects: { type: 'NotFound', \u2026 }", "Visible in the signature: ErrOf<typeof fn>"]
+      "title": "Expected failure → Err",
+      "items": ["Tagged plain objects: { type: 'NotFound', … }", "Visible in the signature: ErrOf<typeof fn>"]
     },
     {
       "dot": "rose",
-      "title": "Defect \u2192 throw",
+      "title": "Defect → throw",
       "items": ["gen and combinators never catch exceptions", "unwrap / assertOk throw UnwrapError"]
     },
     {
       "dot": "cyan",
       "title": "Runtime",
-      "items": ["One ESM file for Node and browsers", "\u22481.6 kB min+gzip, no dependencies"]
+      "items": ["One ESM file for Node and browsers", "≈1.7 kB min+gzip, no dependencies"]
     }
   ]
 }

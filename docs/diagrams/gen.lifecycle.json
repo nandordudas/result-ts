@@ -4,13 +4,13 @@
   "meta": {
     "title": "Result.gen: how one call runs",
     "subtitle": "src/result.ts - the driver steps the generator once per yield*",
-    "output": ".archify/lifecycle-gen-20261205-154446/gen.html",
+    "output": ".archify/lifecycle-gen-20261225-170724/gen.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/nandordudas/result-ts.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "557cf49eea75afb42cba68ff8d5637f0e4a32286"
+      "revision": "6dd9916294872d18b72d2419547f4b6154926400"
     }
   },
   "mainPath": ["running", "yielding", "completed"],
@@ -20,7 +20,13 @@
       "type": "start",
       "label": "Body running",
       "sublabel": "your generator",
-      "sources": [{ "path": "src/result.ts", "line": 415, "end_line": 419 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 508,
+          "end_line": 512
+        }
+      ]
     },
     {
       "id": "yielding",
@@ -29,8 +35,16 @@
       "sublabel": "Ok or Err?",
       "explanation": "An Ok's iterator returns its value without suspending; an Err's iterator yields the Err to the driver.",
       "sources": [
-        { "path": "src/result.ts", "line": 171, "end_line": 173 },
-        { "path": "src/result.ts", "line": 248, "end_line": 251 }
+        {
+          "path": "src/result.ts",
+          "line": 190,
+          "end_line": 192
+        },
+        {
+          "path": "src/result.ts",
+          "line": 277,
+          "end_line": 280
+        }
       ]
     },
     {
@@ -38,7 +52,13 @@
       "type": "success",
       "label": "Body returned",
       "sublabel": "its Result is returned",
-      "sources": [{ "path": "src/result.ts", "line": 419, "end_line": 419 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 513,
+          "end_line": 513
+        }
+      ]
     },
     {
       "id": "closing",
@@ -46,38 +66,106 @@
       "label": "Closing",
       "sublabel": "it.return(): finally + dispose",
       "explanation": "using / await using resources are disposed in reverse order before gen returns.",
-      "sources": [{ "path": "src/result.ts", "line": 420, "end_line": 421 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 514,
+          "end_line": 514
+        }
+      ]
     },
     {
       "id": "returned-err",
       "type": "failure",
       "label": "Err returned",
       "sublabel": "the first Err",
-      "sources": [{ "path": "src/result.ts", "line": 422, "end_line": 422 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 515,
+          "end_line": 515
+        }
+      ]
     },
     {
       "id": "interrupted",
       "type": "failure",
       "label": "Throws",
       "sublabel": "yield* inside finally",
-      "sources": [{ "path": "src/result.ts", "line": 403, "end_line": 404 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 496,
+          "end_line": 497
+        },
+        {
+          "path": "src/result.ts",
+          "line": 514,
+          "end_line": 514
+        }
+      ]
     },
     {
       "id": "defect",
       "type": "failure",
       "label": "Exception propagates",
       "sublabel": "defects are not caught",
-      "sources": [{ "path": "src/result.ts", "line": 405, "end_line": 414 }]
+      "sources": [
+        {
+          "path": "src/result.ts",
+          "line": 508,
+          "end_line": 516
+        }
+      ]
     }
   ],
   "transitions": [
-    { "id": "t-yield", "from": "running", "to": "yielding", "label": "yield* r" },
-    { "id": "t-ok", "from": "yielding", "to": "running", "label": "Ok: value" },
-    { "id": "t-done", "from": "yielding", "to": "completed", "label": "return ok(…)", "note": "after the last step" },
-    { "id": "t-err", "from": "yielding", "to": "closing", "label": "Err", "variant": "security" },
-    { "id": "t-closed", "from": "closing", "to": "returned-err", "label": "cleanup done" },
-    { "id": "t-interrupt", "from": "closing", "to": "interrupted", "label": "yields again", "variant": "dashed" },
-    { "id": "t-throw", "from": "running", "to": "defect", "label": "throw", "variant": "dashed" }
+    {
+      "id": "t-yield",
+      "from": "running",
+      "to": "yielding",
+      "label": "yield* r"
+    },
+    {
+      "id": "t-ok",
+      "from": "yielding",
+      "to": "running",
+      "label": "Ok: value"
+    },
+    {
+      "id": "t-done",
+      "from": "yielding",
+      "to": "completed",
+      "label": "return ok(…)",
+      "note": "after the last step"
+    },
+    {
+      "id": "t-err",
+      "from": "yielding",
+      "to": "closing",
+      "label": "Err",
+      "variant": "security"
+    },
+    {
+      "id": "t-closed",
+      "from": "closing",
+      "to": "returned-err",
+      "label": "cleanup done"
+    },
+    {
+      "id": "t-interrupt",
+      "from": "closing",
+      "to": "interrupted",
+      "label": "yields again",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-throw",
+      "from": "running",
+      "to": "defect",
+      "label": "throw",
+      "variant": "dashed"
+    }
   ],
   "cards": [
     {

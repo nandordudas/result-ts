@@ -3,29 +3,50 @@
   "diagram_type": "workflow",
   "meta": {
     "title": "HTTP client: every failure is a tagged Err",
-    "subtitle": "examples/http.ts \u2014 getUser = getJson + decodeUser, wrapped by withRetry",
-    "output": ".archify/workflow-http-20261205-154446/http.html",
+    "subtitle": "examples/http.ts — getUser = getJson + decodeUser, wrapped by withRetry",
+    "output": ".archify/workflow-http-20261225-170724/http.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/nandordudas/result-ts.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "557cf49eea75afb42cba68ff8d5637f0e4a32286"
+      "revision": "6dd9916294872d18b72d2419547f4b6154926400"
     },
     "legend": {
       "entries": {
-        "external": { "label": "Caller" },
-        "backend": { "label": "Library / example code" },
-        "frontend": { "label": "Result returned" },
-        "security": { "label": "Tagged error" }
+        "external": {
+          "label": "Caller"
+        },
+        "backend": {
+          "label": "Library / example code"
+        },
+        "frontend": {
+          "label": "Result returned"
+        },
+        "security": {
+          "label": "Tagged error"
+        }
       }
     }
   },
   "lanes": [
-    { "id": "caller", "label": "Caller" },
-    { "id": "client", "label": "getJson / decodeUser" },
-    { "id": "errors", "label": "Tagged errors", "variant": "exception" },
-    { "id": "retry", "label": "withRetry" }
+    {
+      "id": "caller",
+      "label": "Caller"
+    },
+    {
+      "id": "client",
+      "label": "getJson / decodeUser"
+    },
+    {
+      "id": "errors",
+      "label": "Tagged errors",
+      "variant": "exception"
+    },
+    {
+      "id": "retry",
+      "label": "withRetry"
+    }
   ],
   "mainPath": ["call", "fetch", "status", "body", "decode", "done"],
   "nodes": [
@@ -36,7 +57,13 @@
       "type": "external",
       "label": "getUser(id)",
       "sublabel": "via withRetry",
-      "sources": [{ "path": "examples/http.test.ts", "line": 99, "end_line": 109 }]
+      "sources": [
+        {
+          "path": "examples/http.test.ts",
+          "line": 99,
+          "end_line": 109
+        }
+      ]
     },
     {
       "id": "fetch",
@@ -45,7 +72,13 @@
       "type": "backend",
       "label": "fetch",
       "sublabel": "AbortSignal.timeout",
-      "sources": [{ "path": "examples/http.ts", "line": 19, "end_line": 30 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 19,
+          "end_line": 30
+        }
+      ]
     },
     {
       "id": "status",
@@ -54,7 +87,13 @@
       "type": "backend",
       "label": "res.ok?",
       "sublabel": "else cancel body",
-      "sources": [{ "path": "examples/http.ts", "line": 31, "end_line": 34 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 31,
+          "end_line": 34
+        }
+      ]
     },
     {
       "id": "body",
@@ -63,7 +102,13 @@
       "type": "backend",
       "label": "read + JSON.parse",
       "sublabel": "Result.try",
-      "sources": [{ "path": "examples/http.ts", "line": 35, "end_line": 41 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 35,
+          "end_line": 41
+        }
+      ]
     },
     {
       "id": "decode",
@@ -72,7 +117,13 @@
       "type": "backend",
       "label": "decodeUser",
       "sublabel": "Result.all per field",
-      "sources": [{ "path": "examples/http.ts", "line": 53, "end_line": 61 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 55,
+          "end_line": 63
+        }
+      ]
     },
     {
       "id": "done",
@@ -81,7 +132,13 @@
       "type": "frontend",
       "label": "Ok(User)",
       "sublabel": "or the last Err",
-      "sources": [{ "path": "examples/http.ts", "line": 63, "end_line": 65 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 65,
+          "end_line": 67
+        }
+      ]
     },
     {
       "id": "network",
@@ -90,7 +147,13 @@
       "type": "security",
       "label": "Network / Timeout",
       "sublabel": "deadline.aborted?",
-      "sources": [{ "path": "examples/http.ts", "line": 24, "end_line": 28 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 24,
+          "end_line": 28
+        }
+      ]
     },
     {
       "id": "httpstatus",
@@ -99,7 +162,13 @@
       "type": "security",
       "label": "HttpStatus",
       "sublabel": "status code",
-      "sources": [{ "path": "examples/http.ts", "line": 31, "end_line": 34 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 31,
+          "end_line": 34
+        }
+      ]
     },
     {
       "id": "retry",
@@ -108,7 +177,13 @@
       "type": "backend",
       "label": "transient?",
       "sublabel": "backoff, then retry",
-      "sources": [{ "path": "examples/http.ts", "line": 77, "end_line": 87 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 79,
+          "end_line": 90
+        }
+      ]
     },
     {
       "id": "invalid",
@@ -117,23 +192,100 @@
       "type": "security",
       "label": "InvalidJson / Decode",
       "sublabel": "final, no retry",
-      "sources": [{ "path": "examples/http.ts", "line": 36, "end_line": 41 }]
+      "sources": [
+        {
+          "path": "examples/http.ts",
+          "line": 36,
+          "end_line": 41
+        }
+      ]
     }
   ],
   "edges": [
-    { "id": "e-call", "from": "call", "to": "fetch", "label": "GET", "variant": "emphasis" },
-    { "id": "e-fetch", "from": "fetch", "to": "status" },
-    { "id": "e-status", "from": "status", "to": "body", "label": "2xx" },
-    { "id": "e-body", "from": "body", "to": "decode" },
-    { "id": "e-decode", "from": "decode", "to": "done", "label": "Ok", "variant": "emphasis" },
-    { "id": "e-net", "from": "fetch", "to": "network", "label": "reject", "role": "error" },
-    { "id": "e-http", "from": "status", "to": "httpstatus", "label": "non-2xx", "role": "error" },
-    { "id": "e-invalid", "from": "body", "to": "invalid", "label": "parse / decode", "role": "error" },
-    { "id": "e-final", "from": "invalid", "to": "done", "label": "Err", "role": "error" },
-    { "id": "e-retry-net", "from": "network", "to": "retry", "label": "Network / Timeout" },
-    { "id": "e-retry-http", "from": "httpstatus", "to": "retry", "label": "5xx / 429" },
-    { "id": "e-again", "from": "retry", "to": "fetch", "label": "attempt again", "role": "return" },
-    { "id": "e-giveup", "from": "retry", "to": "done", "label": "give up: last Err", "role": "error" }
+    {
+      "id": "e-call",
+      "from": "call",
+      "to": "fetch",
+      "label": "GET",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-fetch",
+      "from": "fetch",
+      "to": "status"
+    },
+    {
+      "id": "e-status",
+      "from": "status",
+      "to": "body",
+      "label": "2xx"
+    },
+    {
+      "id": "e-body",
+      "from": "body",
+      "to": "decode"
+    },
+    {
+      "id": "e-decode",
+      "from": "decode",
+      "to": "done",
+      "label": "Ok",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-net",
+      "from": "fetch",
+      "to": "network",
+      "label": "reject",
+      "role": "error"
+    },
+    {
+      "id": "e-http",
+      "from": "status",
+      "to": "httpstatus",
+      "label": "non-2xx",
+      "role": "error"
+    },
+    {
+      "id": "e-invalid",
+      "from": "body",
+      "to": "invalid",
+      "label": "parse / decode",
+      "role": "error"
+    },
+    {
+      "id": "e-final",
+      "from": "invalid",
+      "to": "done",
+      "label": "Err",
+      "role": "error"
+    },
+    {
+      "id": "e-retry-net",
+      "from": "network",
+      "to": "retry",
+      "label": "Network / Timeout"
+    },
+    {
+      "id": "e-retry-http",
+      "from": "httpstatus",
+      "to": "retry",
+      "label": "5xx / 429"
+    },
+    {
+      "id": "e-again",
+      "from": "retry",
+      "to": "fetch",
+      "label": "attempt again",
+      "role": "return"
+    },
+    {
+      "id": "e-giveup",
+      "from": "retry",
+      "to": "done",
+      "label": "give up: last Err",
+      "role": "error"
+    }
   ],
   "cards": [
     {

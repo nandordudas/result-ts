@@ -3,22 +3,32 @@
   "diagram_type": "sequence",
   "meta": {
     "title": "Transaction with await using: commit or roll back",
-    "subtitle": "examples/transfer.ts \u2014 Result.genAsync closes the body on the first Err",
-    "output": ".archify/sequence-transaction-20261205-154446/transaction.html",
+    "subtitle": "examples/transfer.ts — Result.genAsync closes the body on the first Err",
+    "output": ".archify/sequence-transaction-20261225-170724/transaction.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/nandordudas/result-ts.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "557cf49eea75afb42cba68ff8d5637f0e4a32286"
+      "revision": "6dd9916294872d18b72d2419547f4b6154926400"
     },
     "legend": {
       "entries": {
-        "emphasis": { "label": "main call" },
-        "security": { "label": "rollback" },
-        "dashed": { "label": "dispose" },
-        "return": { "label": "return value" },
-        "default": { "label": "call" }
+        "emphasis": {
+          "label": "main call"
+        },
+        "security": {
+          "label": "rollback"
+        },
+        "dashed": {
+          "label": "dispose"
+        },
+        "return": {
+          "label": "return value"
+        },
+        "default": {
+          "label": "call"
+        }
       }
     }
   },
@@ -28,7 +38,13 @@
       "type": "external",
       "label": "Caller",
       "sublabel": "await transfer(...)",
-      "sources": [{ "path": "examples/examples.test.ts", "line": 12, "end_line": 26 }]
+      "sources": [
+        {
+          "path": "examples/examples.test.ts",
+          "line": 12,
+          "end_line": 26
+        }
+      ]
     },
     {
       "id": "transfer",
@@ -36,14 +52,26 @@
       "label": "transfer()",
       "sublabel": "Result.genAsync body",
       "explanation": "Each yield* unwraps an Ok or ends the body with that Err; await using tx is disposed on every exit path.",
-      "sources": [{ "path": "examples/transfer.ts", "line": 66, "end_line": 80 }]
+      "sources": [
+        {
+          "path": "examples/transfer.ts",
+          "line": 68,
+          "end_line": 82
+        }
+      ]
     },
     {
       "id": "db",
       "type": "database",
       "label": "Db",
       "sublabel": "begin()",
-      "sources": [{ "path": "examples/transfer.ts", "line": 22, "end_line": 25 }]
+      "sources": [
+        {
+          "path": "examples/transfer.ts",
+          "line": 22,
+          "end_line": 25
+        }
+      ]
     },
     {
       "id": "tx",
@@ -51,12 +79,26 @@
       "label": "Tx",
       "sublabel": "AsyncDisposable",
       "explanation": "[Symbol.asyncDispose] rolls back unless commit() ran.",
-      "sources": [{ "path": "examples/transfer.ts", "line": 28, "end_line": 56 }]
+      "sources": [
+        {
+          "path": "examples/transfer.ts",
+          "line": 28,
+          "end_line": 56
+        }
+      ]
     }
   ],
   "segments": [
-    { "from": 140, "to": 386, "label": "Enough funds: commit" },
-    { "from": 406, "to": 622, "label": "Insufficient funds: roll back" }
+    {
+      "from": 140,
+      "to": 386,
+      "label": "Enough funds: commit"
+    },
+    {
+      "from": 406,
+      "to": 622,
+      "label": "Insufficient funds: roll back"
+    }
   ],
   "messages": [
     {
@@ -64,20 +106,40 @@
       "from": "caller",
       "to": "transfer",
       "y": 160,
-      "label": "transfer(alice, bob, 30)",
+      "label": "transfer(alice → bob, 30)",
       "variant": "emphasis"
     },
-    { "id": "begin-ok", "from": "transfer", "to": "db", "y": 190, "label": "await db.begin()" },
-    { "id": "tx-ok", "from": "db", "to": "transfer", "y": 220, "label": "tx (await using)", "variant": "return" },
+    {
+      "id": "begin-ok",
+      "from": "transfer",
+      "to": "db",
+      "y": 190,
+      "label": "await db.begin()"
+    },
+    {
+      "id": "tx-ok",
+      "from": "db",
+      "to": "transfer",
+      "y": 220,
+      "label": "tx (await using)",
+      "variant": "return"
+    },
     {
       "id": "reads-ok",
       "from": "transfer",
       "to": "tx",
       "y": 250,
-      "label": "yield* getAccount \u00d72",
-      "note": "each Ok is unwrapped"
+      "label": "read + setBalance ×2",
+      "note": "debit source, then destination"
     },
-    { "id": "commit", "from": "transfer", "to": "tx", "y": 306, "label": "commit()", "variant": "emphasis" },
+    {
+      "id": "commit",
+      "from": "transfer",
+      "to": "tx",
+      "y": 306,
+      "label": "commit()",
+      "variant": "emphasis"
+    },
     {
       "id": "dispose-ok",
       "from": "transfer",
@@ -86,30 +148,43 @@
       "label": "asyncDispose: no-op",
       "variant": "dashed"
     },
-    { "id": "done-ok", "from": "transfer", "to": "caller", "y": 366, "label": "Ok(receipt)", "variant": "return" },
+    {
+      "id": "done-ok",
+      "from": "transfer",
+      "to": "caller",
+      "y": 366,
+      "label": "Ok(receipt)",
+      "variant": "return"
+    },
     {
       "id": "call-err",
       "from": "caller",
       "to": "transfer",
       "y": 426,
-      "label": "transfer(alice, bob, 500)",
+      "label": "transfer(alice → bob, 500)",
       "variant": "emphasis"
     },
-    { "id": "begin-err", "from": "transfer", "to": "db", "y": 456, "label": "await db.begin()" },
+    {
+      "id": "begin-err",
+      "from": "transfer",
+      "to": "db",
+      "y": 456,
+      "label": "await db.begin()"
+    },
     {
       "id": "debit",
       "from": "transfer",
       "to": "tx",
       "y": 486,
-      "label": "yield* debit(src, 500)",
-      "note": "Err(InsufficientFunds): body stops"
+      "label": "yield* getAccount(alice)",
+      "note": "debit(): Err(InsufficientFunds)"
     },
     {
       "id": "rollback",
       "from": "transfer",
       "to": "tx",
       "y": 544,
-      "label": "close \u2192 asyncDispose",
+      "label": "close → asyncDispose",
       "variant": "security",
       "note": "not committed: rollback"
     },
@@ -123,10 +198,30 @@
     }
   ],
   "activations": [
-    { "participant": "transfer", "from": 160, "to": 366, "type": "backend" },
-    { "participant": "tx", "from": 220, "to": 336, "type": "backend" },
-    { "participant": "transfer", "from": 426, "to": 602, "type": "backend" },
-    { "participant": "tx", "from": 456, "to": 544, "type": "backend" }
+    {
+      "participant": "transfer",
+      "from": 160,
+      "to": 366,
+      "type": "backend"
+    },
+    {
+      "participant": "tx",
+      "from": 220,
+      "to": 336,
+      "type": "backend"
+    },
+    {
+      "participant": "transfer",
+      "from": 426,
+      "to": 602,
+      "type": "backend"
+    },
+    {
+      "participant": "tx",
+      "from": 456,
+      "to": 544,
+      "type": "backend"
+    }
   ],
   "cards": [
     {
