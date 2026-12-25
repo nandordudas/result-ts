@@ -340,30 +340,35 @@ export function matchTag<
   return dispatch(error, error.type, handlers)
 }
 
+/** What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`. */
+interface TagHelpers<Key extends PropertyKey> {
+  readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
+  readonly matchTag: <
+    E extends { readonly [P in Key]: PropertyKey },
+    H extends { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => unknown },
+  >(
+    error: E,
+    handlers: H,
+  ) => ReturnType<H[E[Key]]>
+  /** Function form of the `catchTag` method, reading `key` instead of `type`. */
+  readonly catchTag: <T, E, K extends TagOf<E, Key>, U, F = never>(
+    r: Result<T, E>,
+    tag: K,
+    f: (error: ByTag<E, K, Key>) => Result<U, F>,
+  ) => Result<T | U, Exclude<E, { readonly [P in Key]: K }> | F>
+}
+
 /**
  * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
  * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
  */
-export function taggedBy<const Key extends PropertyKey>(key: Key) {
+export function taggedBy<const Key extends PropertyKey>(key: Key): TagHelpers<Key> {
+  // Parameter types come from TagHelpers: repeating its generics here would not be assignable to it.
   return {
-    isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K): value is ByTag<E, K, Key> => hasTag(key, value, tag),
-    matchTag: <
-      E extends { readonly [P in Key]: PropertyKey },
-      H extends { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => unknown },
-    >(
-      error: E,
-      handlers: H,
-    ): ReturnType<H[E[Key]]> => dispatch(error, error[key], handlers),
-    /** Function form of the `catchTag` method, reading `key` instead of `type`. */
-    catchTag: <T, E, K extends TagOf<E, Key>, U, F = never>(
-      r: Result<T, E>,
-      tag: K,
-      f: (error: ByTag<E, K, Key>) => Result<U, F>,
-    ): Result<T | U, Exclude<E, { readonly [P in Key]: K }> | F> =>
-      !r.ok && hasTag(key, r.error, tag)
-        ? f(r.error as ByTag<E, K, Key>)
-        : (r as Result<T, Exclude<E, { readonly [P in Key]: K }>>),
-  } as const
+    isTagged: ((value, tag) => hasTag(key, value, tag)) as TagHelpers<Key>['isTagged'],
+    matchTag: (error, handlers) => dispatch(error, error[key], handlers),
+    catchTag: (r, tag, f) => (!r.ok && hasTag(key, r.error, tag) ? f(r.error as never) : (r as never)),
+  }
 }
 
 // ---------- interop with throwing code ----------
