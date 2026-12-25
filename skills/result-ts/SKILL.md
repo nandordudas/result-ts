@@ -17,7 +17,7 @@ Reach for the references when the task needs them:
 
 - [references/api.md](references/api.md): every export with its signature. Read before using a method you have not used in this session.
 - [references/migration.md](references/migration.md): converting existing throwing or promise-rejecting code.
-- [references/recipes.md](references/recipes.md): HTTP, database transactions (Drizzle, `await using`), files, Zod / Valibot, Web Workers, React, Vue, jQuery.
+- [references/recipes.md](references/recipes.md): HTTP, database transactions (Drizzle, Kysely, `await using`), files, Zod / Valibot, Web Workers, React, Vue, jQuery.
 
 ## Writing a function that can fail
 

@@ -29,7 +29,7 @@ The npm route keeps the skill in sync with the installed library version.
 | `SKILL.md`                | whenever the agent works with Results | expected failure vs. defect; writing and handling Results; boundaries; review checklist; gotchas |
 | `references/api.md`       | before using an unfamiliar method     | every export with its behavior                                                                   |
 | `references/migration.md` | when converting `try` / `catch` code  | edge-first migration steps, before → after, common mistakes                                      |
-| `references/recipes.md`   | for a matching task                   | HTTP, validation, Drizzle, files, workers, React, Vue, jQuery                                    |
+| `references/recipes.md`   | for a matching task                   | HTTP, validation, Drizzle, Kysely, files, workers, React, Vue, jQuery                            |
 
 ## Using it
 

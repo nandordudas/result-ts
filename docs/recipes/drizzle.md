@@ -16,7 +16,7 @@
 Every check inside the body is a typed failure. Writes made before an `Err` are rolled back by the database, not by hand.
 
 ::: tip Same pattern for other drivers
-The bridge only relies on "throw inside the callback → rollback". Prisma's `$transaction`, Kysely's `transaction().execute` and `node-postgres` with `BEGIN` / `ROLLBACK` work the same way. For a hand-written transaction object, see the [`await using` recipe](./transaction).
+The bridge only relies on "throw inside the callback → rollback". Prisma's `$transaction`, Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)) and `node-postgres` with `BEGIN` / `ROLLBACK` work the same way. For a hand-written transaction object, see the [`await using` recipe](./transaction).
 :::
 
 ## Source

@@ -23,6 +23,7 @@ Sync helpers: Zod `schema.safeParse(input)`, Valibot `v.safeParse(schema, input)
 ## Database transactions
 
 - **Drizzle** (`examples/drizzle.ts`, docs `/recipes/drizzle`): `inTransaction(db, tx => Result.genAsync(…))`. Ok commits; on Err, remember it, call `tx.rollback()` (throws inside Drizzle), return the remembered Err; a thrown driver error becomes `{ type: 'Database', cause }`. The same bridge works for Prisma `$transaction` and Kysely.
+- **Kysely** (`examples/kysely.ts`, docs `/recipes/kysely`): the same `inTransaction(db, trx => …)`, but there is no `trx.rollback()`: remember the Err, then `return result.unwrap()` inside `db.transaction().execute(…)`; the throw rolls back. Never `await using` a `startTransaction()` transaction: disposing it throws.
 - **Own transaction object** (`examples/transfer.ts`, docs `/recipes/transaction`): implement `[Symbol.asyncDispose]` as "roll back unless committed" and `await using tx = await db.begin()` inside `Result.genAsync`; call `commit()` as the last step.
 
 ## Files: `examples/files.ts`, docs `/recipes/files`

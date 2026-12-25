@@ -113,6 +113,7 @@ function navigation() {
             { text: 'Config file loading', link: '/recipes/config' },
             { text: 'Transactions with await using', link: '/recipes/transaction' },
             { text: 'Drizzle transactions', link: '/recipes/drizzle' },
+            { text: 'Kysely transactions', link: '/recipes/kysely' },
             { text: 'Worker threads (Node)', link: '/recipes/workers' },
           ],
         },

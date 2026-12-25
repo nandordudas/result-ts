@@ -95,6 +95,7 @@
     "fast-check": "^4.11.0",
     "happy-dom": "^21.0.4",
     "jquery": "^4.1.0",
+    "kysely": "^0.29.10",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

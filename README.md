@@ -80,7 +80,7 @@ const message = r.match({
 })
 ```
 
-Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http), small ones in [everyday examples](https://nandordudas.github.io/result-ts/guide/everyday); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
+Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, Kysely, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http), small ones in [everyday examples](https://nandordudas.github.io/result-ts/guide/everyday); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
 
 ## Agent skill
 
