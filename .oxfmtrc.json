@@ -3,6 +3,7 @@
   "printWidth": 120,
   "sortImports": {},
   "ignorePatterns": [
+    ".claude/**",
     "dist/**",
     "coverage/**",
     "pnpm-lock.yaml",
