@@ -573,11 +573,11 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   async unwrap(): Promise<T> {
     return this.then(r => r.unwrap())
   }
-  async unwrapOr<U>(fallback: U): Promise<T | U> {
-    return this.then(r => r.unwrapOr(fallback))
+  async unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
+    return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>
   }
-  async unwrapOrElse<U>(f: (error: E) => U): Promise<T | U> {
-    return this.then(r => r.unwrapOrElse(f))
+  async unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
+    return this.then(r => r.unwrapOrElse(f)) as Promise<T | Awaited<U>>
   }
 }
 

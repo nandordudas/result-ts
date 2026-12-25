@@ -159,6 +159,11 @@ const rpChained = rp.andThen(async n => (n > 0 ? ok(n) : err({ type: 'Negative' 
 expectType<Equal<typeof rpChained, ResultPromise<number, DomainError | { readonly type: 'Negative' }>>>(true)
 const rpRecovered = rp.catchTag('NotFound', () => ok('none'))
 expectType<Equal<typeof rpRecovered, ResultPromise<number | string, { type: 'Conflict'; version: number }>>>(true)
+// an async fallback is awaited, so its Promise does not show up in the value type
+const rpFallback = rp.unwrapOrElse(async () => 'none')
+expectType<Equal<typeof rpFallback, Promise<number | string>>>(true)
+const rpFallbackValue = rp.unwrapOr(Promise.resolve('none'))
+expectType<Equal<typeof rpFallbackValue, Promise<number | string>>>(true)
 const rpMatched = rp.match({ ok: n => n, err: e => e.type })
 expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
 // @ts-expect-error: unknown tag
