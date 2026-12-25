@@ -12,6 +12,7 @@ pnpm check   # lint (oxfmt --check + oxlint) → typecheck → build (+ size bud
 pnpm bench          # vitest benchmarks (bench/)
 pnpm test:install   # install the published package with npm and pnpm, check ESM, require(), types, provenance
 pnpm deps           # list outdated dependencies, majors included (taze)
+pnpm spell:add foo  # add words to the shared spell-check dictionary (cspell.json)
 pnpm deps:update    # choose updates interactively, write the catalogs in pnpm-workspace.yaml, install
 ```
 

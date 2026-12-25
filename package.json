@@ -49,6 +49,7 @@
     "lint": "oxfmt --check && oxlint --deny-warnings",
     "lint:fix": "oxfmt && oxlint --fix",
     "fmt": "oxfmt",
+    "spell:add": "node scripts/spell-add.ts",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run lint:pkg && pnpm run test",
