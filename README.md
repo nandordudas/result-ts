@@ -1,6 +1,7 @@
 # result-ts
 
 [![npm](https://img.shields.io/npm/v/@nandordudas/result-ts?color=10b981)](https://www.npmjs.com/package/@nandordudas/result-ts)
+[![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@nandordudas/result-ts?label=npmx.dev&color=10b981)](https://npmx.dev/package/@nandordudas/result-ts)
 [![Unit Test](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml/badge.svg)](https://github.com/nandordudas/result-ts/actions/workflows/unit-test.yml)
 [![bundle size](https://img.shields.io/bundlejs/size/@nandordudas/result-ts)](https://bundlejs.com/?q=@nandordudas/result-ts)
 [![license](https://img.shields.io/github/license/nandordudas/result-ts)](./LICENSE)
