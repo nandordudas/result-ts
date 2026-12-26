@@ -1,3 +1,7 @@
+---
+description: 'Kysely transactions that commit on Ok and roll back on Err, with the Err as a typed value.'
+---
+
 # Kysely transactions
 
 [Kysely](https://kysely.dev) rolls a transaction back when the callback of `transaction().execute()` throws. `inTransaction` bridges that to Results: **Ok commits, Err rolls back**, and the caller gets the `Err` as a typed value instead of an exception.

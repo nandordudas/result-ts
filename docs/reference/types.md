@@ -1,3 +1,7 @@
+---
+description: 'Read success, error and tag types from your functions with OkOf, ErrOf, TagOf and ByTag.'
+---
+
 # Type utilities
 
 ## `OkOf` / `ErrOf`

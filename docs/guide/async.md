@@ -1,3 +1,7 @@
+---
+description: 'Chain async steps with ResultPromise instead of an await per step, start from a sync Result, and choose between a chain and a generator.'
+---
+
 # Async chaining
 
 A function that returns `AsyncResult<T, E>` gives you a `Promise<Result<T, E>>`. Chaining two of them needs an `await` per step:

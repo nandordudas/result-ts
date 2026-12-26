@@ -1,3 +1,7 @@
+---
+description: 'Turn a Result into a response, a view or a log line: match, early return, fallbacks, and when unwrap is right.'
+---
+
 # Handling results
 
 At some point a `Result` has to become something else: a response, a rendered view, a log line. Pick the tool that matches the place.

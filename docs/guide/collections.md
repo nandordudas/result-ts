@@ -1,3 +1,7 @@
+---
+description: 'Turn many results into one with Result.all: tuples, iterables and records keep their shape, and the first Err wins.'
+---
+
 # Collections
 
 `Result.all` turns many results into one. The first `Err` wins; otherwise you get every value, **in the shape of the input**.

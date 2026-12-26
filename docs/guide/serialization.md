@@ -1,3 +1,7 @@
+---
+description: 'Send results over JSON, workers and postMessage, rebuild them safely, and keep internal errors away from clients.'
+---
+
 # Serialization
 
 `Ok` and `Err` are class instances. Structured clone (workers, `postMessage`, `BroadcastChannel`), `JSON.stringify` and network transport keep the **data** but lose the **methods** - so convert explicitly at the boundary.

@@ -1,3 +1,7 @@
+---
+description: 'Turn Zod and Valibot results into a Result with one tagged error type.'
+---
+
 # Validation: Zod & Valibot
 
 Schema libraries already return success-or-issues objects (`safeParse`). An adapter turns that into a `Result` with one tagged error type, so validation composes with everything else.

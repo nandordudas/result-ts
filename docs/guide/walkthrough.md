@@ -1,3 +1,7 @@
+---
+description: 'Step through how a throwing call becomes a Result, with code that runs in your browser.'
+---
+
 # Visual walkthrough
 
 How a throwing call becomes a `Result`, and what the `Result` gives you that the raw value did not. Pick an input, then step through with **Next** or the arrow keys, or press **Play**. The output box shows what the library returns for that input: it runs in your browser.

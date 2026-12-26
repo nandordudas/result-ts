@@ -1,3 +1,7 @@
+---
+description: 'Get typed errors from $.ajax with Result.fromAsync, without rewriting a legacy HTTP layer.'
+---
+
 # jQuery
 
 jQuery's `$.ajax` returns a jqXHR, which is promise-like. `Result.fromAsync` accepts it directly, so legacy code gets typed errors without rewriting its HTTP layer.

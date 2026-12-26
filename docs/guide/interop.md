@@ -1,3 +1,7 @@
+---
+description: 'Wrap code that throws or rejects once, at the edge: Result.try, fromAsync, wrap and wrapAsync, with typed errors.'
+---
+
 # Wrapping throwing code
 
 Most APIs throw or reject. Convert them **once, at the edge**, and map the unknown thrown value to a tagged error.

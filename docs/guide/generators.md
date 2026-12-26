@@ -1,3 +1,7 @@
+---
+description: 'Write dependent steps as straight-line code with Result.gen and Result.genAsync: yield* unwraps an Ok and stops at the first Err.'
+---
+
 # Generators (do-notation)
 
 Real operations have several steps that each can fail. With combinators the nesting grows with every dependent step:

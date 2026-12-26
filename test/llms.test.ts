@@ -25,6 +25,11 @@ describe('llms.txt', () => {
     expect(files.size).toBe(links.length + 2)
   })
 
+  it('describes every page in the index', () => {
+    const links = files.get('llms.txt')!.match(/^- .+$/gm)!
+    expect(links.filter(link => !/\.md\): \S/.test(link))).toEqual([])
+  })
+
   it('leaves no VitePress-only syntax behind', () => {
     const prose = full.replace(/^```[\s\S]+?^```$/gm, '')
     expect(prose).not.toMatch(/^<<<|^<script|^<[A-Z]|^:::|\{#[\w-]+\}/m)

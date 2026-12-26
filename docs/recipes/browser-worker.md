@@ -1,3 +1,7 @@
+---
+description: 'Run heavy work in a Web Worker and get typed errors back, with timeouts and cleanup.'
+---
+
 # Web Workers
 
 Move heavy work (image resizing, parsing, crypto) off the main thread and keep typed errors. The worker returns a Result; the client gets a Result back, with timeouts and cleanup handled.

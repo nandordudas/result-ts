@@ -1,3 +1,7 @@
+---
+description: 'A fetch wrapper with a tagged error for every failure mode, and a retry that repeats only what is transient.'
+---
+
 # HTTP client
 
 A `fetch` wrapper where every failure mode is a tagged error in the signature: network, timeout, caller abort, HTTP status, invalid JSON, and decoding. A generic `withRetry` retries only what is transient.

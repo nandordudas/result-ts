@@ -1,3 +1,7 @@
+---
+description: 'Why put failures in the return type: what exceptions hide, expected failures versus defects, and when not to use a Result.'
+---
+
 # Why Result?
 
 TypeScript tracks almost everything about a function - except how it fails. `throw` is invisible in the signature, so every caller has to read the implementation (and everything it calls) to know what can go wrong.

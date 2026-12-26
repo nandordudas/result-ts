@@ -1,3 +1,7 @@
+---
+description: 'What a Result costs at runtime and what you get for it, measured against throwing code.'
+---
+
 # Cost vs. benefit
 
 What does a Result cost at runtime, and what do you get for it? All numbers below are **measured** in this repository (`pnpm bench`, Node 26, Apple Silicon); run them on your hardware for your own figures. Ratios are stable across machines; absolute nanoseconds are not.

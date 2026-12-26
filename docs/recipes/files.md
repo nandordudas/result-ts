@@ -1,3 +1,7 @@
+---
+description: 'Map Node file system error codes to tagged errors and build safe file operations on top.'
+---
+
 # File management
 
 Node's fs APIs throw errors identified by `code` strings. This recipe maps them to tagged errors once, then builds safe operations on top.

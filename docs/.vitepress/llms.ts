@@ -32,13 +32,15 @@ export function llmsFiles({ title, description, url, srcDir, sidebar }: Options)
   for (const { text, items } of Object.values(sidebar).flat()) {
     index += `\n## ${text}\n\n`
     for (const item of items) {
-      const page = toMarkdown(readText(join(srcDir, `${item.link}.md`)), {
+      const source = readText(join(srcDir, `${item.link}.md`))
+      const summary = /^---\n[\s\S]*?^description: '(.+)'$/m.exec(source)?.[1]
+      const page = toMarkdown(source, {
         srcDir,
         siteUrl: url,
         link: item.link,
       })
       files.set(`${item.link.slice(1)}.md`, page)
-      index += `- [${item.text}](${url}${item.link}.md)\n`
+      index += `- [${item.text}](${url}${item.link}.md)${summary ? `: ${summary}` : ''}\n`
       full += `\n---\n\nSource: ${url}${item.link}\n\n${page}`
     }
   }

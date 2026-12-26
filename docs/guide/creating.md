@@ -1,3 +1,7 @@
+---
+description: 'Create results with ok and err, keep literal types, and annotate the return type of functions that can fail.'
+---
+
 # Creating results
 
 ## `ok` and `err`

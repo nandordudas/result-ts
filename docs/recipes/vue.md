@@ -1,3 +1,7 @@
+---
+description: 'A Vue composable that runs an AsyncResult function and never shows a stale response.'
+---
+
 # Vue
 
 A composable that runs any `AsyncResult` function and exposes its state reactively. Responses from superseded runs are dropped, so quick successive calls never show stale data.

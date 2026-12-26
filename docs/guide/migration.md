@@ -1,3 +1,7 @@
+---
+description: 'Move from try / catch to Result one call path at a time, without breaking the callers that have not moved yet.'
+---
+
 # Migrating from try / catch
 
 Convert **one call path at a time, starting at the edges**. Every step compiles and keeps the behavior that unmigrated callers rely on, so the migration can stop or pause anywhere.

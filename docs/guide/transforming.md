@@ -1,3 +1,7 @@
+---
+description: 'Transform and chain results without narrowing first: map, mapErr, andThen, orElse, catchTag and inspect.'
+---
+
 # Transforming
 
 Every method exists on both `Ok` and `Err`, with identical signatures - you can call them on a `Result` without narrowing first. Results are immutable: nothing is mutated, and a result that passes through unchanged is returned as the same instance, not copied.

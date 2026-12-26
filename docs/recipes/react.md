@@ -1,3 +1,7 @@
+---
+description: 'A React hook that loads an AsyncResult and aborts the previous request when its inputs change.'
+---
+
 # React
 
 A hook that loads an `AsyncResult` for the current inputs. When the inputs change (or the component unmounts), the previous request is **aborted** through its `AbortSignal`, so a slow old response can never overwrite newer state.

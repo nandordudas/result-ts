@@ -1,3 +1,7 @@
+---
+description: 'Install result-ts, return your first Result and handle both cases.'
+---
+
 # Getting started
 
 ## Install

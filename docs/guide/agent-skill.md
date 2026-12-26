@@ -1,3 +1,7 @@
+---
+description: 'Install the result-ts agent skill, so Claude Code, Cursor, Codex and other coding agents apply the library the way these docs describe.'
+---
+
 # AI agent skill
 
 result-ts ships an **agent skill**: instructions that teach coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot, …) to apply the library the way this documentation describes. It covers when to return `err` vs. throw, tagged error design, `Result.gen` and resource cleanup, boundaries, and a review checklist. On demand, it also loads an API sheet, a migration guide for throwing code, and the recipes.

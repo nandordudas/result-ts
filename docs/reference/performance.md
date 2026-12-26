@@ -1,3 +1,7 @@
+---
+description: 'Benchmarks and bundle sizes of result-ts, and what a bundler keeps.'
+---
+
 # Performance
 
 For the trade-off in a realistic handler, see [Cost vs. benefit](./cost-benefit).

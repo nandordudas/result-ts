@@ -8,6 +8,8 @@ const repo = 'https://github.com/nandordudas/result-ts'
 
 const npm = 'https://www.npmjs.com/package/@nandordudas/result-ts'
 
+const site = 'https://nandordudas.github.io/result-ts'
+
 const hungarianRedirect =
   "if (location.pathname.startsWith('/result-ts/hu/')) location.replace(location.pathname.replace('/hu/', '/') + location.hash)"
 
@@ -26,17 +28,25 @@ export default defineConfig({
   lastUpdated: true,
   // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
   // server-side redirects, so its 404 page sends /hu/... to the English page.
-  transformHead: ({ page }) => (page === '404.md' ? [['script', {}, hungarianRedirect]] : []),
-  buildEnd({ outDir, srcDir, site }) {
-    const { title, description } = site
-    const url = 'https://nandordudas.github.io/result-ts'
-    writeLlmsFiles(outDir, { title, description, url, srcDir, sidebar: navigation().sidebar })
+  // Every other page names its canonical URL and gets its own link preview.
+  transformHead({ page, pageData, title, description }) {
+    if (page === '404.md') return [['script', {}, hungarianRedirect]]
+    const url = `${site}/${pageData.relativePath.replace(/(?:^index)?\.md$/, '')}`
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+    ]
+  },
+  sitemap: { hostname: `${site}/` },
+  buildEnd({ outDir, srcDir, site: { title, description } }) {
+    writeLlmsFiles(outDir, { title, description, url: site, srcDir, sidebar: navigation().sidebar })
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-ts/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#10b981' }],
-    ['meta', { property: 'og:title', content: 'result-ts' }],
-    ['meta', { property: 'og:description', content: 'Typed Result<T, E> for TypeScript' }],
+    ['meta', { property: 'og:site_name', content: 'result-ts' }],
   ],
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },

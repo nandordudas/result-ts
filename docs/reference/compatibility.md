@@ -1,3 +1,7 @@
+---
+description: 'Supported runtimes, browsers and TypeScript versions, the package format, and what semantic versioning covers.'
+---
+
 # Compatibility
 
 ## Runtimes

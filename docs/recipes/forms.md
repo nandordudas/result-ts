@@ -1,3 +1,7 @@
+---
+description: 'A layered signup flow, validation to service to HTTP controller, that maps every error to a status code.'
+---
+
 # Form validation & controllers
 
 A layered signup flow: **validation → service → HTTP controller**, with each layer adding its own failure modes and the controller mapping every variant to a status code.

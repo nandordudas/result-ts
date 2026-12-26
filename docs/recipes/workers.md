@@ -1,3 +1,7 @@
+---
+description: 'Send results across a Node worker thread and rebuild them on the other side.'
+---
+
 # Worker threads
 
 Results across a thread boundary. Class instances do not survive structured clone, so the worker sends `toJSON()` and the client validates with `Result.isJSON` before `Result.fromJSON`.

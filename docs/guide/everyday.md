@@ -1,3 +1,7 @@
+---
+description: 'Short, tested examples for everyday cases: query parameters, lookups, saved settings, environment variables, dates and fetch.'
+---
+
 # Everyday examples
 
 Small, self-contained cases you meet every week. Each one is a few lines, typechecked and run with the docs.

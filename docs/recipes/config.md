@@ -1,3 +1,7 @@
+---
+description: 'Read, parse and validate a JSON config file with one tagged error per failure mode.'
+---
+
 # Config file loading
 
 Read a JSON config file, parse it and validate it, with one tagged error per failure mode: the file cannot be read, the JSON is broken, or a field is wrong. The file handle is closed on every path.

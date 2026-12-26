@@ -1,3 +1,7 @@
+---
+description: 'Assert and guard results: assertOk and assertErr, instanceof across package copies, comparing results in tests, and custom error messages.'
+---
+
 # Assertions & guards
 
 ## `assertOk` / `assertErr`

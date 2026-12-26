@@ -1,3 +1,7 @@
+---
+description: 'Model failures as a union of plain tagged objects and handle them exhaustively with matchTag, catchTag and taggedBy.'
+---
+
 # Tagged errors
 
 A **tagged error** is a plain object whose `type` field is a string literal. A union of them describes every way an operation can fail:

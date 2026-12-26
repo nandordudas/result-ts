@@ -1,3 +1,7 @@
+---
+description: 'A money transfer that rolls back on any Err, with await using and Result.genAsync.'
+---
+
 # Database transaction
 
 A money transfer inside a transaction. `await using` plus `Result.genAsync` means **any** `Err` rolls back automatically; only the happy path reaches `commit()`.

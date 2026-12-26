@@ -1,3 +1,7 @@
+---
+description: 'Every export of result-ts: constructors, methods, the Result namespace, ResultPromise, taggedBy and types, with the version each was added in.'
+---
+
 # API
 
 ```ts
