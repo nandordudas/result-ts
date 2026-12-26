@@ -4,7 +4,7 @@
 import { ShikiMagicMove } from '@shikijs/magic-move/vue'
 import type { HighlighterCore } from 'shiki/core'
 import { useData } from 'vitepress'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 
 import type { Mode, Step } from './story.ts'
 import { before, groups, inputs, kindOf, stories, tools } from './story.ts'
@@ -57,9 +57,10 @@ watch(
 const kind = computed(() => (output.value === t.pending ? 'pending' : kindOf(output.value)))
 const code = computed(() => step.value.code.replace('{{out}}', output.value))
 
-// Highlighter: created once, in the browser only.
+// Highlighter: created once, in the browser only. Shiki instances are not garbage-collected: dispose it.
 const highlighter = shallowRef<HighlighterCore>()
 const reduced = ref(false)
+let unmounted = false
 onMounted(async () => {
   reduced.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Fine-grained shiki: one language, two themes, the JS regex engine (no WASM download).
@@ -67,11 +68,17 @@ onMounted(async () => {
     import('shiki/core'),
     import('shiki/engine/javascript'),
   ])
-  highlighter.value = await createHighlighterCore({
+  const created = await createHighlighterCore({
     themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
     langs: [import('shiki/langs/typescript.mjs')],
     engine: createJavaScriptRegexEngine(),
   })
+  if (unmounted) created.dispose() // left the page while it was loading
+  else highlighter.value = created
+})
+onUnmounted(() => {
+  unmounted = true
+  highlighter.value?.dispose()
 })
 const options = computed(() => ({
   duration: reduced.value ? 0 : 750,
