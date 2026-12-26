@@ -23,9 +23,8 @@ export const matchTag = (tag: string): string => `matchTag: no handler for ${tag
 /** `fromJSON` on a value of another shape. */
 export const fromJSON: string = 'Result.fromJSON: expected { ok: true, value } or { ok: false, error }'
 
-/** `gen` / `genAsync` when the body yields again during cleanup. */
-export const gen: string =
-  'Result.gen: the generator yielded again while closing (yield* inside finally?); cleanup did not finish'
+/** `gen` / `genAsync` when the body stops early and a `finally` block uses `yield*` on another `Err`. */
+export const gen: string = 'Result.gen: yield* on an Err inside a finally block; the rest of that block was skipped'
 
 /** The `Error` that `Result.try` and `fromAsync` make of a thrown value without a text of its own, e.g. `Object.create(null)`. */
 export const nonError: string = 'Non-Error value thrown'

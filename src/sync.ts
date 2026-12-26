@@ -197,7 +197,8 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  * On early exit the generator is closed with `return()`, so `finally` blocks run and every
  * `using` declaration in it is disposed (in reverse order) before `gen` returns.
  * Exceptions thrown by the body are not caught: they are defects, not Errs.
- * Do not `yield*` inside `finally`: cleanup would be suspended, so `gen` throws instead.
+ * Do not `yield*` an Err inside `finally`: a cleanup cannot stop halfway, so `gen` throws there.
+ * After a `return` or a throw in the body it cannot tell, and that Err replaces the outcome.
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,
@@ -205,6 +206,9 @@ export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   const it = body()
   const step = it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!it.return(undefined as never).done) throw new Error(textFor('gen'), { cause: step.value.error })
-  return step.value as Err<OkOf<R>, ErrOf<Y>>
+  if (it.return(undefined as never).done) return step.value as Err<OkOf<R>, ErrOf<Y>>
+  // A `finally` block has yielded. Throw at that place first: the cleanup around it runs only when the body goes on.
+  const defect = new Error(textFor('gen'), { cause: step.value.error })
+  it.throw(defect)
+  throw defect
 }

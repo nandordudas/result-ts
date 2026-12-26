@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
 
 import { raise, thrownBy } from '../test/throwing.ts'
-import type { Result } from './result.ts'
+import type { Err, Result } from './result.ts'
 import {
   all,
   assertErr,
@@ -480,19 +480,79 @@ describe('gen', () => {
     expect(result).toStrictEqual(ok(100_000))
   })
 
-  it('throws when a finally block uses yield* on another Err, with the first error as cause', () => {
+  describe('with a yield* on another Err inside finally', () => {
     const first = { code: 'first' }
-    const thrown = thrownBy(() =>
-      gen(function* () {
-        try {
-          yield* err(first)
-          return ok(1)
-        } finally {
-          yield* err('second')
-        }
-      }),
-    )
-    expect(thrown).toStrictEqual(new Error('result-ts:gen', { cause: first }))
-    expect(thrown.cause).toBe(first)
+    const defect = new Error('result-ts:gen', { cause: first })
+
+    it('throws at that line, with the first error as cause, and still runs the cleanup around it', () => {
+      const log: string[] = []
+      const thrown = thrownBy(() =>
+        gen(function* () {
+          using _a = resource('a', log)
+          try {
+            try {
+              yield* err(first)
+              return ok(1)
+            } finally {
+              yield* err('second')
+              log.push('rest of the block')
+            }
+          } finally {
+            log.push('outer finally')
+          }
+        }),
+      )
+      expect(thrown).toStrictEqual(defect)
+      expect(thrown.cause).toBe(first)
+      expect(log).toStrictEqual(['outer finally', 'dispose a'])
+    })
+
+    it.each([
+      {
+        title: 'the body catches it',
+        *body(this: void) {
+          try {
+            yield* err(first)
+            return ok(1)
+          } finally {
+            // oxlint-disable-next-line no-empty -- the case under test
+            try {
+              yield* err('second')
+            } catch {}
+          }
+        },
+      },
+      {
+        title: 'the body goes on forever',
+        *body(this: void) {
+          while (true) {
+            try {
+              yield* err(first)
+            } finally {
+              // oxlint-disable-next-line no-unsafe-finally -- the case under test
+              continue
+            }
+          }
+        },
+      },
+    ])('throws even if $title', ({ body }) => {
+      expect(thrownBy(() => gen<Err<never, unknown>, Result<number, never>>(body))).toStrictEqual(defect)
+    })
+
+    it('throws both errors when a disposer throws too', () => {
+      const broken = new Error('disposer')
+      const thrown = thrownBy(() =>
+        gen(function* () {
+          using _a = { [Symbol.dispose]: raise(broken) }
+          try {
+            yield* err(first)
+            return ok(1)
+          } finally {
+            yield* err('second')
+          }
+        }),
+      )
+      expect(thrown).toMatchObject({ name: 'SuppressedError', error: broken, suppressed: defect })
+    })
   })
 })

@@ -70,7 +70,7 @@ When reviewing code that uses the library, check each item:
 
 ## Gotchas
 
-- `yield*` inside a `finally` block of a `gen` body makes `gen` throw (cleanup cannot be suspended). Put cleanup in `using` declarations.
+- `yield*` on an `Err` inside a `finally` block of a `gen` body makes `gen` throw (a cleanup cannot stop halfway) or, after a `return` or a `throw` in the body, silently replaces the outcome. Put cleanup in `using` declarations.
 - Overloaded or generic functions passed to `Result.wrap` keep only their last overload. Wrap a typed arrow: `Result.wrap((text: string): unknown => JSON.parse(text))`.
 - An error whose message is a key, such as `result-ts:unwrap`, comes from the library: the key names the call, `cause` has the payload. Texts are opt-in ([references/api.md](references/api.md), Error messages).
 - Assertion functions narrow only when called by name (`assertOk(r)`); through an untyped object they are TS2775.

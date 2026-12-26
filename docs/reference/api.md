@@ -93,7 +93,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 
 The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0).
 
-`gen` / `genAsync` throw an `Error` (not an `Err`) when the body `yield*`s inside a `finally` block while being closed: a bug in the calling code. The error that ended the body is in `cause`.
+`gen` / `genAsync` throw an `Error` (not an `Err`) when a `finally` block uses `yield*` on an `Err` while the body is being closed: a bug in the calling code. The error that ended the body is in `cause`.
 
 ## `ResultPromise`
 

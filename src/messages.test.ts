@@ -56,7 +56,7 @@ const errors = {
       }),
     type: Error,
     cause: 'x',
-    text: 'Result.gen: the generator yielded again while closing (yield* inside finally?); cleanup did not finish',
+    text: 'Result.gen: yield* on an Err inside a finally block; the rest of that block was skipped',
   },
   nonError: {
     // Not thrown but returned by tryCatch: thrown here to fit the table.

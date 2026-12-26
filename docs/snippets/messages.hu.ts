@@ -9,7 +9,7 @@ export default defineMessages({
   assertErr: 'Err helyett Ok érkezett',
   matchTag: tag => `matchTag: nincs kezelő ehhez: ${tag}`,
   fromJSON: 'Result.fromJSON: { ok: true, value } vagy { ok: false, error } kell',
-  gen: 'Result.gen: újabb yield* lezárás közben, talán egy finally blokkban; a takarítás félbemaradt',
+  gen: 'Result.gen: yield* egy Err-en a finally blokkban; a blokk többi része kimaradt',
   nonError: 'A dobott érték nem Error',
 })
 // #endregion hu

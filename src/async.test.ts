@@ -5,7 +5,7 @@ import type { Mock } from 'vitest'
 import { describe, expect, it, vi } from 'vitest'
 
 import { raise } from '../test/throwing.ts'
-import type { AsyncResult, Result } from './result.ts'
+import type { AsyncResult, Err, Result } from './result.ts'
 import { err, fromAsync, genAsync, ok, ResultPromise, UnwrapError, wrapAsync } from './result.ts'
 
 const boom = new Error('boom')
@@ -201,18 +201,58 @@ describe('genAsync', () => {
     await expect(genAsync(body)).rejects.toBe(boom)
   })
 
-  it('rejects when a `finally` block uses `yield*` on another Err, with the first error as cause', async () => {
+  describe('with a `yield*` on another Err inside `finally`', () => {
     const first = { step: 1 }
-    const thrown = await genAsync(async function* () {
-      try {
-        yield* err(first)
-      } finally {
-        yield* err('second')
-      }
-      return ok(0)
-    }).catch((error: unknown) => error as Error)
-    expect(thrown).toStrictEqual(new Error('result-ts:gen', { cause: first }))
-    expect((thrown as Error).cause).toBe(first)
+    const defect = new Error('result-ts:gen', { cause: first })
+
+    it('rejects, with the first error as cause, after the cleanup around it has finished', async () => {
+      const log: string[] = []
+      const thrown = await genAsync(async function* () {
+        await using _resource = { [Symbol.asyncDispose]: () => slowly(() => log.push('disposed')) }
+        try {
+          yield* err(first)
+        } finally {
+          yield* err('second')
+          log.push('rest of the block')
+        }
+        return ok(0)
+      }).catch((error: unknown) => error as Error)
+      expect(thrown).toStrictEqual(defect)
+      expect((thrown as Error).cause).toBe(first)
+      expect(log).toStrictEqual(['disposed'])
+    })
+
+    it.each([
+      {
+        title: 'the body catches it',
+        async *body(this: void) {
+          try {
+            yield* err(first)
+            return ok(0)
+          } finally {
+            // oxlint-disable-next-line no-empty -- the case under test
+            try {
+              yield* err('second')
+            } catch {}
+          }
+        },
+      },
+      {
+        title: 'the body goes on forever',
+        async *body(this: void) {
+          while (true) {
+            try {
+              yield* err(first)
+            } finally {
+              // oxlint-disable-next-line no-unsafe-finally -- the case under test
+              continue
+            }
+          }
+        },
+      },
+    ])('rejects even if $title', async ({ body }) => {
+      await expect(genAsync<Err<never, unknown>, Result<number, never>>(body)).rejects.toStrictEqual(defect)
+    })
   })
 
   it('keeps simultaneous runs of one body apart', async () => {

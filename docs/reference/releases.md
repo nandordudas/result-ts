@@ -41,6 +41,7 @@ New:
 
 Fixes:
 
+- A `yield*` on an `Err` inside `finally` no longer cancels the cleanup around it: the other `finally` blocks and `using` declarations run before `Result.gen` or `Result.genAsync` throws.
 - `Result.all([ok(1), err('a')])` infers `Result<[number, never], 'a'>`. It used to infer `Result<[number, unknown], unknown>`.
 - `catchTag` with a tag of type `'A' | 'B'` handles only one of the two at runtime, so both now stay in the error type. It used to remove both.
 - The type of `Result.all({ … })` leaves out symbol keys, as the value always did.

@@ -64,8 +64,10 @@ export async function genAsync<Y extends Err<never, unknown>, R extends AnyResul
   const it = body()
   const step = await it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!(await it.return(undefined as never)).done) throw new Error(textFor('gen'), { cause: step.value.error })
-  return step.value as Err<OkOf<R>, ErrOf<Y>>
+  if ((await it.return(undefined as never)).done) return step.value as Err<OkOf<R>, ErrOf<Y>>
+  const defect = new Error(textFor('gen'), { cause: step.value.error }) // as in `gen`
+  await it.throw(defect)
+  throw defect
 }
 
 // ---------- async chaining ----------
