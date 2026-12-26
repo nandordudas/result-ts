@@ -43,7 +43,7 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
  * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
  */
 export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
-  if (!isResultJSON(json)) throw new TypeError(custom.fromJSON ?? defaults.fromJSON)
+  if (!isResultJSON(json)) throw new TypeError(custom.fromJSON ?? defaults.fromJSON, { cause: json })
   return json.ok ? new Ok(json.value) : new Err(json.error)
 }
 
@@ -58,7 +58,7 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
   // JSON.stringify quotes the tag: no log injection.
   if (!Object.hasOwn(handlers, tag)) {
     const text = custom.matchTag ?? defaults.matchTag
-    throw new TypeError(text(JSON.stringify(String(tag))))
+    throw new TypeError(text(JSON.stringify(String(tag))), { cause: error })
   }
   return ((handlers as Record<PropertyKey, unknown>)[tag] as (error: unknown) => R)(error)
 }
@@ -209,6 +209,6 @@ export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   const it = body()
   const step = it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!it.return(undefined as never).done) throw new Error(custom.gen ?? defaults.gen)
+  if (!it.return(undefined as never).done) throw new Error(custom.gen ?? defaults.gen, { cause: step.value.error })
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import * as texts from './messages.ts'
 import type * as ResultModule from './result.ts'
 import type { AsyncResult, Messages } from './result.ts'
 import {
@@ -529,8 +530,10 @@ describe('matchTag', () => {
 
   it('a tag the types did not foresee is a TypeError, never an Object.prototype member', () => {
     const lie = (type: string) => ({ type }) as unknown as DomainError
-    for (const type of ['Unknown', 'constructor', 'toString', '__proto__'])
-      expect(() => describe_(lie(type))).toThrow(new TypeError(`matchTag: no handler for "${type}"`))
+    for (const type of ['Unknown', 'constructor', 'toString', '__proto__']) {
+      const defect = new TypeError(`matchTag: no handler for "${type}"`, { cause: { type } })
+      expect(() => describe_(lie(type))).toThrow(defect)
+    }
     // An untrusted tag is quoted and escaped, so it cannot forge a line in a log.
     expect(() => describe_(lie('x\nFAKE LOG LINE'))).toThrow(
       new TypeError('matchTag: no handler for "x\\nFAKE LOG LINE"'),
@@ -616,6 +619,9 @@ describe('Result.all (record)', () => {
 })
 
 describe('gen guard: yield* inside finally', () => {
+  // The error that ended the body is the cause.
+  const defect = new Error(texts.gen, { cause: 'first' })
+
   it('gen throws instead of leaving cleanup suspended', () => {
     expect(() =>
       Result.gen(function* () {
@@ -626,7 +632,7 @@ describe('gen guard: yield* inside finally', () => {
           yield* err('during cleanup')
         }
       }),
-    ).toThrow(/cleanup did not finish/)
+    ).toThrow(defect)
   })
 
   it('genAsync rejects likewise', async () => {
@@ -639,7 +645,7 @@ describe('gen guard: yield* inside finally', () => {
           yield* err('during cleanup')
         }
       }),
-    ).rejects.toThrow(/cleanup did not finish/)
+    ).rejects.toThrow(defect)
   })
 })
 
@@ -742,8 +748,9 @@ describe('isResultJSON / fromJSON validation', () => {
     expect(isResultJSON(Object.assign(Object.create({ ok: false }), { error: 1 }))).toBe(false)
   })
 
-  it('fromJSON throws TypeError on malformed input', () => {
-    expect(() => Result.fromJSON(JSON.parse('{"ok":true,"data":1}'))).toThrow(TypeError)
+  it('fromJSON throws TypeError on malformed input, with that input as cause', () => {
+    const json = JSON.parse('{"ok":true,"data":1}')
+    expect(() => Result.fromJSON(json)).toThrow(new TypeError(texts.fromJSON, { cause: json }))
   })
 })
 

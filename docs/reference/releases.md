@@ -29,6 +29,7 @@ npm install @nandordudas/result-ts@latest
 New:
 
 - The types `AnyResult` and `TaggedBy`.
+- More errors say in `cause` what they are about: the input that `Result.fromJSON` rejected, the tagged error that has no `matchTag` handler, and the error that ended a body whose `finally` block uses `yield*` on another `Err`.
 
 Fixes:
 
