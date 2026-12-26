@@ -15,6 +15,14 @@ A function that returns `AsyncResult<T, E>` gives you a `Promise<Result<T, E>>`.
 - `match`, `unwrap`, `unwrapOr` and `unwrapOrElse` return a plain `Promise` of the value. `expect`, `unwrapErr`, `toJSON` and the `ok` / `isOk()` checks are not on `ResultPromise`: `await` it first.
 - Nothing is caught: a callback that throws rejects the promise, like a `throw` in [`Result.gen`](./generators).
 
+## Starting from a sync Result
+
+The methods of a plain `Result` are synchronous and do not wait for a promise. When the next step is async, switch to `ResultPromise` first:
+
+<<< @/snippets/async.ts#sync-start{3,4,5,6}
+
+The same goes for `inspect`: on a plain `Result`, a rejection from an `async` callback goes unhandled; on a `ResultPromise` it rejects the chain.
+
 ## It is a real Promise
 
 <<< @/snippets/async.ts#boundary

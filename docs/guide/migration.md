@@ -46,11 +46,12 @@ At the caller, `try` / `catch` becomes `match` + `matchTag`. The handler is exha
 
 ## Common mistakes
 
-| Mistake                                                       | Instead                                                                                      |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| One catch-all mapper: `cause => ({ type: 'Failed', cause })`  | map known causes to precise variants, rethrow the rest                                       |
-| `Error` instances as `Err` payloads                           | plain tagged objects: they serialize and cost no stack trace                                 |
-| Converting defects (`TypeError`, `RangeError`) into `Err`     | let them throw; tests should crash on them                                                   |
-| `if (!r.ok) return r` in a function with another success type | `return err(r.error)`, or `yield*` in `Result.gen` (see [Handling](./handling#early-return)) |
-| `Result.try(async () => …)`                                   | `Result.fromAsync`: `try` does not await (see [Wrapping](./interop))                         |
-| Migrating callees and callers in one step                     | the `unwrap()` shim keeps each step small                                                    |
+| Mistake                                                       | Instead                                                                                               |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| One catch-all mapper: `cause => ({ type: 'Failed', cause })`  | map known causes to precise variants, rethrow the rest                                                |
+| `Error` instances as `Err` payloads                           | plain tagged objects: they serialize and cost no stack trace                                          |
+| Converting defects (`TypeError`, `RangeError`) into `Err`     | let them throw; tests should crash on them                                                            |
+| `if (!r.ok) return r` in a function with another success type | `return err(r.error)`, or `yield*` in `Result.gen` (see [Handling](./handling#early-return))          |
+| `Result.try(async () => …)`                                   | `Result.fromAsync`: `try` does not await (see [Wrapping](./interop))                                  |
+| `result.map(async …)` on a plain `Result`                     | `ResultPromise.from(result).map(async …)` (see [Async chaining](./async#starting-from-a-sync-result)) |
+| Migrating callees and callers in one step                     | the `unwrap()` shim keeps each step small                                                             |

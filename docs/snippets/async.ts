@@ -53,4 +53,13 @@ const status = await teamName('u2')
   })
 // #endregion boundary
 
-export { label, status, teamNameAwaited, teamNameOrGuest }
+// #region sync-start
+const cached = ok({ id: 'u1', teamId: 't1' }) // a plain Result, e.g. from a cache or a validator
+
+const wrong = cached
+  .map(user => getTeam(user.teamId)) // Ok<Promise<Result>>: nothing waits for the promise
+const team = await ResultPromise.from(cached)
+  .andThen(user => getTeam(user.teamId)) // Result<Team, LoadError>
+// #endregion sync-start
+
+export { label, status, team, teamNameAwaited, teamNameOrGuest, wrong }

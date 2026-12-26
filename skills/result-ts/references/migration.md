@@ -64,4 +64,5 @@ The mapper rethrows what it does not recognize, so defects (programming errors, 
 - **Using `Error` instances as `Err` payloads.** They lose fields over JSON and cost a stack trace.
 - **Converting defects.** `TypeError`, `RangeError` from your own bugs should still crash tests.
 - **`if (!r.ok) return r` in a function with a different success type.** Use `return err(r.error)`.
+- **`result.map(async …)` on a plain `Result`.** The sync methods do not wait: you get an `Ok` holding a promise. Use `ResultPromise.from(result).map(async …)`.
 - **Migrating callees and callers at once.** Use the `unwrap()` shim to keep each step small.
