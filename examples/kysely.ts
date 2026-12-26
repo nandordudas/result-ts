@@ -6,13 +6,18 @@ import type { Kysely, Selectable, Transaction } from 'kysely'
 import { err, ok, Result } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
 
+/** `T` with an `id`; distributes over unions. */
+type Identified<T, Id = string> = T & { id: Id }
+
 export interface Database {
   accounts: { id: string; owner: string; balance: number }
 }
 
 export type TransferError =
-  | { type: 'AccountNotFound'; id: string }
-  | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
+  | Identified<
+      | { type: 'AccountNotFound' }
+      | { type: 'InsufficientFunds'; balance: number; amount: number }
+    >
   | { type: 'InvalidAmount'; amount: number }
 
 export type DatabaseError = { type: 'Database'; cause: unknown }
