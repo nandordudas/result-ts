@@ -44,8 +44,8 @@ A mapper that throws makes `Result.try` throw and `fromAsync` reject, so defects
 
 The wrapped function keeps its parameter list and forwards `this`, so it is a drop-in replacement, also for methods: `client.safeQuery = Result.wrapAsync(client.query)` still calls `query` with `this === client`.
 
-::: warning Overloaded and generic functions
-Lifting `JSON.parse` directly picks its last overload. Wrap a typed arrow (`(text: string): unknown => JSON.parse(text)`) to control the signature.
+::: warning Overloaded functions
+Only the last overload survives: `Result.wrapAsync(readFile)` returns `string | Buffer`, whatever you pass. Wrap an arrow to choose the signature: `(path: string) => readFile(path, 'utf8')`. The arrow around `JSON.parse` above does the same for its `any`, which becomes `unknown`. Generic functions stay generic.
 :::
 
 ## Where to convert

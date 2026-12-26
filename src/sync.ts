@@ -125,7 +125,7 @@ export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Re
 
 /**
  * Lift a throwing function into one returning Result, keeping its parameter list and `this`.
- * Generic or overloaded functions are lifted at their last signature; wrap a typed arrow if that matters.
+ * A generic function stays generic. An overloaded one keeps only its last signature; wrap a typed arrow if that matters.
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
  */
 export function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
