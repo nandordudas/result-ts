@@ -138,6 +138,9 @@ hr.catchTag('Network', e => ok(e.url.length))
 if (Result.isTagged(he, 'Timeout')) expectType<Equal<typeof he.type, 'Timeout'>>(true)
 expectType<Equal<ByTag<HttpError, 'Status'>, { type: 'Status'; status: number }>>(true)
 
+// @ts-expect-error: a Result is iterable, but `all` takes a collection: all([r]), not all(r)
+Result.all(num)
+
 // ---------- taggedBy: another discriminant key ----------
 
 type KindError = { kind: 'Timeout'; ms: number } | { kind: 'Offline' }

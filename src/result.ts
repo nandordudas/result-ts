@@ -596,8 +596,11 @@ type AnyResult = Result<unknown, unknown>
 export function all<const R extends readonly AnyResult[]>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[number]>>
-/** Any iterable of Results → a Result of an array. Stops at the first Err. */
-export function all<T, E>(results: Iterable<Result<T, E>>): Result<T[], E>
+/**
+ * Any iterable of Results → a Result of an array. Stops at the first Err.
+ * A Result is iterable itself; `isOk?: never` rejects `all(r)`, a mistake for `all([r])`.
+ */
+export function all<T, E>(results: Iterable<Result<T, E>> & { readonly isOk?: never }): Result<T[], E>
 /**
  * A record of Results → a Result of a record with the same keys.
  * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })

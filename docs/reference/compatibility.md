@@ -30,6 +30,6 @@ result-ts follows [semantic versioning](https://semver.org) from 1.0.0:
 | ---------------------------------------------------------------------------- | ------- |
 | narrower types, removed / renamed exports, higher minimum runtime, new brand | major   |
 | new exports, methods, overloads; wider types                                 | minor   |
-| fixes, docs                                                                  | patch   |
+| fixes, docs, a type error for code that never worked                         | patch   |
 
 Every version's notes are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases).
