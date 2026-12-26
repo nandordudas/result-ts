@@ -35,6 +35,23 @@ describe('jQuery + Result', () => {
     expect($root.find('.error').text()).toBe(message)
   })
 
+  it('a slow response does not overwrite a newer one', async () => {
+    const requests: JQuery.Deferred<unknown>[] = []
+    vi.spyOn($, 'ajax').mockImplementation(() => {
+      const deferred = $.Deferred()
+      requests.push(deferred)
+      return deferred.promise() as JQuery.jqXHR
+    })
+    const $root = $('<div>')
+    const older = loadUser($root, 1)
+    const newer = loadUser($root, 2)
+    requests[1]?.resolve({ id: 2, name: 'Bob' })
+    await newer
+    requests[0]?.resolve({ id: 1, name: 'Ada' })
+    await older
+    expect($root.find('.user').text()).toBe('Bob (#2)')
+  })
+
   it('getJson never rejects', async () => {
     respond(d => d.reject({ status: 503 }))
     expect((await getJson('/x')).unwrapErr()).toStrictEqual({ type: 'Http', status: 503 })

@@ -41,7 +41,11 @@ export function renderUser($root: JQuery, result: Result<User, AjaxError>): void
 }
 // #endregion render
 
+/** Loads and renders a user. A newer call for the same element wins, whichever response arrives last. */
 export async function loadUser($root: JQuery, id: number): Promise<void> {
-  $root.text('Loading…')
-  renderUser($root, await getJson<User>(`/api/users/${id}`))
+  const request = Symbol('loadUser')
+  $root.data('request', request)
+    .text('Loading…')
+  const result = await getJson<User>(`/api/users/${id}`)
+  if ($root.data('request') === request) renderUser($root, result)
 }
