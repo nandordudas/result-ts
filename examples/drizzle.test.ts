@@ -52,7 +52,7 @@ describe('transfer with Drizzle', () => {
   it('a write before the Err is rolled back too', async () => {
     const r = await inTransaction(db, async tx => {
       await tx.update(accounts).set({ balance: 999 })
-      return err({ type: 'Stop' as const })
+      return err({ type: 'Stop' })
     })
     expect(r.unwrapErr()).toStrictEqual({ type: 'Stop' })
     expect(await balances()).toStrictEqual({ a: 100, b: 0 })

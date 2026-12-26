@@ -61,7 +61,7 @@ describe('transfer with Kysely', () => {
   it('a write before the Err is rolled back', async () => {
     const r = await inTransaction(db, async trx => {
       await trx.updateTable('accounts').set({ balance: 999 }).execute()
-      return err({ type: 'Stop' as const })
+      return err({ type: 'Stop' })
     })
     expect(r.unwrapErr()).toStrictEqual({ type: 'Stop' })
     expect(await balances()).toStrictEqual({ a: 100, b: 0 })

@@ -44,7 +44,7 @@ function checkout(cartId: string): AsyncResult<Order, CheckoutError> {
       () => carts.find(cartId),
       (): CheckoutError => ({ type: 'CartNotFound', cartId }),
     )
-    if (!cart.items.length) return err({ type: 'EmptyCart' as const })
+    if (!cart.items.length) return err({ type: 'EmptyCart' })
     return Result.fromAsync(
       () => payments.charge(cart),
       (e): CheckoutError => {

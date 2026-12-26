@@ -59,11 +59,11 @@ async function findAccount(
 export function transfer(db: Kysely<Database>, { from, to, amount }: { from: string; to: string; amount: number }) {
   return inTransaction(db, trx =>
     Result.genAsync(async function* () {
-      if (!Number.isInteger(amount) || amount <= 0) return err({ type: 'InvalidAmount' as const, amount })
+      if (!Number.isInteger(amount) || amount <= 0) return err({ type: 'InvalidAmount', amount })
       const source = yield* await findAccount(trx, from)
       const target = yield* await findAccount(trx, to)
       if (source.balance < amount)
-        return err({ type: 'InsufficientFunds' as const, id: from, balance: source.balance, amount })
+        return err({ type: 'InsufficientFunds', id: from, balance: source.balance, amount })
 
       await trx
         .updateTable('accounts')

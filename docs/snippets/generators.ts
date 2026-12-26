@@ -32,7 +32,7 @@ const planNested = findUser('ada')
 const plan = Result.gen(function* () {
   const user = yield* findUser('ada')
   const team = yield* findTeam(user.teamId)
-  if (team.plan === 'free') return err({ type: 'Upgrade required' as const })
+  if (team.plan === 'free') return err({ type: 'Upgrade required' })
   return ok(team.plan)
 }) // Result<'pro', LookupError | { type: 'Upgrade required' }>
 // #endregion gen

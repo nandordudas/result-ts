@@ -14,7 +14,7 @@ Each recipe names the tested example in https://github.com/nandordudas/result-ts
 ```ts
 async function validate<S extends StandardSchemaV1>(schema: S, input: unknown) {
   const result = await schema['~standard'].validate(input)
-  return result.issues ? err({ type: 'SchemaError' as const, issues: result.issues }) : ok(result.value)
+  return result.issues ? err({ type: 'SchemaError', issues: result.issues }) : ok(result.value)
 }
 ```
 

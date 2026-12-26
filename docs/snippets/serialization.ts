@@ -10,7 +10,7 @@ const failure = err({ type: 'Forbidden' })
 
 // #region receive
 function receive(message: unknown) {
-  if (!Result.isJSON(message)) return err({ type: 'Protocol' as const, message })
+  if (!Result.isJSON(message)) return err({ type: 'Protocol', message })
   return Result.fromJSON(message) // a real Ok / Err again, with all methods
 }
 

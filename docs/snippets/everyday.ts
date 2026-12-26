@@ -41,7 +41,7 @@ const theme = readSaved({ getItem: k => saved.get(k) ?? null }, 'theme', { dark:
 // #region env
 // Every missing variable becomes one Err: fail at startup, not at the first request.
 const required = (env: Record<string, string | undefined>, name: string) =>
-  env[name] ? ok(env[name]) : err({ type: 'MissingEnv' as const, name })
+  env[name] ? ok(env[name]) : err({ type: 'MissingEnv', name })
 
 const env = { DATABASE_URL: 'postgres://localhost/app', PORT: '8080' }
 const config = all({
