@@ -36,4 +36,4 @@ result-ts follows [semantic versioning](https://semver.org) from 1.0.0:
 | new exports, methods, overloads, error keys; wider types; other error texts                | minor   |
 | fixes, docs, a type error for code that never worked                                       | patch   |
 
-The [release history](./releases) lists what each version added and what to check when you upgrade.
+A fix for a wrong type may make it narrower in a minor or a patch. The [release history](./releases) lists what each version added and what to check when you upgrade.

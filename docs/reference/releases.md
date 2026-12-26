@@ -41,6 +41,7 @@ New:
 
 Fixes:
 
+- `Result.all([ok(1), err('a')])` infers `Result<[number, never], 'a'>`. It used to infer `Result<[number, unknown], unknown>`.
 - A project that emits declarations can export what `taggedBy(…)` returns. TypeScript reported TS4023.
 
 When you upgrade:

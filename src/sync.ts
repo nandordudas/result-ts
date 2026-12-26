@@ -150,7 +150,8 @@ export function wrap<A extends readonly unknown[], T, E>(
  * First Err wins; otherwise Ok of all values, in the input's shape:
  * tuple → tuple, iterable → array, record → record.
  */
-export function all<const R extends readonly AnyResult[]>(
+// Not `AnyResult[]`: as the context of an inline `ok(1)` or `err(e)`, it infers their other type as `unknown`.
+export function all<const R extends readonly { isOk(): boolean; readonly ok: boolean }[]>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[number]>>
 /**

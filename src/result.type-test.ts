@@ -409,6 +409,11 @@ expectType<Equal<typeof readonlyTuple, Result<[number, string], 'nan' | 'empty'>
 declare const storedTuple: readonly [typeof num, typeof str]
 const stored = all(storedTuple)
 expectType<Equal<typeof stored, Result<[number, string], 'nan' | 'empty'>>>(true)
+// inline ok / err stay precise: neither side turns into `unknown`
+const inline = all([ok(1), err('a')])
+expectType<Equal<typeof inline, Result<[number, never], 'a'>>>(true)
+const inlineOk = (): Result<[number, string], 'z'> => all([ok(1), ok('s')])
+void inlineOk()
 declare const nums: readonly Result<number, 'nan'>[]
 const array = all(nums)
 expectType<Equal<typeof array, Result<number[], 'nan'>>>(true)
