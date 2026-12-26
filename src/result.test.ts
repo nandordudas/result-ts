@@ -310,6 +310,53 @@ describe('passed to Array#map directly: the index is not an error mapper', () =>
   })
 })
 
+describe('a throwing error mapper is a defect', () => {
+  const defect = new Error('unknown driver error')
+  const rethrow = (): never => {
+    throw defect
+  }
+  const fail = (): never => {
+    throw new Error('original')
+  }
+
+  it('try / wrap let it through', () => {
+    expect(() => Result.try(fail, rethrow)).toThrow(defect)
+    expect(() => Result.wrap(fail, rethrow)()).toThrow(defect)
+  })
+
+  it('fromAsync / wrapAsync reject with it', async () => {
+    await expect(Result.fromAsync(fail, rethrow)).rejects.toBe(defect)
+    await expect(Result.wrapAsync(fail, rethrow)()).rejects.toBe(defect)
+  })
+})
+
+describe('an undefined error is still a failure', () => {
+  const failed = err(undefined)
+
+  it('err / mapErr / all / gen', () => {
+    expect(failed.ok).toBe(false)
+    expect(err('x').mapErr(() => undefined).ok).toBe(false)
+    expect(Result.all([ok(1), failed]).ok).toBe(false)
+    expect(
+      Result.gen(function* () {
+        yield* failed
+        return ok(1)
+      }).ok,
+    ).toBe(false)
+  })
+
+  it('a thrown or rejected undefined, with and without a mapper', async () => {
+    const fail = (): never => {
+      // oxlint-disable-next-line no-throw-literal -- a thrown undefined is the case under test
+      throw undefined
+    }
+    expect(Result.try(fail).ok).toBe(false)
+    expect(Result.try(fail, e => e).ok).toBe(false)
+    expect((await Result.fromAsync(fail)).ok).toBe(false)
+    expect((await Result.fromAsync(fail, e => e)).ok).toBe(false)
+  })
+})
+
 describe('Result.all', () => {
   it('collects Ok values in order (tuple)', () => {
     const r = Result.all([ok(1), ok('a'), ok(true)])
@@ -885,6 +932,20 @@ describe('ResultPromise', () => {
         throw boom
       }),
     ).rejects.toBe(boom)
+  })
+
+  it('starts from a sync Result, and a step may return a Result or a promise of one', async () => {
+    const half = (n: number) => (n % 2 ? err('odd') : Promise.resolve(ok(n / 2)))
+    expect((await ResultPromise.from(ok(4)).andThen(half)).unwrap()).toBe(2)
+    expect((await ResultPromise.from(ok(3)).andThen(half)).unwrapErr()).toBe('odd')
+  })
+
+  it('a rejected source rejects the chain and runs no callback', async () => {
+    const boom = new Error('defect')
+    const step = vi.fn()
+    const source: AsyncResult<number, string> = Promise.reject(boom)
+    await expect(ResultPromise.from(source).map(step).mapErr(step).unwrapOr(0)).rejects.toBe(boom)
+    expect(step).not.toHaveBeenCalled()
   })
 
   it('works with genAsync and AsyncResult annotations', async () => {

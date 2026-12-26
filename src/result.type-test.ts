@@ -170,6 +170,9 @@ const rpMapped = rp.map(async n => String(n))
 expectType<Equal<typeof rpMapped, ResultPromise<string, DomainError>>>(true)
 const rpChained = rp.andThen(async n => (n > 0 ? ok(n) : err({ type: 'Negative' })))
 expectType<Equal<typeof rpChained, ResultPromise<number, DomainError | { readonly type: 'Negative' }>>>(true)
+// a step may return a Result or a promise of one: both sides are unioned
+const rpMixed = rp.andThen(n => (n > 0 ? ok(String(n)) : Promise.resolve(err('neg'))))
+expectType<Equal<typeof rpMixed, ResultPromise<string, DomainError | 'neg'>>>(true)
 const rpRecovered = rp.catchTag('NotFound', () => ok('none'))
 expectType<Equal<typeof rpRecovered, ResultPromise<number | string, { type: 'Conflict'; version: number }>>>(true)
 // an async fallback is awaited, so its Promise does not show up in the value type
