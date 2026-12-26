@@ -28,7 +28,7 @@ Sync helpers: Zod `schema.safeParse(input)`, Valibot `v.safeParse(schema, input)
 
 ## Files: `examples/files.ts`, docs `/recipes/files`
 
-- Map `NodeJS.ErrnoException.code` once: `ENOENT` → `NotFound`, `EACCES` / `EPERM` → `PermissionDenied`, `EEXIST` → `AlreadyExists`, else `Io` with the code.
+- Map `NodeJS.ErrnoException.code` once: `ENOENT` → `NotFound`, `EACCES` / `EPERM` → `PermissionDenied`, `EEXIST` → `AlreadyExists`, `ENOTDIR` → `NotADirectory`, else `Io` with the code.
 - Atomic write: temp file + `fsync` + `rename`, with the temp file as an `AsyncDisposable` that deletes itself unless committed, and the `FileHandle` as `await using`.
 
 ## Workers and message ports

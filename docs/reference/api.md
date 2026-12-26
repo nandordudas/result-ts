@@ -91,7 +91,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed                                 |
 | `Result.setMessages(messages)`            | `setMessages`  | set the [texts of the library's errors](#error-messages). **Since 1.4**      |
 
-The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0).
+The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0), and `setMessages` (1.4).
 
 `gen` / `genAsync` throw an `Error` (not an `Err`) when a `finally` block uses `yield*` on an `Err` while the body is being closed: a bug in the calling code. The error that ended the body is in `cause`.
 

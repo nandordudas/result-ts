@@ -33,7 +33,7 @@ Callers that still expect exceptions get a one-line shim while you migrate upwar
 
 <<< @/snippets/migration.ts#shim
 
-`unwrap()` throws `UnwrapError` with the original variant in `cause`. Delete the shim once its callers are migrated.
+`unwrap()` throws `UnwrapError` with the variant in `cause`, not the old `NotFoundError` or `DeclineError`: update a caller that checks the class. Delete the shim once its callers are migrated.
 
 ## 4. Move the handling up
 

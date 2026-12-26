@@ -41,7 +41,7 @@ The same goes for `inspect`: on a plain `Result`, a rejection from an `async` ca
 | [`Result.genAsync`](./generators#async-result-genasync) | several values used together, conditions, `await using` |
 | `await` + `if (!r.ok)`                                  | hot paths: no extra promise per step                    |
 
-Each chained step adds one promise (a few microtask ticks), which is noise next to the I/O it waits for.
+Each chained step adds a few promises and microtask ticks, which is noise next to the I/O it waits for.
 
 ::: tip Bundle size
 `ResultPromise` is a separate export of about 0.2 kB gzip. Bundlers drop it when you do not import it.

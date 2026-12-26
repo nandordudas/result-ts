@@ -17,10 +17,7 @@ A **tagged error** is a plain object whose `type` field is a string literal. A u
 - **Exhaustive**: forget a variant, or add one to `PaymentError` later, and every `matchTag` over it stops compiling:
 
 ```ts
-Result.matchTag(e, {
-  CardDeclined: e => 402,
-  InsufficientFunds: e => 402,
-}) // [!code error]
+Result.matchTag(e, { CardDeclined: () => 402, InsufficientFunds: () => 402 }) // [!code error]
 // ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
 ```
 

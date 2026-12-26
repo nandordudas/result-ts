@@ -37,7 +37,7 @@ In a function that returns a `Result` of a **different** success type, return a 
 ```ts
 function total(body: string): Result<number, OrderError> {
   const order = parse(body) // Result<Order, OrderError>
-  if (!order.ok) return err(order.error) // ✅ Err<never, OrderError>
+  if (!order.ok) return err(order.error) // ✅ Result<never, OrderError>
   // if (!order.ok) return order          // ✗ Err<Order, …> is not Result<number, …>
   return ok(order.value.quantity * order.value.unitPrice)
 }

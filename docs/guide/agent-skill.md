@@ -33,7 +33,7 @@ The npm route keeps the skill in sync with the installed library version.
 | `SKILL.md`                | whenever the agent works with Results | expected failure vs. defect; writing and handling Results; boundaries; review checklist; gotchas |
 | `references/api.md`       | before using an unfamiliar method     | every export with its behavior                                                                   |
 | `references/migration.md` | when converting `try` / `catch` code  | edge-first migration steps, before → after, common mistakes                                      |
-| `references/recipes.md`   | for a matching task                   | HTTP, validation, Drizzle, Kysely, files, workers, React, Vue, jQuery                            |
+| `references/recipes.md`   | for a matching task                   | HTTP, validation, transactions, Drizzle, Kysely, files, forms, workers, React, Vue, jQuery       |
 
 ## Using it
 
@@ -53,7 +53,3 @@ For tools that take a documentation URL instead of a skill, the site publishes i
 ```txt
 Use @nandordudas/result-ts for error handling. Documentation: https://nandordudas.github.io/result-ts/llms-full.txt
 ```
-
-## Accuracy
-
-The code samples in the skill are typechecked against the library, like the examples on this site.

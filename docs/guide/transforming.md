@@ -27,7 +27,7 @@ Long `andThen` chains nest quickly. [`Result.gen`](./generators) expresses the s
 
 <<< @/snippets/transforming.ts#orElse{4}
 
-`orElse` is `andThen` for the error side: return `ok(…)` to recover, or `err(…)` to fail with something else. The result's error type is whatever the handler can return - here the handler re-returns `e`, so it stays `ConfigError`.
+`orElse` is `andThen` for the error side: return `ok(…)` to recover, or `err(…)` to fail with something else. The result's error type is whatever the handler can return - here the handler recovers from `Missing` and re-returns the rest, so only the `Invalid` variant is left.
 
 For recovering **one variant** of a tagged union, [`catchTag`](./tagged-errors#catchtag) is more precise.
 

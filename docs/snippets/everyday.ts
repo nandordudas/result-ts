@@ -39,7 +39,7 @@ const theme = readSaved({ getItem: k => saved.get(k) ?? null }, 'theme', { dark:
 // #endregion storage
 
 // #region env
-// Every missing variable becomes one Err: fail at startup, not at the first request.
+// The first missing variable is the Err: fail at startup, not at the first request.
 const required = (env: Record<string, string | undefined>, name: string) =>
   env[name] ? ok(env[name]) : err({ type: 'MissingEnv', name })
 
@@ -58,7 +58,7 @@ function parseDate(text: string): Result<Date, { type: 'InvalidDate'; text: stri
 }
 
 const due = parseDate('2026-12-24')
-  .map(d => d.toDateString()) // Ok('Thu Dec 24 2026')
+  .map(d => d.toUTCString()) // Ok('Thu, 24 Dec 2026 00:00:00 GMT')
 // #endregion date
 
 // #region fetch

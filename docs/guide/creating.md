@@ -20,7 +20,7 @@ Prefer plain objects with a literal `type` over `Error` instances:
 | ---------------------------------- | ----------------- | ------------------------------------------------------------------ |
 | Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                 |
 | Cost                               | two small objects | captures a stack trace (~30× slower, see [below](#no-stack-trace)) |
-| `JSON.stringify`                   | full payload      | `{}` - message and fields are lost                                 |
+| `JSON.stringify`                   | full payload      | `message` and `stack` are lost: a plain `Error` gives `{}`         |
 | Crosses workers / `postMessage`    | ✅                | partially                                                          |
 
 Keep `Error` for defects - the things you throw.
