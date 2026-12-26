@@ -42,7 +42,7 @@ Done when: every expected failure is a tagged variant in the error type, no `thr
 
 - Narrow with `if (r.ok)` / `r.isErr()`, then read `r.value` / `r.error`.
 - One expression for both cases: `r.match({ ok: v => …, err: e => … })`.
-- Per variant: `Result.matchTag(e, { NotFound: e => …, Forbidden: () => … })`. It is exhaustive, so a new variant breaks the build at every handler; prefer it over `switch`.
+- Per variant: `Result.matchTag(e, { NotFound: e => …, Forbidden: () => … })`. It is exhaustive, so a new variant breaks the build at every handler; prefer it over `switch`. For texts a user reads, keep one `TagHandlers<AppError, string>` object per language and pass it to `matchTag`.
 - Recover one variant: `r.catchTag('NotFound', () => ok(fallback))`. The tag disappears from the error type.
 - Derive types from implementations: `ErrOf<typeof fn>`, `OkOf<typeof fn>`.
 - `unwrap()` / `expect(msg)` / `assertOk(r)` only in tests or for proven invariants. They throw `UnwrapError` with the payload as `cause`.

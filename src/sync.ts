@@ -4,7 +4,7 @@
  * @module
  */
 import { caught, Err, hasTag, Ok, textFor, UnwrapError } from './core.ts'
-import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
+import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagHandlers, TagOf, WithoutTag } from './types.ts'
 
 // ---------- assertions & guards ----------
 
@@ -66,10 +66,10 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
  * A missing handler is a compile error (and a `TypeError` at runtime, for data that lied about its type);
  * the result is the union of the handlers' return types.
  */
-export function matchTag<
-  E extends { readonly type: PropertyKey },
-  H extends { readonly [K in E['type']]: (error: ByTag<E, K>) => unknown },
->(error: E, handlers: H): ReturnType<H[E['type']]> {
+export function matchTag<E extends { readonly type: PropertyKey }, H extends TagHandlers<E>>(
+  error: E,
+  handlers: H,
+): ReturnType<H[E['type']]> {
   return dispatch(error, error.type, handlers)
 }
 
@@ -78,10 +78,7 @@ export interface TaggedBy<Key extends PropertyKey> {
   /** Like `isTagged`, reading `key` instead of `type`. */
   readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
   /** Like `matchTag`, reading `key` instead of `type`. */
-  readonly matchTag: <
-    E extends { readonly [P in Key]: PropertyKey },
-    H extends { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => unknown },
-  >(
+  readonly matchTag: <E extends { readonly [P in Key]: PropertyKey }, H extends TagHandlers<E, unknown, Key>>(
     error: E,
     handlers: H,
   ) => ReturnType<H[E[Key]]>

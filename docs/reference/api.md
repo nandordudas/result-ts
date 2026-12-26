@@ -28,6 +28,7 @@ import type {
   OkOf,
   ResultJSON,
   TaggedBy,
+  TagHandlers,
   TagOf,
 } from '@nandordudas/result-ts'
 import { defineMessages } from '@nandordudas/result-ts/messages'
@@ -143,14 +144,15 @@ The errors the library throws show a key, such as `result-ts:unwrap`, until you 
 
 ## Types
 
-| Type                                   | Description                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                                  |
-| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                                  |
-| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                      |
-| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                      |
-| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)     |
-| `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code |
-| `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                              |
+| Type                                   | Description                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                                       |
+| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                                       |
+| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                           |
+| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                           |
+| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)          |
+| `TagHandlers<E, R?, Key?>`             | **Since 1.5.** One handler per tag, each returning `R`: what `matchTag` takes |
+| `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code      |
+| `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                                   |
 
 See [Type utilities](./types) for examples.

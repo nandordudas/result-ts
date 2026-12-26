@@ -1,5 +1,5 @@
 ---
-description: 'Read success, error and tag types from your functions with OkOf, ErrOf, TagOf and ByTag.'
+description: 'Read success, error and tag types from your functions with OkOf, ErrOf, TagOf and ByTag, and type handler tables with TagHandlers.'
 ---
 
 # Type utilities
@@ -37,6 +37,21 @@ type FetchTags = TagOf<FetchError, '_tag'> // 'Timeout' | 'Offline'
 ```
 
 See [`taggedBy`](/guide/tagged-errors#taggedby) for the matching runtime helpers.
+
+## `TagHandlers`
+
+**Since 1.5.** One handler per tag, as `matchTag` takes them. Use it for handlers declared apart from the `matchTag` call: a missing or misspelled tag is then an error at the declaration:
+
+```ts
+const status: TagHandlers<PaymentError, number> = {
+  CardDeclined: () => 402,
+  ProviderDown: () => 503,
+}
+
+const toStatus = (e: PaymentError) => Result.matchTag(e, status) // number
+```
+
+The second type argument is what every handler returns, `unknown` unless you say so. The third names the discriminant field, `'type'` by default. [Texts for your users](/guide/messages#users) shows it with one table per language.
 
 ## `AnyResult`
 

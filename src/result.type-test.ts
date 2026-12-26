@@ -2,7 +2,18 @@
 // test/consumer.test.ts compiles this file against the published declarations too.
 
 import * as english from './messages.ts'
-import type { AnyResult, AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TaggedBy, TagOf } from './result.ts'
+import type {
+  AnyResult,
+  AsyncResult,
+  ByTag,
+  ErrOf,
+  Messages,
+  OkOf,
+  ResultJSON,
+  TaggedBy,
+  TagHandlers,
+  TagOf,
+} from './result.ts'
 import {
   all,
   assertErr,
@@ -540,7 +551,7 @@ expectType<Equal<typeof rpOr, Promise<number | string>>>(true)
 const rpOrElse = rp.unwrapOrElse(async e => e.type)
 expectType<Equal<typeof rpOrElse, Promise<number | 'NotFound' | 'Conflict'>>>(true)
 
-// ---------- tags: TagOf, ByTag ----------
+// ---------- tags: TagOf, ByTag, TagHandlers ----------
 
 expectType<Equal<TagOf<DomainError>, 'NotFound' | 'Conflict'>>(true)
 expectType<Equal<TagOf<KindError, 'kind'>, 'Timeout' | 'Offline'>>(true)
@@ -553,6 +564,24 @@ expectType<Equal<ByTag<HttpError, 'Timeout'>, UrlError & { readonly type: 'Timeo
 // a tag typed as any string is narrowed too
 declare const loose: { type: string; data: unknown }
 if (isTagged(loose, 'Ping')) expectType<Equal<typeof loose.type, 'Ping'>>(true)
+
+type Handlers = TagHandlers<DomainError, string>
+const handlers: Handlers = { NotFound: e => e.id, Conflict: e => String(e.version) }
+const handled = matchTag(domain, handlers)
+expectType<Equal<typeof handled, string>>(true)
+expectType<Equal<ReturnType<TagHandlers<DomainError>['NotFound']>, unknown>>(true)
+// @ts-expect-error: a handler is missing
+const missingHandler: Handlers = { NotFound: e => e.id }
+// @ts-expect-error: a misspelled tag
+const misspelled: Handlers = { ...handlers, conflict: () => '' }
+// @ts-expect-error: a handler returns the wrong type
+const wrongResult: Handlers = { ...handlers, NotFound: () => 1 }
+// @ts-expect-error: a handler takes the wrong member
+const wrongMember: Handlers = { ...handlers, NotFound: (e: Conflict) => e.type }
+// @ts-expect-error: an untagged error has no handlers
+type Untagged = TagHandlers<Error>
+// @ts-expect-error: handlers are read-only
+handlers.NotFound = () => ''
 
 // ---------- isTagged, matchTag ----------
 
@@ -583,7 +612,7 @@ byKind.isTagged(kindError, 'Nope')
 // @ts-expect-error: the value of another field is not a tag
 byKind.isTagged(kindError, 5)
 
-declare const kindHandlers: { readonly Timeout: (e: { ms: number }) => number; readonly Offline: () => number }
+declare const kindHandlers: TagHandlers<KindError, number, 'kind'>
 const kindNumber = byKind.matchTag(kindError, kindHandlers)
 expectType<Equal<typeof kindNumber, number>>(true)
 // each handler gets its member

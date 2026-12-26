@@ -18,7 +18,7 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - `ResultPromise` chains async steps (`.andThen`, `.map`) without an `await` per step, and is still a `Promise<Result>`.
 - Tagged errors (`{ type: "NotFound", ... }`): `catchTag` removes a handled variant from the error type; `matchTag` is an exhaustive match. `taggedBy('_tag')` for other discriminants.
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
-- Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result.
+- Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result; `TagHandlers<E, string>` is one text per variant.
 - `unwrap()` on an `Err` throws with a key as the message (`result-ts:unwrap`) and the error in `cause`. [Readable texts](https://nandordudas.github.io/result-ts/guide/messages) for this and the library's other errors are opt-in: English, or your own with `defineMessages`.
 - No runtime dependencies. One ESM file for Node and browsers: 1.77 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 

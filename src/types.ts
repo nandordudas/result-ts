@@ -63,5 +63,16 @@ export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly
       : never
   : never
 
+/**
+ * One handler per tag of a union, as `matchTag` takes them: a missing or misspelled tag does not compile.
+ * `R` is what every handler returns.
+ * @example const texts: TagHandlers<SignupError, string> = { EmailTaken: e => `${e.email} is taken`, TooYoung: () => '16+' }
+ */
+export type TagHandlers<
+  E extends { readonly [P in Key]: PropertyKey },
+  R = unknown,
+  Key extends PropertyKey = 'type',
+> = { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => R }
+
 /** The other members: what is left of the union once `K` has been handled. */
 export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>

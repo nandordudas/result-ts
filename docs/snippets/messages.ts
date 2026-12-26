@@ -1,5 +1,5 @@
 import { err, Result, setMessages } from '@nandordudas/result-ts'
-import type { ByTag } from '@nandordudas/result-ts'
+import type { TagHandlers } from '@nandordudas/result-ts'
 
 /** The message of an error thrown with the texts in use. */
 const message = () => Result.try(() => err('boom')
@@ -56,7 +56,7 @@ setMessages({}) // back to keys
 type SignupError = { type: 'EmailTaken'; email: string } | { type: 'TooYoung'; min: number }
 
 // One text per variant: a missing or misspelled one does not compile.
-const texts: { [K in SignupError['type']]: (e: ByTag<SignupError, K>) => string } = {
+const texts: TagHandlers<SignupError, string> = {
   EmailTaken: e => `${e.email} is already registered`,
   TooYoung: e => `You must be at least ${e.min}`,
 }

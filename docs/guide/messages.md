@@ -100,7 +100,7 @@ A message you pass yourself, to `expect`, `assertOk` or `assertErr`, is shown as
 
 ## Texts for your users {#users}
 
-The errors above report a bug to a developer. What a **user** reads belongs to your own [tagged errors](./tagged-errors), mapped to a text with [`matchTag`](./tagged-errors#matchtag):
+The errors above report a bug to a developer. What a **user** reads belongs to your own [tagged errors](./tagged-errors), and `TagHandlers<E, string>` is a complete set of texts for them:
 
 <<< @/snippets/messages.ts#users
 

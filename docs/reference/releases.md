@@ -16,7 +16,7 @@ npm install @nandordudas/result-ts@latest
 | Added                                                                                                     | Since |
 | --------------------------------------------------------------------------------------------------------- | ----- |
 | [`defineMessages`](/guide/messages#translate), texts as functions                                         | 1.5   |
-| The types [`AnyResult`](./types#anyresult) and `TaggedBy`                                                 | 1.5   |
+| [`TagHandlers`](./types#taghandlers), [`AnyResult`](./types#anyresult), `TaggedBy`                        | 1.5   |
 | [`setMessages`](/guide/messages), `Messages`, the `@nandordudas/result-ts/messages` entry                 | 1.4   |
 | Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)            | 1.4   |
 | [`ResultPromise`](/guide/async)                                                                           | 1.2   |
@@ -36,7 +36,7 @@ New:
 
 - `defineMessages` checks that a set of texts is complete, when you compile and when it is loaded.
 - A text can be a function that runs when the error is thrown, and `{tag}` stands for the tag in a `matchTag` string.
-- The types `AnyResult` and `TaggedBy`.
+- The types `TagHandlers`, `AnyResult` and `TaggedBy`.
 - More errors say in `cause` what they are about: the input that `Result.fromJSON` rejected, the tagged error that has no `matchTag` handler, and the error that ended a body whose `finally` block uses `yield*` on another `Err`.
 
 Fixes:
