@@ -52,8 +52,17 @@ export type ErrOf<R> = R extends (...args: any) => infer X
 export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
   ? K
   : never
-/** The member(s) of a tagged union with discriminant `K`. `Key` selects another field. */
-export type ByTag<E, K, Key extends PropertyKey = 'type'> = Extract<E, { readonly [P in Key]: K }>
+/**
+ * The member(s) of a tagged union with discriminant `K`. `Key` selects another field.
+ * A member with several tags (`type: 'A' | 'B'`) is kept too, with its tag narrowed to `K`.
+ */
+export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer Tag }
+  ? Tag extends K
+    ? E
+    : K extends Tag
+      ? E & { readonly [P in Key]: K }
+      : never
+  : never
 /** The other members: what is left of the union once `K` has been handled. */
 type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
 

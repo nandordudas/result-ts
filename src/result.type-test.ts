@@ -128,6 +128,16 @@ if (isTagged(de, 'Conflict')) expectType<Equal<typeof de, { type: 'Conflict'; ve
 // @ts-expect-error: unknown tag
 isTagged(de, 'Nope')
 
+// one member may carry several tags: the handler gets that member, with the tag narrowed
+type HttpError = { type: 'Network' | 'Timeout'; url: string } | { type: 'Status'; status: number }
+declare const he: HttpError
+const httpText = Result.matchTag(he, { Network: e => e.url, Timeout: e => e.type, Status: e => e.status })
+expectType<Equal<typeof httpText, string | number>>(true)
+declare const hr: Result<number, HttpError>
+hr.catchTag('Network', e => ok(e.url.length))
+if (Result.isTagged(he, 'Timeout')) expectType<Equal<typeof he.type, 'Timeout'>>(true)
+expectType<Equal<ByTag<HttpError, 'Status'>, { type: 'Status'; status: number }>>(true)
+
 // ---------- taggedBy: another discriminant key ----------
 
 type KindError = { kind: 'Timeout'; ms: number } | { kind: 'Offline' }
