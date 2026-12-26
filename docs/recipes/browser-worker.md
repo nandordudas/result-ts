@@ -31,7 +31,7 @@ serve(globalThis, async (request: ResizeRequest) => resize(request)) // returns 
 
 - Works with anything that has the Worker message API: `Worker`, `MessagePort` (iframes, `MessageChannel`), the worker's own global scope (`globalThis`).
 - Results cross the boundary as `toJSON()` and come back as real `Ok` / `Err` instances, validated with `Result.isJSON`.
-- Each call has a timeout; `using` the client terminates the worker and fails pending calls with `{ type: 'Closed' }`.
+- Each call has a timeout; `using` the client terminates the worker and fails pending and later calls with `{ type: 'Closed' }`.
 
 ## Source
 

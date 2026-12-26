@@ -45,6 +45,7 @@ export class RpcClient<Req, T, E> implements Disposable {
   readonly #timeoutMs: number
   readonly #pending = new Map<number, (result: Result<T, E | RpcError>) => void>()
   #nextId = 0
+  #closed = false
 
   constructor(endpoint: Endpoint, { timeoutMs = 10_000 }: { timeoutMs?: number } = {}) {
     this.#endpoint = endpoint
@@ -64,7 +65,9 @@ export class RpcClient<Req, T, E> implements Disposable {
   }
 
   call(request: Req): AsyncResult<T, E | RpcError> {
+    if (this.#closed) return Promise.resolve(err({ type: 'Closed' }))
     const id = this.#nextId++
+    this.#endpoint.postMessage({ id, request }) // first: if it throws (not cloneable), no timer or entry is left behind
     const { promise, resolve } = Promise.withResolvers<Result<T, E | RpcError>>()
     const timer = setTimeout(() => {
       this.#pending.delete(id)
@@ -74,11 +77,11 @@ export class RpcClient<Req, T, E> implements Disposable {
       clearTimeout(timer)
       resolve(result)
     })
-    this.#endpoint.postMessage({ id, request })
     return promise
   }
 
   [Symbol.dispose](): void {
+    this.#closed = true
     this.#endpoint.removeEventListener('message', this.#onMessage)
     this.#endpoint.terminate?.()
     this.#endpoint.close?.()

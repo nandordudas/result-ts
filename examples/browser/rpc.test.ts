@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { err, ok } from '@nandordudas/result-ts'
 import { RpcClient, serve } from './rpc.ts'
@@ -57,5 +57,26 @@ describe('RpcClient over a MessagePort', () => {
     rpc[Symbol.dispose]()
     expect((await pending).unwrapErr()).toStrictEqual({ type: 'Closed' })
     worker.close?.()
+  })
+
+  it('a call after dispose fails at once with Closed', async () => {
+    const { client, worker } = channel()
+    const rpc = new RpcClient<Req, number, never>(client, { timeoutMs: 50 })
+    rpc[Symbol.dispose]()
+    expect((await rpc.call({ a: 1, b: 1 })).unwrapErr()).toStrictEqual({ type: 'Closed' })
+    worker.close?.()
+  })
+
+  it('a request that cannot be cloned throws and leaves no timer behind', () => {
+    vi.useFakeTimers()
+    try {
+      const { client, worker } = channel()
+      using rpc = new RpcClient<() => void, number, never>(client)
+      expect(() => void rpc.call(() => {})).toThrow()
+      expect(vi.getTimerCount()).toBe(0)
+      worker.close?.()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
