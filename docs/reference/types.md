@@ -38,6 +38,17 @@ type FetchTags = TagOf<FetchError, '_tag'> // 'Timeout' | 'Offline'
 
 See [`taggedBy`](/guide/tagged-errors#taggedby) for the matching runtime helpers.
 
+## `AnyResult`
+
+**Since 1.5.** `Result<unknown, unknown>`, for generic code that keeps the exact type of what it is given:
+
+```ts
+function logged<R extends AnyResult>(r: R): R {
+  if (!r.ok) console.error(r.error)
+  return r
+}
+```
+
 ## Inference tips
 
 - `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed. So do the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`. An inferred array inside such an error is `readonly`; annotate the mapper's return type to get a mutable one.

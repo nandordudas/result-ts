@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                     | Since |
 | --------------------------------------------------------------------------------------------------------- | ----- |
+| The types [`AnyResult`](./types#anyresult) and `TaggedBy`                                                 | 1.5   |
 | [`setMessages`](/guide/assertions#messages), `Messages`, the `@nandordudas/result-ts/messages` entry      | 1.4   |
 | Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)            | 1.4   |
 | [`ResultPromise`](/guide/async)                                                                           | 1.2   |
@@ -22,6 +23,16 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON` | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                      | 1.1   |
 | Everything else in the [API](./api)                                                                       | 1.0   |
+
+## 1.5
+
+New:
+
+- The types `AnyResult` and `TaggedBy`.
+
+Fixes:
+
+- A project that emits declarations can export what `taggedBy(…)` returns. TypeScript reported TS4023.
 
 ## 1.4
 

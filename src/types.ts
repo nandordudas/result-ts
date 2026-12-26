@@ -11,7 +11,7 @@ import type { Result } from './result.ts'
 // inside one file. The import is type-only, so there is no cycle at runtime.
 export type { Result }
 
-/** Any Result, whatever its payloads. */
+/** Any Result, whatever its payloads: the constraint for generic code, e.g. `<R extends AnyResult>`. */
 export type AnyResult = Result<unknown, unknown>
 
 /** A Promise of a Result: the return type of async functions that can fail. Wrap in `ResultPromise` to chain. */

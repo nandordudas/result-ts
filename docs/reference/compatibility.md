@@ -16,7 +16,7 @@ description: 'Supported runtimes, browsers and TypeScript versions, the package 
 
 ## TypeScript
 
-- TypeScript ≥ 5.8 with `strict` (tested with 7.0).
+- TypeScript ≥ 5.8 with `strict` (CI compiles the published types with 5.8 and 7.0).
 - `"moduleResolution": "nodenext"` or `"bundler"`; checked with `@arethetypeswrong/cli`.
 - Your own `using` / `await using` code needs `"lib": ["esnext"]` (or `esnext.disposable`) and Node ≥ 24 or a down-leveling build.
 

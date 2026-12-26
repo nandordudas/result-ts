@@ -16,10 +16,12 @@ import { err, isResult, isTagged, ok, setMessages } from './core.ts'
 import { all, fromJSON, gen, isResultJSON, matchTag, tryCatch, wrap } from './sync.ts'
 
 // The public API. The imported files also export internals, so every name is listed: no `export *`.
+// A class or interface that a public signature mentions is listed too: a project that emits declarations must name it.
 export { fromAsync, genAsync, ResultPromise, wrapAsync } from './async.ts'
 export { Err, err, isResult, isTagged, Ok, ok, setMessages, UnwrapError } from './core.ts'
+export type { TaggedBy } from './sync.ts'
 export { all, assertErr, assertOk, fromJSON, gen, isResultJSON, matchTag, taggedBy, tryCatch, wrap } from './sync.ts'
-export type { AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from './types.ts'
+export type { AnyResult, AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from './types.ts'
 
 /** A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly. */
 export type Result<T, E = Error> = Ok<T, E> | Err<T, E>

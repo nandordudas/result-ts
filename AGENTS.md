@@ -4,12 +4,16 @@
 
 ## Done means
 
-`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Every change to the library needs tests that keep coverage at 100%, both runtime (`src/result.test.ts`) and compile-time (`src/result.type-test.ts`, checked by `tsc`). `src/result.property.test.ts` checks the monad and functor laws with fast-check; a new combinator gets a law there too. Run `pnpm lint:fix` before checking.
+`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Run `pnpm lint:fix` before checking. Every change to the library needs tests that keep coverage at 100%:
+
+- Runtime: `src/result.test.ts`.
+- Laws: `src/result.property.test.ts` (fast-check). A new combinator gets one.
+- Compile time: `src/result.type-test.ts`, checked by `tsc`. `test/consumer.test.ts` compiles it again from another project against `dist/`, on TypeScript 5.8 and 7.
 
 ## Library invariants
 
 - **`result.ts` is the only public entry** besides `/messages`, and names every export: `core.ts` also exports internals, so never `export *` from it. Imports go one way, `core` ← `sync` / `async` ← `result`; lint rules keep `core.ts` and `sync.ts` from importing async code and forbid cycles. A helper that returns a promise goes in `async.ts`. The build still puts everything in one `dist/result.js`.
-- **Types live in `types.ts`**, except the classes and `Result`: a type and a value can share an exported name only within one file, so it is declared in `result.ts` beside the namespace.
+- **A type that a public signature mentions by name is exported from `result.ts`**, or projects that emit declarations fail with TS2883 or TS4023 (`test/consumer.test.ts`). Types live in `types.ts`, except the classes, an interface next to the function that returns it (`TaggedBy`), and `Result`: a type and a value can share an exported name only within one file, so it is declared in `result.ts` beside the namespace.
 - **Expected failure → `Err`, defect → `throw`.** `gen`, `genAsync` and the combinators never catch exceptions. Keep it that way.
 - **`Ok` and `Err` implement `ResultApi` with identical method signatures.** That is what lets methods be called on the `Ok | Err` union without narrowing. Change both classes together and never give one a narrower return type.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no parameter properties, enums or namespaces. Node runs the sources directly with type stripping, and imports keep the real `.ts` extension.
@@ -24,6 +28,7 @@
 - **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint.
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
   Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
+- **`typescript-5.8`** is a second TypeScript, for `test/consumer.test.ts` only. It is the oldest version the docs promise; raise it together with them.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.

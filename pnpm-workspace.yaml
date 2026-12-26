@@ -45,6 +45,8 @@ catalogs:
     '@vitest/coverage-v8': ^5.1.2
     fast-check: ^4.11.0
     happy-dom: ^21.0.4
+    # The oldest TypeScript the docs promise to support, for test/consumer.test.ts. Raise both together.
+    typescript-5.8: npm:typescript@~5.8.3
     vitest: ^5.1.2
   types:
     '@types/jquery': ^4.0.1

@@ -76,8 +76,10 @@ export function matchTag<
 }
 
 /** What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`. */
-interface TagHelpers<Key extends PropertyKey> {
+export interface TaggedBy<Key extends PropertyKey> {
+  /** Like `isTagged`, reading `key` instead of `type`. */
   readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
+  /** Like `matchTag`, reading `key` instead of `type`. */
   readonly matchTag: <
     E extends { readonly [P in Key]: PropertyKey },
     H extends { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => unknown },
@@ -97,10 +99,10 @@ interface TagHelpers<Key extends PropertyKey> {
  * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
  * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
  */
-export function taggedBy<Key extends PropertyKey>(key: Key): TagHelpers<Key> {
-  // Parameter types come from TagHelpers: repeating its generics here would not be assignable to it.
+export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
+  // Parameter types come from TaggedBy: repeating its generics here would not be assignable to it.
   return {
-    isTagged: ((value, tag) => hasTag(key, value, tag)) as TagHelpers<Key>['isTagged'],
+    isTagged: ((value, tag) => hasTag(key, value, tag)) as TaggedBy<Key>['isTagged'],
     matchTag: (error, handlers) => dispatch(error, error[key], handlers),
     catchTag: (r, tag, f) => (!r.ok && hasTag(key, r.error, tag) ? f(r.error as never) : (r as never)),
   }

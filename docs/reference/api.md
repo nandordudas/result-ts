@@ -19,7 +19,17 @@ import {
   taggedBy,
   UnwrapError,
 } from '@nandordudas/result-ts'
-import type { AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
+import type {
+  AnyResult,
+  AsyncResult,
+  ByTag,
+  ErrOf,
+  Messages,
+  OkOf,
+  ResultJSON,
+  TaggedBy,
+  TagOf,
+} from '@nandordudas/result-ts'
 ```
 
 Every member of the `Result` namespace is also a standalone export (`Result.gen` is `gen`, `Result.try` is `tryCatch`). Both forms are the same functions; standalone imports let a bundler drop what you do not use.
@@ -122,13 +132,15 @@ Call `taggedBy` once per key at module level and reuse the returned object.
 
 ## Types
 
-| Type                                   | Description                                                          |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                              |
-| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                              |
-| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                  |
-| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                  |
-| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`) |
+| Type                                   | Description                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                                  |
+| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                                  |
+| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                      |
+| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                      |
+| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)     |
+| `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code |
+| `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                              |
 
 `Messages`, the parameter type of `setMessages`, is **since 1.4**.
 

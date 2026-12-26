@@ -17,7 +17,17 @@ import {
   taggedBy,
   UnwrapError,
 } from '@nandordudas/result-ts'
-import type { AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
+import type {
+  AnyResult,
+  AsyncResult,
+  ByTag,
+  ErrOf,
+  Messages,
+  OkOf,
+  ResultJSON,
+  TaggedBy,
+  TagOf,
+} from '@nandordudas/result-ts'
 ```
 
 ## Constructors
@@ -79,6 +89,6 @@ Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `setMessa
 
 ## Types
 
-`Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E, Key = 'type'>`, `ByTag<E, K, Key = 'type'>`.
+`Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E, Key = 'type'>`, `ByTag<E, K, Key = 'type'>`, `AnyResult` (`Result<unknown, unknown>`, a constraint), `TaggedBy<Key>` (what `taggedBy(key)` returns).
 
 Full docs: https://nandordudas.github.io/result-ts/
