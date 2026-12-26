@@ -487,6 +487,13 @@ function describe(thrown: unknown): string {
 const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), { cause: e }))
 
 /**
+ * The Err for a thrown value. Anything but a function counts as "no mapper":
+ * `thunks.map(Result.try)` passes the array index as the second argument.
+ */
+const caught = <E>(thrown: unknown, mapper: ((thrown: unknown) => E) | undefined): Err<never, E | Error> =>
+  new Err(typeof mapper === 'function' ? mapper(thrown) : toError(thrown))
+
+/**
  * Runs `f` and turns a throw into an Err. Also available as `Result.try`.
  * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
  */
@@ -496,11 +503,11 @@ export function tryCatch<T>(f: () => T): Result<T>
  * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' }))
  */
 export function tryCatch<T, const E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
-export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
+export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Result<T, E | Error> {
   try {
     return new Ok(f())
   } catch (thrown) {
-    return new Err(onThrow(thrown))
+    return caught(thrown, onThrow)
   }
 }
 
@@ -519,13 +526,13 @@ export function fromAsync<T, const E>(
 ): AsyncResult<Awaited<T>, E>
 export function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
-  onReject: (thrown: unknown) => E | Error = toError,
+  onReject?: (thrown: unknown) => E,
 ): AsyncResult<Awaited<T>, E | Error> {
   // Same semantics as Promise.try (ES2025) without requiring it: the executor runs f
   // synchronously, so a throw before the first await becomes a rejection instead of escaping.
   return new Promise<Awaited<T>>(resolve => resolve(f() as Awaited<T> | PromiseLike<Awaited<T>>)).then(
     value => new Ok(value),
-    (thrown: unknown) => new Err(onReject(thrown)),
+    (thrown: unknown) => caught(thrown, onReject),
   )
 }
 
@@ -542,11 +549,11 @@ export function wrap<A extends readonly unknown[], T, const E>(
 ): (...args: A) => Result<T, E>
 export function wrap<A extends readonly unknown[], T, E>(
   f: (...args: A) => T,
-  onThrow: (thrown: unknown) => E | Error = toError,
+  onThrow?: (thrown: unknown) => E,
 ): (...args: A) => Result<T, E | Error> {
   // A function expression, not an arrow: `this` is forwarded, so wrapped methods keep working.
   return function (this: unknown, ...args) {
-    return tryCatch(() => f.call(this, ...args), onThrow)
+    return tryCatch(() => f.call(this, ...args), onThrow!)
   }
 }
 
@@ -561,10 +568,10 @@ export function wrapAsync<A extends readonly unknown[], T, const E>(
 ): (...args: A) => AsyncResult<Awaited<T>, E>
 export function wrapAsync<A extends readonly unknown[], T, E>(
   f: (...args: A) => T | PromiseLike<T>,
-  onReject: (thrown: unknown) => E | Error = toError,
+  onReject?: (thrown: unknown) => E,
 ): (...args: A) => AsyncResult<Awaited<T>, E | Error> {
   return function (this: unknown, ...args) {
-    return fromAsync(() => f.call(this, ...args), onReject)
+    return fromAsync(() => f.call(this, ...args), onReject!)
   }
 }
 

@@ -290,6 +290,26 @@ describe('Result.fromAsync', () => {
   })
 })
 
+describe('passed to Array#map directly: the index is not an error mapper', () => {
+  const boom = new Error('boom')
+  const thunks = [
+    () => 1,
+    (): number => {
+      throw boom
+    },
+  ]
+
+  it('try / wrap', () => {
+    expect(thunks.map(Result.try)).toEqual([ok(1), err(boom)])
+    expect(thunks.map(Result.wrap).map(f => f())).toEqual([ok(1), err(boom)])
+  })
+
+  it('fromAsync / wrapAsync', async () => {
+    expect(await Promise.all(thunks.map(Result.fromAsync))).toEqual([ok(1), err(boom)])
+    expect(await Promise.all(thunks.map(Result.wrapAsync).map(async f => f()))).toEqual([ok(1), err(boom)])
+  })
+})
+
 describe('Result.all', () => {
   it('collects Ok values in order (tuple)', () => {
     const r = Result.all([ok(1), ok('a'), ok(true)])
