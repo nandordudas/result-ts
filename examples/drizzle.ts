@@ -6,7 +6,7 @@ import { integer, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 
 import { err, ok, Result } from '@nandordudas/result-ts'
-import type { AsyncResult } from '@nandordudas/result-ts'
+import type { AsyncResult, ByTag } from '@nandordudas/result-ts'
 
 export const accounts = pgTable('accounts', {
   id: text('id').primaryKey(),
@@ -31,7 +31,7 @@ export type TransferError =
 export async function inTransaction<T, E>(
   db: Db,
   body: (tx: Tx) => AsyncResult<T, E>,
-): AsyncResult<T, E | Extract<TransferError, { type: 'Database' }>> {
+): AsyncResult<T, E | ByTag<TransferError, 'Database'>> {
   let failed: Result<never, E> | undefined
   const committed = await Result.fromAsync(
     () =>

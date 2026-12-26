@@ -1,7 +1,7 @@
 // Money transfer inside a DB transaction.
 // `await using` + Result.genAsync: any Err rolls back automatically; only the happy path commits.
 import { err, ok, Result } from '@nandordudas/result-ts'
-import type { AsyncResult, ErrOf, OkOf } from '@nandordudas/result-ts'
+import type { AsyncResult, ByTag, ErrOf, OkOf } from '@nandordudas/result-ts'
 
 export type Account = { id: string; balance: number }
 
@@ -100,4 +100,4 @@ export type TransferFailure = ErrOf<typeof transferOrPark> // AccountNotFound no
 
 // Compile-time proof that catchTag narrowed the union.
 type Expect<T extends true> = T
-export type _Check = Expect<[Extract<TransferFailure, { type: 'AccountNotFound' }>] extends [never] ? true : false>
+export type _Check = Expect<[ByTag<TransferFailure, 'AccountNotFound'>] extends [never] ? true : false>
