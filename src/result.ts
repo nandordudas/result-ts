@@ -53,6 +53,8 @@ export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P
   : never
 /** The member(s) of a tagged union with discriminant `K`. `Key` selects another field. */
 export type ByTag<E, K, Key extends PropertyKey = 'type'> = Extract<E, { readonly [P in Key]: K }>
+/** The other members: what is left of the union once `K` has been handled. */
+type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
 
 /** Thrown by `unwrap`, `expect` and `unwrapErr`. The unexpected payload is in `cause`. */
 export class UnwrapError extends Error {}
@@ -97,7 +99,7 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
-  ): Result<T | U, Exclude<E, { readonly type: K }> | F>
+  ): Result<T | U, WithoutTag<E, K> | F>
   inspect(f: (value: T) => void): this
   inspectErr(f: (error: E) => void): this
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): A | B
@@ -150,7 +152,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   catchTag<K extends TagOf<E>, U, F = never>(
     _tag: K,
     _f: (error: ByTag<E, K>) => Result<U, F>,
-  ): Result<T | U, Exclude<E, { readonly type: K }> | F> {
+  ): Result<T | U, WithoutTag<E, K> | F> {
     return this as unknown as Ok<T, F>
   }
 
@@ -239,8 +241,8 @@ export class Err<T, E> implements ResultApi<T, E> {
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
-  ): Result<T | U, Exclude<E, { readonly type: K }> | F> {
-    return isTagged(this.error, tag) ? f(this.error) : (this as unknown as Err<T, Exclude<E, { readonly type: K }>>)
+  ): Result<T | U, WithoutTag<E, K> | F> {
+    return isTagged(this.error, tag) ? f(this.error) : (this as unknown as Err<T, WithoutTag<E, K>>)
   }
 
   inspect(_f: (value: T) => void): this {
@@ -367,14 +369,14 @@ interface TagHelpers<Key extends PropertyKey> {
     r: Result<T, E>,
     tag: K,
     f: (error: ByTag<E, K, Key>) => Result<U, F>,
-  ) => Result<T | U, Exclude<E, { readonly [P in Key]: K }> | F>
+  ) => Result<T | U, WithoutTag<E, K, Key> | F>
 }
 
 /**
  * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
  * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
  */
-export function taggedBy<const Key extends PropertyKey>(key: Key): TagHelpers<Key> {
+export function taggedBy<Key extends PropertyKey>(key: Key): TagHelpers<Key> {
   // Parameter types come from TagHelpers: repeating its generics here would not be assignable to it.
   return {
     isTagged: ((value, tag) => hasTag(key, value, tag)) as TagHelpers<Key>['isTagged'],
@@ -502,7 +504,7 @@ export function all<T, E>(results: Iterable<Result<T, E>>): Result<T[], E>
  * A record of Results → a Result of a record with the same keys.
  * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
  */
-export function all<const R extends Readonly<Record<string, AnyResult>>>(
+export function all<R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
 export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
@@ -612,10 +614,10 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
     tag: K,
     f: (error: ByTag<E, K>) => R,
-  ): ResultPromise<T | OkOf<R>, Exclude<E, { readonly type: K }> | ErrOf<R>> {
-    return chain<T, E, T | OkOf<R>, Exclude<E, { readonly type: K }> | ErrOf<R>>(this, r =>
+  ): ResultPromise<T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>> {
+    return chain<T, E, T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>>(this, r =>
       r.ok || !isTagged(r.error, tag)
-        ? (r as Result<T, Exclude<E, { readonly type: K }>>)
+        ? (r as Result<T, WithoutTag<E, K>>)
         : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
     )
   }
