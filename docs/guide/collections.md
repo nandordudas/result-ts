@@ -16,7 +16,7 @@ An array literal is inferred as a tuple (`all` has a `const` type parameter), so
 
 <<< @/snippets/collections.ts#record{2-5}
 
-Ideal for validating several fields into a typed object in one step. Keys become own properties of a plain object, so a `__proto__` key from untrusted input stays a key and cannot replace the prototype.
+Ideal for validating several fields into a typed object in one step. Keys become own properties of a plain object, so a `__proto__` key from untrusted input stays a key and cannot replace the prototype. Symbol keys are ignored.
 
 ## Any iterable
 

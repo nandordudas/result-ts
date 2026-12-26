@@ -160,12 +160,12 @@ export function all<const R extends readonly { isOk(): boolean; readonly ok: boo
  */
 export function all<T, E>(results: Iterable<Result<T, E>> & { readonly isOk?: never }): Result<T[], E>
 /**
- * A record of Results → a Result of a record with the same keys.
+ * A record of Results → a Result of a record with the same keys. Symbol keys are ignored, as by `Object.entries`.
  * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
  */
 export function all<R extends Readonly<Record<string, AnyResult>>>(
   results: R,
-): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
+): Result<{ -readonly [K in keyof R as K extends symbol ? never : K]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
 export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
   if (Symbol.iterator in results) return allOf(results)
   const entries: [string, unknown][] = Object.entries(results)

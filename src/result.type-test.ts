@@ -433,6 +433,17 @@ all(num)
 all([Promise.resolve(num)])
 // @ts-expect-error: every property of a record must be a Result
 all({ n: num, s: 1 })
+// symbol keys are ignored: the value has none, and neither has its type
+declare const symbolKey: unique symbol
+const withSymbol = all({ n: num, [symbolKey]: str })
+expectType<Equal<OkOf<typeof withSymbol>, { n: number }>>(true)
+// an index signature works too, also that of an interface
+interface Scores {
+  readonly [name: string]: Result<number, 'nan'>
+}
+declare const scores: Scores
+const collected = all(scores)
+expectType<Equal<typeof collected, Result<{ [name: string]: number }, 'nan'>>>(true)
 
 // ---------- gen, genAsync ----------
 
