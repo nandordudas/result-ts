@@ -36,4 +36,4 @@ result-ts follows [semantic versioning](https://semver.org) from 1.0.0:
 | new exports, methods, overloads; wider types                                 | minor   |
 | fixes, docs, a type error for code that never worked                         | patch   |
 
-Every version's notes are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases).
+The [release history](./releases) lists what each version added and what to check when you upgrade.

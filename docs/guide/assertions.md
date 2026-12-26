@@ -43,7 +43,7 @@ For hot paths, `r.ok` is the fastest check - see [Performance](/reference/perfor
 
 ## Custom messages {#messages}
 
-`setMessages` replaces the texts of the errors the library itself throws. The keys are typed (see [`Messages`](/reference/api#standalone-exports)); what you leave out keeps its default. The error class and `cause` stay the same.
+**Since 1.4.** `setMessages` replaces the texts of the errors the library itself throws. The keys are typed (see [`Messages`](/reference/api#standalone-exports)); what you leave out keeps its default. The error class and `cause` stay the same.
 
 <<< @/snippets/messages.ts#library
 

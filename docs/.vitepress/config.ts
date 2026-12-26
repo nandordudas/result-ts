@@ -1,14 +1,24 @@
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitepress'
 
+import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
 
 const repo = 'https://github.com/nandordudas/result-ts'
 
 const npm = 'https://www.npmjs.com/package/@nandordudas/result-ts'
 
+const jsr = 'https://jsr.io/@nandordudas/result-ts'
+
 const site = 'https://nandordudas.github.io/result-ts'
+
+// bumpp raises the version in the release commit, and that commit redeploys the site: no git tags needed here.
+const release = `v${pkg.version}`
+
+/** The commit this site is built from: `main` may be ahead of the release. */
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
 const hungarianRedirect =
   "if (location.pathname.startsWith('/result-ts/hu/')) location.replace(location.pathname.replace('/hu/', '/') + location.hash)"
@@ -59,7 +69,10 @@ export default defineConfig({
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
     search: { provider: 'local' },
     outline: { level: [2, 3] },
-    footer: { message: 'Released under the MIT License.', copyright: 'Copyright © 2026 Nandor Dudas' },
+    footer: {
+      message: `Released under the MIT License. <a href="${repo}/releases/tag/${release}">${release}</a> · built from <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>`,
+      copyright: 'Copyright © 2026 Nandor Dudas',
+    },
   },
 })
 
@@ -70,7 +83,16 @@ function navigation() {
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'Recipes', link: '/recipes/http', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
-      { text: 'npm', link: npm },
+      {
+        text: release,
+        items: [
+          { text: 'Release history', link: '/reference/releases' },
+          { text: `Notes for ${release}`, link: `${repo}/releases/tag/${release}` },
+          { text: 'npm', link: npm },
+          { text: 'JSR', link: jsr },
+          { text: 'Changes since this release', link: `${repo}/compare/${release}...main` },
+        ],
+      },
     ],
     sidebar: {
       '/guide/': [
@@ -147,6 +169,7 @@ function navigation() {
             { text: 'Type utilities', link: '/reference/types' },
             { text: 'Performance', link: '/reference/performance' },
             { text: 'Compatibility', link: '/reference/compatibility' },
+            { text: 'Release history', link: '/reference/releases' },
           ],
         },
       ],

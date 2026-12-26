@@ -45,6 +45,7 @@
 ## Commits and releases
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.
+- A change users can notice gets a line in `docs/reference/releases.md`, and new API a **Since x.y** in `docs/reference/api.md`. The site takes its version from `package.json`.
 - Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml`, which publishes to npm via trusted publishing. Never publish from a local machine.
 - `jsr.yml` publishes the same tag's TypeScript source to JSR, once the repository variable `JSR_PUBLISH` is `true`. JSR needs explicit types on every export, and its score counts doc comments on every exported declaration, each overload included; check with `pnpm dlx jsr publish --dry-run --allow-dirty`. bumpp keeps the version in `jsr.json` in step.
 - `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.

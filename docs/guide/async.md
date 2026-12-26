@@ -10,7 +10,7 @@ A function that returns `AsyncResult<T, E>` gives you a `Promise<Result<T, E>>`.
 
 ## `ResultPromise`
 
-`ResultPromise.from(promise)` puts the Result methods on the promise itself, so the steps chain directly:
+**Since 1.2.** `ResultPromise.from(promise)` puts the Result methods on the promise itself, so the steps chain directly:
 
 <<< @/snippets/async.ts#chain{2,3}
 

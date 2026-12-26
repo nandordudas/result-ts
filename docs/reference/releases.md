@@ -1,0 +1,78 @@
+---
+description: 'What each version of result-ts added, fixed and changed, and what to check when you upgrade.'
+---
+
+# Release history
+
+What each version changed for users of the library. The full notes, documentation changes included, are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases); what a major, minor and patch may change is in [Compatibility](./compatibility#versioning).
+
+```sh
+npm ls @nandordudas/result-ts # the version you have
+npm install @nandordudas/result-ts@latest
+```
+
+## At a glance
+
+| Added                                                                                                     | Since |
+| --------------------------------------------------------------------------------------------------------- | ----- |
+| [`setMessages`](/guide/assertions#messages), `Messages`, the `@nandordudas/result-ts/messages` entry      | 1.4   |
+| Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)            | 1.4   |
+| [`ResultPromise`](/guide/async)                                                                           | 1.2   |
+| [`taggedBy`](/guide/tagged-errors#taggedby)                                                               | 1.2   |
+| Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON` | 1.2   |
+| [Agent skill](/guide/agent-skill) in the npm package                                                      | 1.1   |
+| Everything else in the [API](./api)                                                                       | 1.0   |
+
+## 1.4
+
+### 1.4.3
+
+Fixes:
+
+- `ok()` survives JSON. `JSON.stringify` drops `undefined`, so `{ "ok": true }` arrived and `Result.fromJSON` threw. `Result.isJSON` and `Result.fromJSON` now accept a lone `{ ok: true }` or `{ ok: false }`.
+- `expect(result).toEqual(err(…))` works in Jest and Vitest instead of always throwing, and a failing assertion in Vitest or Chai prints the result.
+- `thunks.map(Result.try)` no longer takes the array index for an error mapper. The same goes for `fromAsync`, `wrap` and `wrapAsync`.
+- `matchTag`, `catchTag` and `isTagged` accept an error type with several tags, such as `{ type: 'Network' | 'Timeout'; url: string }`. Its handlers received `never`.
+
+When you upgrade:
+
+- `Result.all(result)` is now a compile error. It always returned an empty array; write `Result.all([result])`.
+- If you relied on `Result.isJSON({ ok: true })` being `false`, check for `value` yourself.
+
+### 1.4.0
+
+- New: `setMessages` replaces the texts of the errors the library throws.
+- New: error mappers keep literal types, as `err` does.
+
+When you upgrade: an error returned by a mapper without a type annotation is now narrower and `readonly`. If that no longer fits a type of yours, annotate the mapper's return type:
+
+```ts
+r.mapErr((cause): LoadError => ({ type: 'Unavailable', cause }))
+```
+
+## 1.3
+
+### 1.3.1
+
+- `ResultPromise`'s `inspect` and `inspectErr` wait for an async callback, and its rejection rejects the chain. It used to go unhandled.
+- `ResultPromise`'s `unwrapOr` and `unwrapOrElse` have the right type for an async fallback.
+- `Result.isJSON` ignores an inherited `ok`.
+
+### 1.3.0
+
+- Safer with untrusted input: `matchTag`, `Result.isJSON` and `Result.all` on a record read own properties only.
+- `wrap` and `wrapAsync` forward `this`.
+- The default error mapper never throws, whatever was thrown.
+- A result that passes through a method unchanged is returned as is, not copied.
+
+## 1.2
+
+- New: `ResultPromise`, `taggedBy`, and a standalone export for every member of `Result`, so bundlers drop what you do not use.
+
+## 1.1
+
+- New: the agent skill ships in the npm package.
+
+## 1.0
+
+- First stable release, for Node 22 and later and ES2022 browsers.
