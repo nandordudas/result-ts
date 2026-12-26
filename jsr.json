@@ -3,8 +3,8 @@
   "name": "@nandordudas/result-ts",
   "version": "1.3.4",
   "license": "MIT",
-  "exports": "./src/result.ts",
+  "exports": { ".": "./src/result.ts", "./messages": "./src/messages.ts" },
   "publish": {
-    "include": ["src/result.ts", "README.md", "LICENSE"]
+    "include": ["src/result.ts", "src/messages.ts", "README.md", "LICENSE"]
   }
 }

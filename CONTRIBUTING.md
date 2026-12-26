@@ -43,6 +43,6 @@ pnpm release   # bumpp: choose the version, commit, tag v<version> and push → 
 
 ## Pull requests
 
-- `pnpm check` passes, with 100% coverage of `src/result.ts` (runtime tests and compile-time tests in `src/result.type-test.ts`).
+- `pnpm check` passes, with 100% coverage of `src/result.ts` and `src/messages.ts` (runtime tests and compile-time tests in `src/result.type-test.ts`).
 - Conventional commit messages (`feat:`, `fix:`, `docs:` …): release notes are generated from them.
 - API changes update the docs (`docs/`), the agent skill (`skills/result-ts`) and, where it applies, an example in `examples/`.

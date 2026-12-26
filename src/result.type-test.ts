@@ -218,3 +218,15 @@ expectType<Equal<Assignable<Ok<A | B, A>, Ok<A, A>>, false>>(true)
 expectType<Equal<Assignable<Err<A, A | B>, Err<A, A>>, false>>(true)
 expectType<Equal<Assignable<ResultPromise<A | B, A>, ResultPromise<A, A>>, false>>(true)
 expectType<Equal<Assignable<ResultPromise<A, A | B>, ResultPromise<A, A>>, false>>(true)
+
+// ---------- setMessages ----------
+
+Result.setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag.toUpperCase()}` })
+// @ts-expect-error: unknown message key
+Result.setMessages({ unknownKey: 'text' })
+// @ts-expect-error: matchTag takes a function, it receives the tag
+Result.setMessages({ matchTag: 'Unhandled case' })
+
+// a module works as a map: ours, and through a dynamic import
+declare const loadMessages: () => Promise<typeof import('./messages.ts')>
+void loadMessages().then(Result.setMessages)

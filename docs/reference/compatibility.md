@@ -18,7 +18,7 @@
 
 ## Package
 
-- ESM only, one file, `sideEffects: false`, no dependencies.
+- ESM only, one file, `sideEffects: false`, no dependencies. The default error texts are also available on their own from `@nandordudas/result-ts/messages`.
 - Published from GitHub Actions with npm trusted publishing and provenance: `npm audit signatures` verifies it.
 - `instanceof` and `Result.is` recognize results from other copies of the package (brand `Symbol.for('result-ts.Result@1')`, bumped only with a breaking major).
 

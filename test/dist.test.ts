@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 import type * as Lib from '@nandordudas/result-ts'
+import type * as Messages from '@nandordudas/result-ts/messages'
 import { describe, expect, it } from 'vitest'
 
 // Specifiers go through a variable so typechecking does not need dist/ to exist (fresh clone);
@@ -43,8 +44,20 @@ describe.skipIf(!built)('dist', () => {
     expect(full.Result.is(min.err('x'))).toBeTruthy()
   })
 
+  it('result.js is a single file; /messages holds the same default texts', async () => {
+    const code = readFileSync(new URL('../dist/result.js', import.meta.url), 'utf8')
+    expect(code).not.toMatch(/^import\b/m)
+    const { Result, err, setMessages } = await load('@nandordudas/result-ts')
+    const defaults = (await import('@nandordudas/result-ts/messages' as string)) as typeof Messages
+    const thrown = () => Result.try(() => err('x').unwrap()).unwrapErr().message
+    expect(thrown()).toBe(defaults.unwrap)
+    setMessages({ ...defaults, unwrap: 'custom' })
+    expect(thrown()).toBe('custom')
+    setMessages({})
+  })
+
   it('is browser-safe: no Node built-ins or globals in the output', () => {
-    for (const file of ['../dist/result.js', '../dist/result.min.js']) {
+    for (const file of ['../dist/result.js', '../dist/result.min.js', '../dist/messages.js']) {
       const code = readFileSync(new URL(file, import.meta.url), 'utf8')
       expect(code, file).not.toMatch(/\bnode:|\brequire\(|\bprocess\.|\bBuffer\b|__dirname/)
     }

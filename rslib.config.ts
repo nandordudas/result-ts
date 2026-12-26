@@ -7,8 +7,6 @@ export default defineConfig({
   // Generators, class fields, Symbol.*: nothing to down-level. A newer target gives identical output.
   syntax: 'es2022',
   source: {
-    // Entry named after the source file so dist/result.js pairs with dist/result.d.ts.
-    entry: { result: './src/result.ts' },
     tsconfigPath: './tsconfig.build.json',
     // The source has no decorators. The default decorator transform still rewrites every computed
     // class key (`[Symbol.iterator]`) into top-level helper calls, which bundlers cannot drop.
@@ -19,11 +17,19 @@ export default defineConfig({
   output: { target: 'web' },
   lib: [
     {
+      // Entry named after the source file so dist/result.js pairs with dist/result.d.ts.
+      source: { entry: { result: './src/result.ts' } },
       // Default for libraries: dead-code elimination only. Readable stack traces;
       // the consumer's bundler minifies.
       dts: { bundle: false }, // declarations via tsgo (auto-detected for TypeScript 7)
     },
     {
+      // The default texts on their own. A build apart from result.js, which would otherwise import this
+      // file instead of staying a single one.
+      source: { entry: { messages: './src/messages.ts' } },
+    },
+    {
+      source: { entry: { result: './src/result.ts' } },
       // Fully minified file for CDNs / <script type="module"> without a bundler.
       output: {
         filename: { js: '[name].min.js' },

@@ -39,6 +39,10 @@
       "types": "./dist/result.d.ts",
       "default": "./dist/result.js"
     },
+    "./messages": {
+      "types": "./dist/messages.d.ts",
+      "default": "./dist/messages.js"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

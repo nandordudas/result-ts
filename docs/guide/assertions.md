@@ -27,3 +27,27 @@ For hot paths, `r.ok` is the fastest check - see [Performance](/reference/perfor
 <<< @/snippets/assertions.ts#unwrap-error
 
 `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr` all throw `UnwrapError`; the unexpected payload is in `cause`, which loggers and Node's inspector print.
+
+## Custom messages {#messages}
+
+`setMessages` replaces the texts of the errors the library itself throws. The keys are typed (see [`Messages`](/reference/api#standalone-exports)); what you leave out keeps its default. The error class and `cause` stay the same.
+
+<<< @/snippets/messages.ts#library
+
+The texts can live in a module of their own, imported normally or on demand. Use the same export names:
+
+<<< @/snippets/messages.custom.ts
+
+<<< @/snippets/messages.ts#lazy
+
+The default texts are a module too, `@nandordudas/result-ts/messages`:
+
+<<< @/snippets/messages.ts#defaults
+
+Errors are thrown synchronously, so the library cannot wait for a text: until yours are loaded, the defaults apply. They are therefore always part of the main file; the `/messages` entry is a separate copy to build on.
+
+The map is global to one copy of the package, so set it once when your application starts, not inside a library.
+
+These errors report bugs to developers. For the text your **users** see, map your own tagged errors with [`matchTag`](./tagged-errors#matchtag):
+
+<<< @/snippets/messages.ts#own

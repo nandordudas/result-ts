@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ResultModule from './result.ts'
-import type { AsyncResult } from './result.ts'
+import type { AsyncResult, Messages } from './result.ts'
 import {
   all,
   assertErr,
@@ -24,6 +24,7 @@ import {
   ok,
   Result,
   ResultPromise,
+  setMessages,
   taggedBy,
   tryCatch,
   UnwrapError,
@@ -558,6 +559,7 @@ describe('brand: instanceof across module copies', () => {
     const dir = await mkdtemp(join(tmpdir(), 'result-copy-'))
     const path = join(dir, 'result.ts')
     await copyFile(new URL('./result.ts', import.meta.url), path)
+    await copyFile(new URL('./messages.ts', import.meta.url), join(path, '../messages.ts'))
     const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule
     await rm(dir, { recursive: true })
     expect(copy.Ok).not.toBe(Ok)
@@ -833,5 +835,67 @@ describe('ResultPromise', () => {
       return ok(a + b)
     })
     expect(total.unwrap()).toBe(21)
+  })
+})
+
+describe('setMessages', () => {
+  afterEach(() => {
+    Result.setMessages({})
+  })
+
+  // Each call triggers one message of the library.
+  const triggers = {
+    unwrap: () => err('x').unwrap(),
+    unwrapErr: () => ok(1).unwrapErr(),
+    assertOk: () => assertOk(err('x')),
+    assertErr: () => assertErr(ok(1)),
+    matchTag: () => Result.matchTag({ type: 'a\nb' } as { type: never }, {}),
+    fromJSON: () => fromJSON({} as never),
+    gen: () =>
+      gen(function* () {
+        try {
+          return ok(yield* err('x'))
+        } finally {
+          yield* err('again')
+        }
+      }),
+  } satisfies Record<keyof Messages, () => unknown>
+
+  it.each(Object.entries(triggers))('%s: uses the custom text, and the default again after a reset', (key, trigger) => {
+    const thrown = () => tryCatch(trigger).unwrapErr().message
+    const original = thrown()
+    setMessages({ [key]: key === 'matchTag' ? (tag: string) => `custom ${tag}` : 'custom' })
+    expect(thrown()).toBe(key === 'matchTag' ? String.raw`custom "a\nb"` : 'custom')
+    setMessages({})
+    expect(thrown()).toBe(original)
+  })
+
+  it('genAsync uses the gen text', async () => {
+    setMessages({ gen: 'custom' })
+    await expect(
+      genAsync(async function* () {
+        try {
+          return ok(yield* err('x'))
+        } finally {
+          yield* err('again')
+        }
+      }),
+    ).rejects.toThrow('custom')
+  })
+
+  it('a message passed at the call wins, and the class and cause stay', () => {
+    setMessages({ assertOk: 'custom', unwrap: 'custom' })
+    expect(() => assertOk(err('x'), 'mine')).toThrow('mine')
+    expect(() => err('x').expect('mine')).toThrow('mine')
+    const e = tryCatch(() => err('x').unwrap()).unwrapErr()
+    expect(e).toBeInstanceOf(UnwrapError)
+    expect(e.cause).toBe('x')
+  })
+
+  it('copies the map: later changes to it have no effect', () => {
+    const map = { unwrap: 'first' }
+    setMessages(map)
+    map.unwrap = 'second'
+    expect(() => err('x').unwrap()).toThrow('first')
   })
 })

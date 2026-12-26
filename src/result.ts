@@ -10,6 +10,7 @@
  *
  * @module
  */
+import * as defaults from './messages.ts'
 
 /** A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly. */
 export type Result<T, E = Error> = Ok<T, E> | Err<T, E>
@@ -55,6 +56,22 @@ export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P
 export type ByTag<E, K, Key extends PropertyKey = 'type'> = Extract<E, { readonly [P in Key]: K }>
 /** The other members: what is left of the union once `K` has been handled. */
 type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
+
+/** Texts of the errors this library throws, for `setMessages`. The defaults are in the `/messages` entry. */
+export type Messages = { readonly [K in keyof typeof defaults]: (typeof defaults)[K] }
+
+let custom: Partial<Messages> = {}
+
+/**
+ * Replaces the texts of the errors this library throws. Messages left out keep their default, and every
+ * call starts from the defaults: `setMessages({})` restores them.
+ * The map is global to this copy of the module: set it once, in the application, not in a library.
+ * @example setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag}` })
+ * @example setMessages(await import('./my-messages.ts')) // a module with the same export names
+ */
+export function setMessages(messages: Partial<Messages>): void {
+  custom = { ...messages }
+}
 
 /** Thrown by `unwrap`, `expect` and `unwrapErr`. The unexpected payload is in `cause`. */
 export class UnwrapError extends Error {}
@@ -178,7 +195,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   }
 
   unwrapErr(): never {
-    throw new UnwrapError('Called unwrapErr on Ok', { cause: this.value })
+    throw new UnwrapError(custom.unwrapErr ?? defaults.unwrapErr, { cause: this.value })
   }
 
   unwrapOr<U>(_fallback: U): T | U {
@@ -259,7 +276,7 @@ export class Err<T, E> implements ResultApi<T, E> {
   }
 
   unwrap(): never {
-    throw new UnwrapError('Called unwrap on Err', { cause: this.error })
+    throw new UnwrapError(custom.unwrap ?? defaults.unwrap, { cause: this.error })
   }
 
   expect(message: string): never {
@@ -313,12 +330,15 @@ export function err<const E, T = never>(error: E): Result<T, E> {
 // ---------- assertions & guards ----------
 
 /** Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed. */
-export function assertOk<T, E>(r: Result<T, E>, message = 'Expected Ok, got Err'): asserts r is Ok<T, E> {
+export function assertOk<T, E>(r: Result<T, E>, message = custom.assertOk ?? defaults.assertOk): asserts r is Ok<T, E> {
   if (r.isErr()) throw new UnwrapError(message, { cause: r.error })
 }
 
 /** Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed. */
-export function assertErr<T, E>(r: Result<T, E>, message = 'Expected Err, got Ok'): asserts r is Err<T, E> {
+export function assertErr<T, E>(
+  r: Result<T, E>,
+  message = custom.assertErr ?? defaults.assertErr,
+): asserts r is Err<T, E> {
   if (r.isOk()) throw new UnwrapError(message, { cause: r.value })
 }
 
@@ -338,7 +358,10 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
 // Object.prototype members such as `constructor` or `toString`.
 function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
   // JSON.stringify quotes the tag: no log injection.
-  if (!Object.hasOwn(handlers, tag)) throw new TypeError(`matchTag: no handler for ${JSON.stringify(String(tag))}`)
+  if (!Object.hasOwn(handlers, tag)) {
+    const text = custom.matchTag ?? defaults.matchTag
+    throw new TypeError(text(JSON.stringify(String(tag))))
+  }
   return ((handlers as Record<PropertyKey, unknown>)[tag] as (error: unknown) => R)(error)
 }
 
@@ -530,9 +553,6 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
 
 // ---------- generators (do-notation) ----------
 
-const INTERRUPTED_CLEANUP =
-  'Result.gen: the generator yielded again while closing (yield* inside finally?); cleanup did not finish'
-
 /**
  * Do-notation for Results. Inside the generator, `const x = yield* result` unwraps an Ok,
  * or stops the generator and makes `gen` return that Err.
@@ -548,7 +568,7 @@ export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   const it = body()
   const step = it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!it.return(undefined as never).done) throw new Error(INTERRUPTED_CLEANUP)
+  if (!it.return(undefined as never).done) throw new Error(custom.gen ?? defaults.gen)
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }
 
@@ -563,7 +583,7 @@ export async function genAsync<Y extends Err<never, unknown>, R extends AnyResul
   const it = body()
   const step = await it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!(await it.return(undefined as never)).done) throw new Error(INTERRUPTED_CLEANUP)
+  if (!(await it.return(undefined as never)).done) throw new Error(custom.gen ?? defaults.gen)
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }
 
@@ -673,7 +693,7 @@ export const isResult = (value: unknown): value is AnyResult => value instanceof
  * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
  */
 export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
-  if (!isResultJSON(json)) throw new TypeError('Result.fromJSON: expected { ok: true, value } or { ok: false, error }')
+  if (!isResultJSON(json)) throw new TypeError(custom.fromJSON ?? defaults.fromJSON)
   return json.ok ? new Ok(json.value) : new Err(json.error)
 }
 
@@ -696,4 +716,5 @@ export const Result = {
   matchTag,
   gen,
   genAsync,
+  setMessages,
 } as const

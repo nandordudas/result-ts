@@ -4,12 +4,14 @@ import { readFileSync } from 'node:fs'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 
 const budgets = {
-  'dist/result.js': 2_200, // gzip bytes
+  // 1.4.0: setMessages (+~150 B; +~75 B minified).
+  'dist/result.js': 2_300, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
   // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,
   // `this` forwarding in wrap, a never-throwing default mapper, quoted tags in errors (+~60 B).
   // 1.3.x: ResultPromise.inspect / inspectErr await async callbacks (no unhandled rejection), own `ok` in isResultJSON (+~30 B).
-  'dist/result.min.js': 1_750,
+  // 1.4.0: setMessages, see above.
+  'dist/result.min.js': 1_800,
 } as const
 
 const kb = (n: number) => `${(n / 1_024).toFixed(2)} kB`

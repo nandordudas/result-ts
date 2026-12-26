@@ -18,7 +18,8 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - Tagged errors (`{ type: "NotFound", ... }`): `catchTag` removes a handled variant from the error type; `matchTag` is an exhaustive match. `taggedBy('_tag')` for other discriminants.
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result.
-- No runtime dependencies. One ESM file for Node and browsers: 1.66 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
+- `setMessages` replaces the texts of the errors the library throws, from an object or a lazily loaded module.
+- No runtime dependencies. One ESM file for Node and browsers: 1.73 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
@@ -51,7 +52,7 @@ A bundler keeps only what you import:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
-  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.3 kB." src="./docs/public/charts/sizes-light.svg" width="720">
+  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." src="./docs/public/charts/sizes-light.svg" width="720">
 </picture>
 
 ## Install

@@ -2,6 +2,11 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitest/config'
 
+const sources: Record<string, string> = {
+  '@nandordudas/result-ts': './src/result.ts',
+  '@nandordudas/result-ts/messages': './src/messages.ts',
+}
+
 export default defineConfig({
   plugins: [
     {
@@ -10,9 +15,8 @@ export default defineConfig({
       name: 'package-name-to-source',
       enforce: 'pre',
       resolveId(id, importer) {
-        if (id === '@nandordudas/result-ts' && !importer?.includes('/test/'))
-          return fileURLToPath(new URL('./src/result.ts', import.meta.url))
-        return null
+        const source = sources[id]
+        return source && !importer?.includes('/test/') ? fileURLToPath(new URL(source, import.meta.url)) : null
       },
     },
   ],
@@ -20,7 +24,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'examples/**/*.test.{ts,tsx}', 'test/**/*.test.ts', 'docs/snippets/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/result.ts'],
+      include: ['src/result.ts', 'src/messages.ts'],
       thresholds: { 100: true },
     },
   },

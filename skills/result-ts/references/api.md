@@ -13,10 +13,11 @@ import {
   ok,
   Result,
   ResultPromise,
+  setMessages,
   taggedBy,
   UnwrapError,
 } from '@nandordudas/result-ts'
-import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
+import type { AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
 ```
 
 ## Constructors
@@ -66,7 +67,7 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 
 Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
 
-Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapError`, classes `Ok` / `Err`.
+Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `setMessages({ unwrap: '…', matchTag: tag => '…' })` (texts of errors the library throws; global, set once in the app; `{}` resets; also takes a module, `setMessages(await import('./my-messages.ts'))`; defaults: `@nandordudas/result-ts/messages`), `UnwrapError`, classes `Ok` / `Err`.
 
 ## `ResultPromise` (async chaining)
 

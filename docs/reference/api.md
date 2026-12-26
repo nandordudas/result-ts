@@ -11,10 +11,11 @@ import {
   ok,
   Result,
   ResultPromise,
+  setMessages,
   taggedBy,
   UnwrapError,
 } from '@nandordudas/result-ts'
-import type { AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
+import type { AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TagOf } from '@nandordudas/result-ts'
 ```
 
 Every member of the `Result` namespace is also a standalone export (`Result.gen` is `gen`, `Result.try` is `tryCatch`). Both forms are the same functions; standalone imports let a bundler drop what you do not use.
@@ -103,11 +104,12 @@ Call `taggedBy` once per key at module level and reuse the returned object.
 
 ## Standalone exports
 
-| Export                                             | Description                                                                                         |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards                                         |
-| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause`, `name` is `'UnwrapError'` |
-| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies); prefer `ok()` / `err()` over `new`          |
+| Export                                             | Description                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards                                                                                                                                                                                                                                                                                                            |
+| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause`, `name` is `'UnwrapError'`                                                                                                                                                                                                                                                                    |
+| `setMessages(messages)`                            | also `Result.setMessages`; replaces the texts of errors the library throws. Keys of `Messages`: `unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag` (a function of the tag), `fromJSON`, `gen`. Accepts a module, also a lazily loaded one; the defaults are exported from `@nandordudas/result-ts/messages`. See [Custom messages](/guide/assertions#messages) |
+| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies); prefer `ok()` / `err()` over `new`                                                                                                                                                                                                                                                                             |
 
 ## Types
 
