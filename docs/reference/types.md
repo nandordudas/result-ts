@@ -70,6 +70,7 @@ function logged<R extends AnyResult>(r: R): R {
 ## Inference tips
 
 - `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed. So do the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`. An inferred array inside such an error is `readonly`; annotate the mapper's return type to get a mutable one.
+- TypeScript 5.8 and 5.9 keep the literals in an object that a mapper returns, but widen a bare one: `() => 'timeout'` gives `string`. Write `() => 'timeout' as const` there.
 - Inside `Result.gen`, the error type is the union of every `yield*`-ed and returned error - no annotation needed.
 - Annotate **exported** functions anyway; the union becomes a reviewable contract.
 - Methods are callable on an un-narrowed `Ok | Err` because both classes declare identical signatures.
