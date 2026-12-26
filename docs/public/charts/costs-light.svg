@@ -9,25 +9,25 @@
 <rect x="294.5" y="76" width="12" height="12" rx="3" fill="#00b894"/>
 <text x="312.5" y="86" fill="#666666" font-size="13">Result.gen</text>
 <text x="112" y="146" fill="#191919" font-size="14" text-anchor="end">0 % invalid</text>
-<path d="M124 112h75a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-75z" fill="#257de0"/>
-<text x="211" y="126" fill="#191919" font-size="13">129 ns</text>
-<path d="M124 132h77a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-77z" fill="#f47230"/>
-<text x="213" y="146" fill="#191919" font-size="13">132 ns</text>
-<path d="M124 152h248a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-248z" fill="#00b894"/>
-<text x="384" y="166" fill="#191919" font-size="13">411 ns</text>
+<path d="M124 112h73a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-73z" fill="#257de0"/>
+<text x="209" y="126" fill="#191919" font-size="13">125 ns</text>
+<path d="M124 132h76a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-76z" fill="#f47230"/>
+<text x="212" y="146" fill="#191919" font-size="13">130 ns</text>
+<path d="M124 152h245a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-245z" fill="#00b894"/>
+<text x="381" y="166" fill="#191919" font-size="13">406 ns</text>
 <text x="112" y="222" fill="#191919" font-size="14" text-anchor="end">10 % invalid</text>
-<path d="M124 188h154a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-154z" fill="#257de0"/>
-<text x="290" y="202" fill="#191919" font-size="13">257 ns</text>
-<path d="M124 208h124a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-124z" fill="#f47230"/>
-<text x="260" y="222" fill="#191919" font-size="13">209 ns</text>
-<path d="M124 228h306a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-306z" fill="#00b894"/>
-<text x="442" y="242" fill="#191919" font-size="13">505 ns</text>
+<path d="M124 188h152a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-152z" fill="#257de0"/>
+<text x="288" y="202" fill="#191919" font-size="13">255 ns</text>
+<path d="M124 208h122a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-122z" fill="#f47230"/>
+<text x="258" y="222" fill="#191919" font-size="13">206 ns</text>
+<path d="M124 228h297a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-297z" fill="#00b894"/>
+<text x="433" y="242" fill="#191919" font-size="13">490 ns</text>
 <text x="112" y="298" fill="#191919" font-size="14" text-anchor="end">50 % invalid</text>
-<path d="M124 264h490a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-490z" fill="#257de0"/>
-<text x="626" y="278" fill="#191919" font-size="13">804 ns</text>
-<path d="M124 284h302a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-302z" fill="#f47230"/>
-<text x="438" y="298" fill="#191919" font-size="13">498 ns</text>
+<path d="M124 264h476a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-476z" fill="#257de0"/>
+<text x="612" y="278" fill="#191919" font-size="13">782 ns</text>
+<path d="M124 284h304a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-304z" fill="#f47230"/>
+<text x="440" y="298" fill="#191919" font-size="13">502 ns</text>
 <path d="M124 304h504a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-504z" fill="#00b894"/>
-<text x="640" y="318" fill="#191919" font-size="13">827 ns</text>
+<text x="640" y="318" fill="#191919" font-size="13">828 ns</text>
 <path d="M124 106V328" stroke="#c2c2c2"/>
 </svg>

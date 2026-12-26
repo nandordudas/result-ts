@@ -6,20 +6,20 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 
 `bench/realistic.bench.ts` runs an order handler: parse a JSON body, validate three fields, compute a total. 100 requests per iteration; failures are half invalid JSON, half invalid fields.
 
-<ChartImage name="costs" alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 129, 257 and 804 ns, Result andThen 132, 209 and 498 ns, Result.gen 411, 505 and 827 ns." />
+<ChartImage name="costs" alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 125, 255 and 782 ns, Result andThen 130, 206 and 502 ns, Result.gen 406, 490 and 828 ns." />
 
 | Invalid requests | throw / catch | Result `andThen`   | manual `if (!r.ok) return err(r.error)` | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------------------------------- | --------------- |
-| **0 %**          | 129 ns        | 132 ns (**+2 %**)  | 130 ns (**+1 %**)                       | 411 ns (+219 %) |
-| **10 %**         | 257 ns        | 209 ns (**−19 %**) | 213 ns (**−17 %**)                      | 505 ns (+96 %)  |
-| **50 %**         | 804 ns        | 498 ns (**−38 %**) | 505 ns (**−37 %**)                      | 827 ns (+3 %)   |
+| **0 %**          | 125 ns        | 130 ns (**+4 %**)  | 131 ns (**+4 %**)                       | 406 ns (+224 %) |
+| **10 %**         | 255 ns        | 206 ns (**−19 %**) | 211 ns (**−17 %**)                      | 490 ns (+92 %)  |
+| **50 %**         | 782 ns        | 502 ns (**−36 %**) | 505 ns (**−35 %**)                      | 828 ns (+6 %)   |
 
-<small>Time per request; lower is better. Percentages relative to throw / catch.</small>
+<small>Time per request; lower is better. Median of three runs. Percentages relative to throw / catch.</small>
 
 ### Reading the table
 
-- **Happy path cost: a few ns per request** with `andThen` or a manual early return - two small object allocations. Against a ~130 ns handler that is +1–7 % (this run: +1–2 %; earlier runs measured up to +7 %); against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
-- **Break-even is low.** Throwing captures a stack trace (~1 µs). Once a few percent of calls fail, Result is **faster**; at 10 % failures it already wins by 18 %.
+- **Happy path cost: a few ns per request** with `andThen` or a manual early return - two small object allocations. Against a ~130 ns handler that is at most a few percent (these runs: +4 %; earlier runs measured up to +7 %); against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
+- **Break-even is low.** Throwing captures a stack trace (~1 µs). Once a few percent of calls fail, Result is **faster**; at 10 % failures `andThen` already wins by 19 %.
 - **`Result.gen` costs ~280 ns per call** (generator object + driver). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
 
 ## Micro benchmarks
@@ -28,7 +28,7 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 | ------------------------------------------------------- | -------------------------------- |
 | `return err({ type })` vs `throw new Error()` + `catch` | **~40× faster**                  |
 | `err({ type })` vs `err(new Error())`                   | **~30× faster** (no stack trace) |
-| `ok(x).map(f).map(g)` vs plain code                     | ~6 % slower                      |
+| `ok(x).map(f).map(g)` vs plain code                     | ~2 % slower                      |
 | `r.ok` vs `instanceof Ok`                               | ~1.6× faster (brand check)       |
 
 The ~30× gap is the stack trace an `Error` captures on construction. Why leaving it out is right for expected failures, and what you lose, is in [Creating results](/guide/creating#no-stack-trace).

@@ -9,11 +9,11 @@ Measured with `pnpm bench` (vitest bench) on Node 26, Apple Silicon. Absolute nu
 | Operation                     | ops/s       |                        |
 | ----------------------------- | ----------- | ---------------------- |
 | `return err({ type })`        | ~38 000 000 | **~40× faster**        |
-| `throw new Error()` + `catch` | ~900 000    | captures a stack trace |
+| `throw new Error()` + `catch` | ~880 000    | captures a stack trace |
 
 | Error payload      | ops/s       |                             |
 | ------------------ | ----------- | --------------------------- |
-| `err({ type })`    | ~38 000 000 | **~30× faster**             |
+| `err({ type })`    | ~37 000 000 | **~30× faster**             |
 | `err(new Error())` | ~1 200 000  | stack trace on construction |
 
 Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fails if either shrinks. Benchmarks run locally, not in CI: timings on shared runners are too noisy to gate on.
@@ -23,7 +23,7 @@ Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fa
 | Style                                   | ops/s       |
 | --------------------------------------- | ----------- |
 | manual `if (!r.ok) return err(r.error)` | ~37 000 000 |
-| `andThen` chain                         | ~36 000 000 |
+| `andThen` chain                         | ~37 000 000 |
 | `Result.gen`                            | ~3 700 000  |
 
 `Result.gen` pays for generator objects: ~10× slower than `andThen`, still millions of calls per second. Use it for clarity; switch hot loops to `andThen` or manual checks.

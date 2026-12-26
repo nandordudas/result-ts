@@ -36,14 +36,14 @@ Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple S
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/costs-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/costs-light.svg">
-  <img alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 129, 257 and 804 ns, Result andThen 132, 209 and 498 ns, Result.gen 411, 505 and 827 ns." src="./docs/public/charts/costs-light.svg" width="720">
+  <img alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 125, 255 and 782 ns, Result andThen 130, 206 and 502 ns, Result.gen 406, 490 and 828 ns." src="./docs/public/charts/costs-light.svg" width="720">
 </picture>
 
 | Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
 | ---------------- | ------------- | ------------------ | --------------- |
-| 0 %              | 129 ns        | 132 ns (**+2 %**)  | 411 ns (+219 %) |
-| 10 %             | 257 ns        | 209 ns (**−19 %**) | 505 ns (+96 %)  |
-| 50 %             | 804 ns        | 498 ns (**−38 %**) | 827 ns (+3 %)   |
+| 0 %              | 125 ns        | 130 ns (**+4 %**)  | 406 ns (+224 %) |
+| 10 %             | 255 ns        | 206 ns (**−19 %**) | 490 ns (+92 %)  |
+| 50 %             | 782 ns        | 502 ns (**−36 %**) | 828 ns (+6 %)   |
 
 A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
 
