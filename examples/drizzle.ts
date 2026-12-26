@@ -50,7 +50,8 @@ export async function inTransaction<T, E>(
 // #endregion bridge
 
 const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inferSelect, TransferError> => {
-  const [row] = await tx.select().from(accounts).where(eq(accounts.id, id))
+  // for('update') locks the row: a concurrent transfer cannot spend the same balance
+  const [row] = await tx.select().from(accounts).where(eq(accounts.id, id)).for('update')
   return row ? ok(row) : err({ type: 'AccountNotFound', id })
 }
 
