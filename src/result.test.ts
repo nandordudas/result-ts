@@ -649,8 +649,9 @@ describe('brand: instanceof across module copies', () => {
     // Ok/Err classes, the same situation as two installed copies of the package.
     const dir = await mkdtemp(join(tmpdir(), 'result-copy-'))
     const path = join(dir, 'result.ts')
-    await copyFile(new URL('./result.ts', import.meta.url), path)
-    await copyFile(new URL('./messages.ts', import.meta.url), join(path, '../messages.ts'))
+    for (const name of ['result', 'core', 'sync', 'async', 'messages'])
+      await copyFile(new URL(`./${name}.ts`, import.meta.url), join(dir, `${name}.ts`))
+
     const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule
     await rm(dir, { recursive: true })
     expect(copy.Ok).not.toBe(Ok)
@@ -773,6 +774,13 @@ describe('runtimes without Error.isError (older browsers)', () => {
 })
 
 describe('standalone exports', () => {
+  it('are exactly the public API: no internal of core.ts leaks', async () => {
+    const names =
+      'Err Ok Result ResultPromise UnwrapError all assertErr assertOk err fromAsync fromJSON gen genAsync ' +
+      'isResult isResultJSON isTagged matchTag ok setMessages taggedBy tryCatch wrap wrapAsync'
+    expect(Object.keys(await import('./result.ts')).toSorted()).toEqual(names.split(' '))
+  })
+
   it('are the namespace members', () => {
     expect([isResult, fromJSON, tryCatch, fromAsync, wrap, wrapAsync, all, gen, genAsync]).toEqual([
       Result.is,

@@ -24,7 +24,8 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'examples/**/*.test.{ts,tsx}', 'test/**/*.test.ts', 'docs/snippets/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/result.ts', 'src/messages.ts'],
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*{.test,.type-test}.ts'],
       thresholds: { 100: true },
     },
   },

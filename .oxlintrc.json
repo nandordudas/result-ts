@@ -333,6 +333,7 @@
     "antfu/no-import-node-modules-by-path": "error",
     "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
     "import/first": "error",
+    "import/no-cycle": "error",
     "import/no-duplicates": "error",
     "import/no-mutable-exports": "error",
     "import/no-named-default": "error",
@@ -702,9 +703,22 @@
       "jsPlugins": ["eslint-plugin-antfu"]
     },
     {
-      "files": ["src/result.ts"],
+      "files": ["src/core.ts", "src/sync.ts", "src/async.ts"],
       "rules": {
         "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["src/core.ts", "src/sync.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/async*", "**/result*"], "message": "Sync code must not depend on async code." }
+            ]
+          }
+        ]
       }
     },
     {

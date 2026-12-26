@@ -1,0 +1,71 @@
+/**
+ * The shared and public types. Nothing here exists at runtime. Internal: `result.ts` decides what is public.
+ *
+ * @module
+ */
+import type { Err, Ok } from './core.ts'
+import type * as defaults from './messages.ts'
+import type { Result } from './result.ts'
+
+// Declared next to the namespace of the same name: a type and a value can only share an exported name
+// inside one file. The import is type-only, so there is no cycle at runtime.
+export type { Result }
+
+/** Any Result, whatever its payloads. */
+export type AnyResult = Result<unknown, unknown>
+
+/** A Promise of a Result: the return type of async functions that can fail. Wrap in `ResultPromise` to chain. */
+export type AsyncResult<T, E = Error> = Promise<Result<T, E>>
+
+/** Plain-object form for JSON / structuredClone / postMessage boundaries (class instances lose their methods there). */
+export type ResultJSON<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E }
+
+/**
+ * Success type of a Result, a Promise of one, or a function returning either.
+ * @example type Receipt = OkOf<typeof transfer>
+ */
+export type OkOf<R> = R extends (...args: any) => infer X
+  ? OkOf<X>
+  : R extends PromiseLike<infer X>
+    ? OkOf<X>
+    : R extends Ok<infer T, unknown>
+      ? T
+      : never
+
+/**
+ * Error type of a Result, a Promise of one, or a function returning either.
+ * @example type TransferError = ErrOf<typeof transfer>
+ */
+export type ErrOf<R> = R extends (...args: any) => infer X
+  ? ErrOf<X>
+  : R extends PromiseLike<infer X>
+    ? ErrOf<X>
+    : R extends Err<unknown, infer E>
+      ? E
+      : never
+
+/**
+ * Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors.
+ * `Key` selects another field.
+ */
+export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
+  ? K
+  : never
+
+/**
+ * The member(s) of a tagged union with discriminant `K`. `Key` selects another field.
+ * A member with several tags (`type: 'A' | 'B'`) is kept too, with its tag narrowed to `K`.
+ */
+export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer Tag }
+  ? Tag extends K
+    ? E
+    : K extends Tag
+      ? E & { readonly [P in Key]: K }
+      : never
+  : never
+
+/** The other members: what is left of the union once `K` has been handled. */
+export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
+
+/** Texts of the errors this library throws, for `setMessages`. The defaults are in the `/messages` entry. */
+export type Messages = { readonly [K in keyof typeof defaults]: (typeof defaults)[K] }

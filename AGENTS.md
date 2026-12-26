@@ -1,17 +1,19 @@
 # AGENTS.md
 
-`@nandordudas/result-ts`: a typed `Result<T, E>` library. The whole library is `src/result.ts`, plus the default error texts in `src/messages.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
+`@nandordudas/result-ts`: a typed `Result<T, E>` library. The library is in `src/`: `types.ts`, `core.ts` (`Ok` / `Err`, what both sides share), `sync.ts`, `async.ts` and `result.ts`, which lists the public API, plus the default error texts in `messages.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
 
 ## Done means
 
-`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of `src/result.ts` and `src/messages.ts`. Every change to the library needs tests that keep coverage at 100%, both runtime (`src/result.test.ts`) and compile-time (`src/result.type-test.ts`, checked by `tsc`). `src/result.property.test.ts` checks the monad and functor laws with fast-check; a new combinator gets a law there too. Run `pnpm lint:fix` before checking.
+`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Every change to the library needs tests that keep coverage at 100%, both runtime (`src/result.test.ts`) and compile-time (`src/result.type-test.ts`, checked by `tsc`). `src/result.property.test.ts` checks the monad and functor laws with fast-check; a new combinator gets a law there too. Run `pnpm lint:fix` before checking.
 
 ## Library invariants
 
+- **`result.ts` is the only public entry** besides `/messages`, and names every export: `core.ts` also exports internals, so never `export *` from it. Imports go one way, `core` ← `sync` / `async` ← `result`; lint rules keep `core.ts` and `sync.ts` from importing async code and forbid cycles. A helper that returns a promise goes in `async.ts`. The build still puts everything in one `dist/result.js`.
+- **Types live in `types.ts`**, except the classes and `Result`: a type and a value can share an exported name only within one file, so it is declared in `result.ts` beside the namespace.
 - **Expected failure → `Err`, defect → `throw`.** `gen`, `genAsync` and the combinators never catch exceptions. Keep it that way.
 - **`Ok` and `Err` implement `ResultApi` with identical method signatures.** That is what lets methods be called on the `Ok | Err` union without narrowing. Change both classes together and never give one a narrower return type.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no parameter properties, enums or namespaces. Node runs the sources directly with type stripping, and imports keep the real `.ts` extension.
-- **Browser-safe output**: no Node built-ins or globals in `src/result.ts`. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
+- **Browser-safe output**: no Node built-ins or globals in the library files. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
 - **Brand `Symbol.for('result-ts.Result@1')`** makes `instanceof` work across duplicate installs. Bump the `@1` only together with a breaking major version.
 - **Every `Result` namespace member is also a standalone export** (bundlers cannot drop unused members of an object). A new helper gets both.
 - **Error texts live in `src/messages.ts`**, one named export each, so bundlers drop unused ones and a module with the same names works with `setMessages`. Read them as `custom.x ?? defaults.x`, never write a text inline. `dist/result.js` inlines them and stays a single file; `dist/messages.js` (the `/messages` entry) is a separate build.

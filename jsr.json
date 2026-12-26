@@ -5,6 +5,7 @@
   "license": "MIT",
   "exports": { ".": "./src/result.ts", "./messages": "./src/messages.ts" },
   "publish": {
-    "include": ["src/result.ts", "src/messages.ts", "README.md", "LICENSE"]
+    "include": ["src/**/*.ts", "README.md", "LICENSE"],
+    "exclude": ["src/**/*.test.ts", "src/**/*.type-test.ts"]
   }
 }

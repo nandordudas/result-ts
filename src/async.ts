@@ -1,0 +1,179 @@
+/**
+ * The helpers that return promises. Internal: see `result.ts`.
+ *
+ * @module
+ */
+import { caught, custom, Err, isTagged, Ok } from './core.ts'
+import * as defaults from './messages.ts'
+import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, WithoutTag } from './types.ts'
+
+// ---------- interop with throwing code ----------
+
+/**
+ * Runs `f` and turns a throw or rejection into an Err; the returned promise does not reject.
+ * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ */
+export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
+/**
+ * Runs `f` and turns a throw or rejection into an Err holding what `onReject` returns.
+ * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network', cause }))
+ */
+export function fromAsync<T, const E>(
+  f: () => T | PromiseLike<T>,
+  onReject: (thrown: unknown) => E,
+): AsyncResult<Awaited<T>, E>
+export async function fromAsync<T, E>(
+  f: () => T | PromiseLike<T>,
+  onReject?: (thrown: unknown) => E,
+): AsyncResult<Awaited<T>, E | Error> {
+  // `f` is called synchronously; a synchronous throw and a rejection both end up in the catch.
+  try {
+    return new Ok(await f())
+  } catch (thrown) {
+    return caught(thrown, onReject)
+  }
+}
+
+/** Async counterpart of `wrap`: the returned function never rejects. */
+export function wrapAsync<A extends readonly unknown[], T>(
+  f: (...args: A) => T | PromiseLike<T>,
+): (...args: A) => AsyncResult<Awaited<T>>
+/** Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error. */
+export function wrapAsync<A extends readonly unknown[], T, const E>(
+  f: (...args: A) => T | PromiseLike<T>,
+  onReject: (thrown: unknown) => E,
+): (...args: A) => AsyncResult<Awaited<T>, E>
+export function wrapAsync<A extends readonly unknown[], T, E>(
+  f: (...args: A) => T | PromiseLike<T>,
+  onReject?: (thrown: unknown) => E,
+): (...args: A) => AsyncResult<Awaited<T>, E | Error> {
+  return function (this: unknown, ...args) {
+    return fromAsync(() => f.call(this, ...args), onReject!)
+  }
+}
+
+// ---------- generators (do-notation) ----------
+
+/**
+ * Async do-notation: like `gen`, but the body is an async generator, so it can
+ * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
+ * Async disposal finishes before the returned promise settles.
+ */
+export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
+  body: () => AsyncGenerator<Y, R>,
+): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>> {
+  const it = body()
+  const step = await it.next()
+  if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
+  if (!(await it.return(undefined as never)).done) throw new Error(custom.gen ?? defaults.gen)
+  return step.value as Err<OkOf<R>, ErrOf<Y>>
+}
+
+// ---------- async chaining ----------
+
+/** A value or a promise of one, as `ResultPromise` callbacks may return. */
+type MaybeAsync<R> = R | PromiseLike<R>
+
+/**
+ * A Promise of a Result with the Result methods on it, so async steps chain without an
+ * `await` per step. Callbacks may return values or promises. It is a real Promise:
+ * `await` it, or return it where an `AsyncResult` is expected.
+ * Like the sync methods, it never catches: a callback that throws rejects the promise.
+ * @example const name = await ResultPromise.from(getUser(id)).map(user => user.name).unwrapOr('guest')
+ */
+export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
+  // `then` / `catch` / `finally` return plain Promises: their callbacks may resolve to anything.
+  static override get [Symbol.species](): PromiseConstructor {
+    return Promise
+  }
+
+  /** Wraps a Result or a Promise of one (returned as is if it already is a ResultPromise). */
+  static from<R extends MaybeAsync<AnyResult>>(source: R): ResultPromise<OkOf<R>, ErrOf<R>> {
+    return source instanceof ResultPromise
+      ? source
+      : new ResultPromise<OkOf<R>, ErrOf<R>>(resolve => resolve(source as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>))
+  }
+
+  /** Transforms the value; waits for an async callback. An `Err` passes through. */
+  map<U>(f: (value: T) => MaybeAsync<U>): ResultPromise<Awaited<U>, E> {
+    return chain(this, async r => (r.ok ? new Ok(await f(r.value)) : (r as Err<never, E>)))
+  }
+
+  /** Transforms the error; waits for an async callback. Literal types are kept, as in `err`. */
+  mapErr<const F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
+    return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
+  }
+
+  /** Chains a sync or async step that can fail itself; an `Err` skips it. The error types are unioned. */
+  andThen<R extends MaybeAsync<AnyResult>>(f: (value: T) => R): ResultPromise<OkOf<R>, E | ErrOf<R>> {
+    return chain<T, E, OkOf<R>, E | ErrOf<R>>(this, r =>
+      r.ok ? (f(r.value) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>) : (r as Err<never, E>),
+    )
+  }
+
+  /** Recovers from an `Err` with another Result or a promise of one. */
+  orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
+    return chain<T, E, T | OkOf<R>, ErrOf<R>>(this, r =>
+      r.ok ? (r as Ok<T, never>) : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
+    )
+  }
+
+  /** Recovers from one variant of a tagged error and removes it from the error type. */
+  catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
+    tag: K,
+    f: (error: ByTag<E, K>) => R,
+  ): ResultPromise<T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>> {
+    return chain<T, E, T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>>(this, r =>
+      r.ok || !isTagged(r.error, tag)
+        ? (r as Result<T, WithoutTag<E, K>>)
+        : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
+    )
+  }
+
+  /** Waits for `f`: a rejection from an async callback rejects the chain instead of going unhandled. */
+  inspect(f: (value: T) => unknown): ResultPromise<T, E> {
+    return chain(this, async r => {
+      if (r.ok) await f(r.value)
+      return r
+    })
+  }
+
+  /** Waits for `f`, like `inspect`. */
+  inspectErr(f: (error: E) => unknown): ResultPromise<T, E> {
+    return chain(this, async r => {
+      if (!r.ok) await f(r.error)
+      return r
+    })
+  }
+
+  /** Handles both cases; resolves to what the matching handler returns. */
+  match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): Promise<Awaited<A | B>> {
+    return this.then(r => r.match(handlers)) as Promise<Awaited<A | B>>
+  }
+
+  /** Resolves to the value; rejects with `UnwrapError` on an `Err`. */
+  unwrap(): Promise<T> {
+    return this.then(r => r.unwrap())
+  }
+
+  /** Resolves to the value, or to `fallback` on an `Err`. */
+  unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
+    return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>
+  }
+
+  /** Resolves to the value, or to what `f` computes from the error. */
+  unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
+    return this.then(r => r.unwrapOrElse(f)) as Promise<T | Awaited<U>>
+  }
+}
+
+/**
+ * Shared step of the methods above: runs `f` on the settled Result and wraps the outcome.
+ * A module function, not a method: a `private` method would still be a public `next` at runtime.
+ */
+function chain<T, E, U, F>(
+  source: Promise<Result<T, E>>,
+  f: (r: Result<T, E>) => MaybeAsync<Result<U, F>>,
+): ResultPromise<U, F> {
+  return ResultPromise.from(source.then(f) as Promise<Result<U, F>>)
+}
