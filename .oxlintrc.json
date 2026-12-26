@@ -66,6 +66,7 @@
     "dist/**"
   ],
   "rules": {
+    "complexity": ["error", 5],
     "accessor-pairs": [
       "error",
       {
@@ -601,7 +602,6 @@
       "rules": {
         "curly": ["error", "multi-or-nest", "consistent"],
         "unicorn/numeric-separators-style": ["error", { "number": { "minimumDigits": 4, "groupLength": 3 } }],
-        "complexity": ["error", 5],
         "max-params": ["error", { "max": 3 }]
       },
       "plugins": ["unicorn"]

@@ -30,6 +30,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint.
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
   Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
+- **Complexity is at most 5** per function (`complexity`), in every linted file. Split a function rather than disabling the rule.
 - **`typescript-5.8`** is a second TypeScript, for `test/consumer.test.ts` only. It is the oldest version the docs promise; raise it together with them.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose. `toThrow(new UnwrapError(…, { cause }))` compares class, message and cause, but not a cause that the expected error lacks.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
