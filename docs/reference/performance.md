@@ -40,8 +40,8 @@ Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fa
 
 | File                             | gzip    |
 | -------------------------------- | ------- |
-| `dist/result.js` (ESM, readable) | 2.33 kB |
-| `dist/result.min.js`             | 1.77 kB |
+| `dist/result.js` (ESM, readable) | 2.24 kB |
+| `dist/result.min.js`             | 1.64 kB |
 
 A size budget in CI fails the build if either grows past its limit.
 
@@ -49,13 +49,13 @@ A size budget in CI fails the build if either grows past its limit.
 
 The package is one ESM file with `sideEffects: false`, and every helper is also a standalone export, so a bundler keeps only what you import. `Ok` and `Err` are always included (methods cannot be dropped individually). Measured with esbuild, minified + gzip:
 
-<ChartImage name="sizes" alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." />
+<ChartImage name="sizes" alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.3 kB." />
 
 | Import                                 | gzip   |
 | -------------------------------------- | ------ |
 | `{ ok, err }`                          | 0.7 kB |
 | `{ ok, err, gen }`                     | 0.8 kB |
 | `{ ok, ResultPromise }`                | 0.9 kB |
-| `{ ok, Result }` (the whole namespace) | 1.4 kB |
+| `{ ok, Result }` (the whole namespace) | 1.3 kB |
 
 Import `gen`, `all`, `fromAsync` … directly instead of through `Result.` when bundle size matters. One file is also the fastest to load without a bundler: one request, about 0.5 ms to import in Node.

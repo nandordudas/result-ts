@@ -20,7 +20,7 @@ Typed `Result<T, E>` for TypeScript: a function returns either `Ok` with a value
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result; `TagHandlers<E, string>` is one text per variant.
 - `unwrap()` on an `Err` throws with a key as the message (`result-ts:unwrap`) and the error in `cause`. [Readable texts](https://nandordudas.github.io/result-ts/guide/messages) for this and the library's other errors are opt-in: English, or your own with `defineMessages`.
-- No runtime dependencies. One ESM file for Node and browsers: 1.77 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
+- No runtime dependencies. One ESM file for Node and browsers: 1.64 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
@@ -97,7 +97,7 @@ A bundler keeps only what you import:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
-  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." src="./docs/public/charts/sizes-light.svg" width="720">
+  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.3 kB." src="./docs/public/charts/sizes-light.svg" width="720">
 </picture>
 
 ## Agent skill
