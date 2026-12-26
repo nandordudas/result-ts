@@ -42,6 +42,7 @@ The handled tag is **removed from the error type**. Downstream code no longer ha
 | ------------------- | -------------------------------------------------------------------------------------------------- |
 | `TagOf<E>`          | the union of `type` literals of `E`                                                                |
 | `ByTag<E, K>`       | the member(s) of `E` with `type: K`                                                                |
+| `WithoutTag<E, K>`  | the other members: what `catchTag` leaves                                                          |
 | `TagHandlers<E, R>` | one handler per tag, each returning `R`: a [set of texts](./messages#users), a map of status codes |
 | `ErrOf<typeof fn>`  | the error type of a function, promise or result                                                    |
 
@@ -53,4 +54,4 @@ See [Type utilities](/reference/types).
 
 <<< @/snippets/tagged-errors.ts#taggedBy{3}
 
-`catchTag` is a function here (`catchTag(result, tag, handler)`), since the methods on `Ok` / `Err` always read `type`. `TagOf<E, '_tag'>`, `ByTag<E, K, '_tag'>` and `TagHandlers<E, R, '_tag'>` take the key as their last type argument.
+`catchTag` is a function here (`catchTag(result, tag, handler)`), since the methods on `Ok` / `Err` always read `type`. `TagOf<E, '_tag'>`, `ByTag<E, K, '_tag'>`, `WithoutTag<E, K, '_tag'>` and `TagHandlers<E, R, '_tag'>` take the key as their last type argument.

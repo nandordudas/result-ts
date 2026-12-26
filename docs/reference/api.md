@@ -30,6 +30,7 @@ import type {
   TaggedBy,
   TagHandlers,
   TagOf,
+  WithoutTag,
 } from '@nandordudas/result-ts'
 import { defineMessages } from '@nandordudas/result-ts/messages'
 ```
@@ -50,24 +51,24 @@ The second type parameter is rarely needed: `never` is assignable to any annotat
 
 ## Methods (on `Ok` and `Err`)
 
-| Method                         | Returns                                          | Description                             |
-| ------------------------------ | ------------------------------------------------ | --------------------------------------- |
-| `ok`                           | `true` / `false`                                 | discriminant; `if (r.ok)` narrows       |
-| `isOk()` / `isErr()`           | type guard                                       | narrows to `Ok` / `Err`                 |
-| `map(f)`                       | `Result<U, E>`                                   | transform the value                     |
-| `mapErr(f)`                    | `Result<T, F>`                                   | transform the error                     |
-| `andThen(f)`                   | `Result<U, E \| F>`                              | chain a step that can fail              |
-| `orElse(f)`                    | `Result<T \| U, F>`                              | recover from an `Err`                   |
-| `catchTag(tag, f)`             | `Result<T \| U, Exclude<E, { type: tag }> \| F>` | recover one tagged variant              |
-| `inspect(f)` / `inspectErr(f)` | same instance                                    | side effect on value / error            |
-| `match({ ok, err })`           | `A \| B`                                         | handle both cases                       |
-| `unwrapOr(fallback)`           | `T \| U`                                         | value or fallback                       |
-| `unwrapOrElse(f)`              | `T \| U`                                         | value or computed fallback              |
-| `unwrap()`                     | `T`                                              | value, or throws `UnwrapError`          |
-| `expect(message)`              | `T`                                              | value, or throws `UnwrapError(message)` |
-| `unwrapErr()`                  | `E`                                              | error, or throws `UnwrapError`          |
-| `toJSON()`                     | `ResultJSON<T, E>`                               | plain form                              |
-| `[Symbol.iterator]()`          | generator                                        | enables `yield*` in `Result.gen`        |
+| Method                         | Returns                                 | Description                             |
+| ------------------------------ | --------------------------------------- | --------------------------------------- |
+| `ok`                           | `true` / `false`                        | discriminant; `if (r.ok)` narrows       |
+| `isOk()` / `isErr()`           | type guard                              | narrows to `Ok` / `Err`                 |
+| `map(f)`                       | `Result<U, E>`                          | transform the value                     |
+| `mapErr(f)`                    | `Result<T, F>`                          | transform the error                     |
+| `andThen(f)`                   | `Result<U, E \| F>`                     | chain a step that can fail              |
+| `orElse(f)`                    | `Result<T \| U, F>`                     | recover from an `Err`                   |
+| `catchTag(tag, f)`             | `Result<T \| U, WithoutTag<E, K> \| F>` | recover one tagged variant              |
+| `inspect(f)` / `inspectErr(f)` | same instance                           | side effect on value / error            |
+| `match({ ok, err })`           | `A \| B`                                | handle both cases                       |
+| `unwrapOr(fallback)`           | `T \| U`                                | value or fallback                       |
+| `unwrapOrElse(f)`              | `T \| U`                                | value or computed fallback              |
+| `unwrap()`                     | `T`                                     | value, or throws `UnwrapError`          |
+| `expect(message)`              | `T`                                     | value, or throws `UnwrapError(message)` |
+| `unwrapErr()`                  | `E`                                     | error, or throws `UnwrapError`          |
+| `toJSON()`                     | `ResultJSON<T, E>`                      | plain form                              |
+| `[Symbol.iterator]()`          | generator                               | enables `yield*` in `Result.gen`        |
 
 Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: nothing is mutated, and a method that passes a result through unchanged (`map` on an `Err`, `mapErr` on an `Ok`, `inspect`, …) returns the same instance instead of a copy. No method catches: a callback that throws propagates.
 
@@ -115,11 +116,11 @@ Not on `ResultPromise`: `ok`, `isOk` / `isErr`, `expect`, `unwrapErr`, `toJSON` 
 
 **Since 1.2.** Returns the tag helpers for unions discriminated by `key` instead of `type`. See [Tagged errors](/guide/tagged-errors#taggedby).
 
-| Member                      | Same as                                                           |
-| --------------------------- | ----------------------------------------------------------------- |
-| `isTagged(value, tag)`      | `Result.isTagged`, reading `value[key]`                           |
-| `matchTag(error, handlers)` | `Result.matchTag`, exhaustive over `error[key]`                   |
-| `catchTag(result, tag, f)`  | the `catchTag` method, as a function: `Result<T \| U, Rest \| F>` |
+| Member                      | Same as                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `isTagged(value, tag)`      | `Result.isTagged`, reading `value[key]`                                            |
+| `matchTag(error, handlers)` | `Result.matchTag`, exhaustive over `error[key]`                                    |
+| `catchTag(result, tag, f)`  | the `catchTag` method, as a function: `Result<T \| U, WithoutTag<E, K, Key> \| F>` |
 
 Call `taggedBy` once per key at module level and reuse the returned object.
 
@@ -151,6 +152,7 @@ The errors the library throws show a key, such as `result-ts:unwrap`, until you 
 | `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                           |
 | `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                           |
 | `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)          |
+| `WithoutTag<E, K, Key?>`               | **Since 1.5.** The other members: what `catchTag` leaves in the error type    |
 | `TagHandlers<E, R?, Key?>`             | **Since 1.5.** One handler per tag, each returning `R`: what `matchTag` takes |
 | `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code      |
 | `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                                   |

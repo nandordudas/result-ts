@@ -13,17 +13,17 @@ npm install @nandordudas/result-ts@latest
 
 ## At a glance
 
-| Added                                                                                                     | Since |
-| --------------------------------------------------------------------------------------------------------- | ----- |
-| [`defineMessages`](/guide/messages#translate), texts as functions                                         | 1.5   |
-| [`TagHandlers`](./types#taghandlers), [`AnyResult`](./types#anyresult), `TaggedBy`                        | 1.5   |
-| [`setMessages`](/guide/messages), `Messages`, the `@nandordudas/result-ts/messages` entry                 | 1.4   |
-| Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)            | 1.4   |
-| [`ResultPromise`](/guide/async)                                                                           | 1.2   |
-| [`taggedBy`](/guide/tagged-errors#taggedby)                                                               | 1.2   |
-| Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON` | 1.2   |
-| [Agent skill](/guide/agent-skill) in the npm package                                                      | 1.1   |
-| Everything else in the [API](./api)                                                                       | 1.0   |
+| Added                                                                                                                   | Since |
+| ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [`defineMessages`](/guide/messages#translate), texts as functions                                                       | 1.5   |
+| [`TagHandlers`](./types#taghandlers), [`WithoutTag`](./types#tagof-bytag), [`AnyResult`](./types#anyresult), `TaggedBy` | 1.5   |
+| [`setMessages`](/guide/messages), `Messages`, the `@nandordudas/result-ts/messages` entry                               | 1.4   |
+| Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)                          | 1.4   |
+| [`ResultPromise`](/guide/async)                                                                                         | 1.2   |
+| [`taggedBy`](/guide/tagged-errors#taggedby)                                                                             | 1.2   |
+| Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
+| [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
+| Everything else in the [API](./api)                                                                                     | 1.0   |
 
 ## 1.5
 
@@ -36,12 +36,13 @@ New:
 
 - `defineMessages` checks that a set of texts is complete, when you compile and when it is loaded.
 - A text can be a function that runs when the error is thrown, and `{tag}` stands for the tag in a `matchTag` string.
-- The types `TagHandlers`, `AnyResult` and `TaggedBy`.
+- The types `TagHandlers`, `WithoutTag`, `AnyResult` and `TaggedBy`.
 - More errors say in `cause` what they are about: the input that `Result.fromJSON` rejected, the tagged error that has no `matchTag` handler, and the error that ended a body whose `finally` block uses `yield*` on another `Err`.
 
 Fixes:
 
 - `Result.all([ok(1), err('a')])` infers `Result<[number, never], 'a'>`. It used to infer `Result<[number, unknown], unknown>`.
+- `catchTag` with a tag of type `'A' | 'B'` handles only one of the two at runtime, so both now stay in the error type. It used to remove both.
 - The type of `Result.all({ … })` leaves out symbol keys, as the value always did.
 - A project that emits declarations can export what `taggedBy(…)` returns. TypeScript reported TS4023.
 
@@ -51,6 +52,7 @@ When you upgrade:
 - A text you leave out of `setMessages` shows its key, not the English text. [Spread the English ones](/guide/messages#own) to keep them.
 - A complete set typed as `Messages` needs one more text, `nonError`.
 - A text in `Messages` can now be a string or a function, so code that reads `messages.unwrap` as a string or calls `messages.matchTag` no longer compiles. The `/messages` module also exports `defineMessages`, which is not a text.
+- `catchTag` can leave more in the error type than before, so code may stop compiling: with a tag such as `'A' | 'B'`, both errors stay. In a generic function, write the error type with [`WithoutTag`](./types#tagof-bytag), not `Exclude<…>`.
 
 ## 1.4
 

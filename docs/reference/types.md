@@ -1,5 +1,5 @@
 ---
-description: 'Read success, error and tag types from your functions with OkOf, ErrOf, TagOf and ByTag, and type handler tables with TagHandlers.'
+description: 'Read success, error and tag types from your functions with OkOf, ErrOf, TagOf, ByTag and WithoutTag, and type handler tables with TagHandlers.'
 ---
 
 # Type utilities
@@ -19,16 +19,19 @@ type Receipt = OkOf<typeof transfer> // the success value
 type TransferError = ErrOf<typeof transfer> // the union of every possible Err
 ```
 
-## `TagOf` / `ByTag`
+## `TagOf` / `ByTag` / `WithoutTag` {#tagof-bytag}
 
 ```ts
 type PaymentError = { type: 'CardDeclined'; reason: string } | { type: 'ProviderDown'; retryAfter: number }
 
 type Tags = TagOf<PaymentError> // 'CardDeclined' | 'ProviderDown'
 type Down = ByTag<PaymentError, 'ProviderDown'> // { type: 'ProviderDown'; retryAfter: number }
+type Rest = WithoutTag<PaymentError, 'ProviderDown'> // { type: 'CardDeclined'; reason: string }
 ```
 
-Both take an optional last argument naming the discriminant field, for unions tagged by something other than `type`:
+`WithoutTag` (**since 1.5**) is what `catchTag` leaves in the error type. Use it to annotate a function that recovers from one error.
+
+All three take an optional last argument naming the discriminant field, for unions tagged by something other than `type`:
 
 ```ts
 type FetchError = { _tag: 'Timeout'; ms: number } | { _tag: 'Offline' }

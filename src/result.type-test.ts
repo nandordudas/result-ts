@@ -13,6 +13,7 @@ import type {
   TaggedBy,
   TagHandlers,
   TagOf,
+  WithoutTag,
 } from './result.ts'
 import {
   all,
@@ -225,6 +226,10 @@ const caughtOne = failed.catchTag('NotFound', e => ok(e.id))
 expectType<Equal<typeof caughtOne, Result<number | string, Conflict>>>(true)
 const caughtInto = failed.catchTag('Conflict', () => str)
 expectType<Equal<typeof caughtInto, Result<number | string, NotFound | 'empty'>>>(true)
+// a tag that is one of several: one error is handled, nobody knows which, so both stay
+declare const eitherTag: 'NotFound' | 'Conflict'
+const caughtEither = failed.catchTag(eitherTag, () => str)
+expectType<Equal<typeof caughtEither, Result<number | string, DomainError | 'empty'>>>(true)
 // @ts-expect-error: unknown tag
 failed.catchTag('Nope', () => ok(0))
 // @ts-expect-error: an untagged error has no tag to catch
@@ -567,7 +572,7 @@ expectType<Equal<typeof rpOr, Promise<number | string>>>(true)
 const rpOrElse = rp.unwrapOrElse(async e => e.type)
 expectType<Equal<typeof rpOrElse, Promise<number | 'NotFound' | 'Conflict'>>>(true)
 
-// ---------- tags: TagOf, ByTag, TagHandlers ----------
+// ---------- tags: TagOf, ByTag, WithoutTag, TagHandlers ----------
 
 expectType<Equal<TagOf<DomainError>, 'NotFound' | 'Conflict'>>(true)
 expectType<Equal<TagOf<KindError, 'kind'>, 'Timeout' | 'Offline'>>(true)
@@ -577,6 +582,12 @@ expectType<Equal<ByTag<KindError, 'Offline', 'kind'>, { kind: 'Offline' }>>(true
 expectType<Equal<ByTag<HttpError, 'Status'>, { type: 'Status'; status: number }>>(true)
 // a member with several tags is kept, with its tag narrowed
 expectType<Equal<ByTag<HttpError, 'Timeout'>, UrlError & { readonly type: 'Timeout' }>>(true)
+expectType<Equal<WithoutTag<DomainError, 'NotFound'>, Conflict>>(true)
+expectType<Equal<WithoutTag<KindError, 'Offline', 'kind'>, { kind: 'Timeout'; ms: number }>>(true)
+expectType<Equal<WithoutTag<HttpError, 'Status'>, UrlError>>(true)
+// it stays when only one of its tags is handled, and so does an error without a tag
+expectType<Equal<WithoutTag<HttpError, 'Timeout'>, HttpError>>(true)
+expectType<Equal<WithoutTag<DomainError | Error, 'NotFound'>, Conflict | Error>>(true)
 // a tag typed as any string is narrowed too
 declare const loose: { type: string; data: unknown }
 if (isTagged(loose, 'Ping')) expectType<Equal<typeof loose.type, 'Ping'>>(true)

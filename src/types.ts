@@ -74,5 +74,12 @@ export type TagHandlers<
   Key extends PropertyKey = 'type',
 > = { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => R }
 
-/** The other members: what is left of the union once `K` has been handled. */
-export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
+/**
+ * The other members: what is left of the union once `K` has been handled.
+ * A `K` that is a union removes none: the tag is one of them, and nobody knows which.
+ */
+export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: K }
+  ? [K] extends [E[Key]]
+    ? never
+    : E
+  : E
