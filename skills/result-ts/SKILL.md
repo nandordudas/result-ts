@@ -1,9 +1,11 @@
 ---
 name: result-ts
 description: Applies the @nandordudas/result-ts library (typed Result<T, E>, Ok/Err, Result.gen). Use when writing or reviewing TypeScript that returns, chains or handles a Result; when converting try/catch or promise-rejecting code to Result; when designing a function's error types; or when a Result crosses JSON, worker, HTTP or UI boundaries.
+license: MIT
+compatibility: Requires @nandordudas/result-ts 1.4 or later and TypeScript 5.8 or later in strict mode. Runs on Node.js 22+ and ES2022 browsers.
 metadata:
   author: Nandor Dudas
-  version: '2026.12.06'
+  version: '2026.12.26'
 ---
 
 # result-ts
