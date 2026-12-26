@@ -7,9 +7,14 @@
  * Tagged errors: errors shaped `{ type: "SomeTag", ... }` get `catchTag` / `matchTag` support.
  *
  * Erasable syntax only: runs directly with Node's type stripping, no build step.
+ *
+ * @module
  */
 
+/** A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly. */
 export type Result<T, E = Error> = Ok<T, E> | Err<T, E>
+
+/** A Promise of a Result: the return type of async functions that can fail. Wrap in `ResultPromise` to chain. */
 export type AsyncResult<T, E = Error> = Promise<Result<T, E>>
 
 /** Plain-object form for JSON / structuredClone / postMessage boundaries (class instances lose their methods there). */
@@ -104,6 +109,7 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   toJSON(): ResultJSON<T, E>
 }
 
+/** The success case of a `Result`, holding `value`. Usually created with `ok(value)`. */
 export class Ok<T, E = never> implements ResultApi<T, E> {
   /** Brand-based, so `instanceof Ok` also recognizes instances from another copy of this module. */
   static [Symbol.hasInstance](value: unknown): value is Ok<unknown, unknown> {
@@ -192,6 +198,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   }
 }
 
+/** The failure case of a `Result`, holding `error`. Usually created with `err(error)`. */
 export class Err<T, E> implements ResultApi<T, E> {
   /** Brand-based, so `instanceof Err` also recognizes instances from another copy of this module. */
   static [Symbol.hasInstance](value: unknown): value is Err<unknown, unknown> {
@@ -285,7 +292,12 @@ for (const C of [Ok, Err]) Object.defineProperty(C.prototype, BRAND, { value: tr
 
 // ---------- constructors ----------
 
+/** A successful Result without a value, for functions that return nothing. */
 export function ok<E = never>(): Result<void, E>
+/**
+ * A successful Result holding `value`.
+ * @example const user = ok({ id: 1, name: 'Ada' })
+ */
 export function ok<T, E = never>(value: T): Result<T, E>
 export function ok<T, E>(value?: T): Result<T | undefined, E> {
   return new Ok(value)
@@ -391,7 +403,15 @@ function describe(thrown: unknown): string {
 
 const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), { cause: e }))
 
+/**
+ * Runs `f` and turns a throw into an Err. Also available as `Result.try`.
+ * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ */
 export function tryCatch<T>(f: () => T): Result<T>
+/**
+ * Runs `f` and turns a throw into an Err holding what `onThrow` returns.
+ * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' as const }))
+ */
 export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
 export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
   try {
@@ -401,7 +421,15 @@ export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Err
   }
 }
 
+/**
+ * Runs `f` and turns a throw or rejection into an Err; the returned promise does not reject.
+ * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ */
 export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
+/**
+ * Runs `f` and turns a throw or rejection into an Err holding what `onReject` returns.
+ * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network' as const, cause }))
+ */
 export function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
@@ -424,6 +452,7 @@ export function fromAsync<T, E>(
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
  */
 export function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
+/** Like `wrap(f)`, with `onThrow` mapping the thrown value to the error. */
 export function wrap<A extends readonly unknown[], T, E>(
   f: (...args: A) => T,
   onThrow: (thrown: unknown) => E,
@@ -442,6 +471,7 @@ export function wrap<A extends readonly unknown[], T, E>(
 export function wrapAsync<A extends readonly unknown[], T>(
   f: (...args: A) => T | PromiseLike<T>,
 ): (...args: A) => AsyncResult<Awaited<T>>
+/** Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error. */
 export function wrapAsync<A extends readonly unknown[], T, E>(
   f: (...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
@@ -466,7 +496,12 @@ type AnyResult = Result<unknown, unknown>
 export function all<const R extends readonly AnyResult[]>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[number]>>
+/** Any iterable of Results → a Result of an array. Stops at the first Err. */
 export function all<T, E>(results: Iterable<Result<T, E>>): Result<T[], E>
+/**
+ * A record of Results → a Result of a record with the same keys.
+ * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
+ */
 export function all<const R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
