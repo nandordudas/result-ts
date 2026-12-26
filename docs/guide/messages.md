@@ -1,5 +1,5 @@
 ---
-description: 'What result-ts:unwrap and the other error keys mean, how to turn on the texts and translate them.'
+description: 'What result-ts:unwrap and the other error keys mean, how to turn on the texts, translate them and check that none is missing.'
 ---
 
 # Error messages
@@ -40,13 +40,35 @@ Every call replaces the whole set, so spread the English texts to keep them, and
 
 <<< @/snippets/messages.ts#extend
 
-In a string, `{tag}` stands for the tag of `matchTag`, already in quotes:
+## Translate them {#translate}
+
+`defineMessages` takes a text for **every** key, so a translation cannot be incomplete:
+
+<<< @/snippets/messages.hu.ts#hu
+
+<<< @/snippets/messages.ts#hungarian
+
+A missing, misspelled or empty text does not compile. `defineMessages` also checks at runtime, for what the compiler cannot see, such as an empty text in a JSON file:
+
+```ts
+defineMessages({ unwrap: 'Unexpected failure', gen: '' }) // [!code error]
+// ✗ … is missing the following properties from type 'Messages': unwrapErr, assertOk, …
+// TypeError: defineMessages: no text for unwrapErr, assertOk, assertErr, matchTag, fromJSON, gen, nonError
+```
+
+JSON has no functions. In a `matchTag` string, `{tag}` stands for the tag, already in quotes:
 
 ```json
 { "matchTag": "No handler for {tag}" }
 ```
 
-## With an i18n library {#i18n}
+```ts
+import hungarian from './messages.hu.json' with { type: 'json' }
+
+setMessages(defineMessages(hungarian))
+```
+
+### With an i18n library {#i18n}
 
 A text can be a function. It runs when the error is thrown, so it can use the current language. If it returns nothing, the error shows its key:
 

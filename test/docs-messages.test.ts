@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs'
 
 import { expect, it } from 'vitest'
 
-import * as english from '../src/messages.ts'
+import * as messages from '../src/messages.ts'
 
+const { defineMessages: _, ...english } = messages
 const code = (text: string) => `\`${text}\``
 
 it('docs/guide/messages.md lists every error key with its English text', () => {

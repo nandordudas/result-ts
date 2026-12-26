@@ -45,7 +45,9 @@ describe.skipIf(!built)('dist', () => {
   })
 
   it('result.js is a single file without the English texts, which /messages turns on for every copy', async () => {
-    const english = (await import('@nandordudas/result-ts/messages' as string)) as typeof Messages
+    const { defineMessages, ...english } = (await import(
+      '@nandordudas/result-ts/messages' as string
+    )) as typeof Messages
     const code = readFileSync(new URL('../dist/result.js', import.meta.url), 'utf8')
     expect(code).not.toMatch(/^import\b/m)
     for (const text of Object.values(english)) expect(code).not.toContain(String(text))
@@ -53,7 +55,7 @@ describe.skipIf(!built)('dist', () => {
     const { err, setMessages } = await load('@nandordudas/result-ts')
     const min = await load(file('../dist/result.min.js'))
     expect(() => err('x').unwrap()).toThrow('result-ts:unwrap')
-    setMessages(english)
+    setMessages(defineMessages(english))
     expect(() => err('x').unwrap()).toThrow(english.unwrap)
     expect(() => min.err('x').unwrap()).toThrow(english.unwrap)
     setMessages({})

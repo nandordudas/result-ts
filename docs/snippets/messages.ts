@@ -34,6 +34,13 @@ setMessages({ ...english, unwrap: `${english.unwrap}, see the runbook` })
 
 const withExtended = message()
 
+// #region hungarian
+const { default: hungarian } = await import('./messages.hu.ts')
+setMessages(hungarian)
+// #endregion hungarian
+
+const withHungarian = message()
+
 // #region i18n
 setMessages({
   unwrap: () => t('result-ts:unwrap'),
@@ -59,4 +66,4 @@ const toText = (e: SignupError) => Result.matchTag(e, texts)
 const text = toText({ type: 'TooYoung', min: 16 }) // 'You must be at least 16'
 // #endregion users
 
-export { key, text, translated, withEnglish, withExtended, withOwn }
+export { key, text, translated, withEnglish, withExtended, withHungarian, withOwn }

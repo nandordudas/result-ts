@@ -21,12 +21,14 @@ describe('docs snippets', () => {
 
   it('messages: every step shows the text its comment promises', async () => {
     const { text, ...messages } = await import('./messages.ts')
+    const { default: hungarian } = await import('./messages.hu.ts')
     expect(text).toBe('You must be at least 16')
     expect(messages).toStrictEqual({
       key: 'result-ts:unwrap',
       withEnglish: 'Called unwrap on Err',
       withOwn: 'Unexpected failure',
       withExtended: 'Called unwrap on Err, see the runbook',
+      withHungarian: hungarian.unwrap,
       translated: 'result-ts:unwrap',
     })
   })

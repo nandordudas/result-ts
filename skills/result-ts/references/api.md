@@ -28,6 +28,7 @@ import type {
   TaggedBy,
   TagOf,
 } from '@nandordudas/result-ts'
+import { defineMessages } from '@nandordudas/result-ts/messages'
 ```
 
 ## Constructors
@@ -84,7 +85,8 @@ Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapEr
 The library's own errors show a key, with the payload in `cause`: `result-ts:unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `nonError`. Texts are opt-in and global: set them once in the application, never in a library.
 
 - English: `setMessages(await import('@nandordudas/result-ts/messages'))`.
-- Your own: `setMessages({ unwrap: '…' })`; the rest show their key. Every call replaces the whole set; `setMessages({})` resets.
+- Your own or a translation: `setMessages(defineMessages({ unwrap: '…', … }))`. `defineMessages` requires all eight keys (compile error and `TypeError`) and rejects a misspelled one (compile error).
+- Some only: `setMessages({ unwrap: '…' })`; the rest show their key. Every call replaces the whole set; `setMessages({})` resets.
 - A text is a string or a function that returns one when the error is thrown. `matchTag` receives the tag, or `{tag}` in a string.
 
 ## `ResultPromise` (async chaining)

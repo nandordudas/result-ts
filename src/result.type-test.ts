@@ -669,7 +669,34 @@ setMessages(english)
 declare const loadMessages: () => Promise<typeof import('./messages.ts')>
 void loadMessages().then(setMessages)
 
-// ---------- /messages: the English texts ----------
+// ---------- /messages: the English texts, defineMessages ----------
 
 expectType<Equal<(typeof english)[Exclude<keyof Messages, 'matchTag'>], string>>(true)
 expectType<Equal<typeof english.matchTag, (tag: string) => string>>(true)
+
+const defined = english.defineMessages(english)
+expectType<Equal<typeof defined, Messages>>(true)
+english.defineMessages({ ...english, unwrap: 'Unexpected failure', gen: () => 'No yield in finally' })
+english.defineMessages({ ...english, matchTag: tag => tag.toUpperCase() })
+// as read from JSON, or translated at run time: plain `string`, not a literal
+declare const translated: Record<keyof Messages, string>
+english.defineMessages(translated)
+
+declare const incomplete: Omit<Record<keyof Messages, string>, 'gen'>
+// @ts-expect-error: a text is missing
+english.defineMessages(incomplete)
+english.defineMessages({
+  ...incomplete,
+  // @ts-expect-error: a misspelled key
+  gne: 'No yield in finally',
+})
+english.defineMessages({
+  ...english,
+  // @ts-expect-error: a misspelled key, although the spread has the right one
+  unWrap: 'Unexpected failure',
+})
+english.defineMessages({
+  ...english,
+  // @ts-expect-error: an empty text is still to be written
+  unwrap: '',
+})

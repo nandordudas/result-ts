@@ -1,10 +1,11 @@
 // The texts of the errors this library throws: keys by default, opt-in texts through setMessages,
-// and the /messages entry with the English texts.
+// and the /messages entry with the English texts and defineMessages.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { raise, thrownBy } from '../test/throwing.ts'
 import type { Messages } from './messages.ts'
 import * as english from './messages.ts'
+import { defineMessages } from './messages.ts'
 import {
   assertErr,
   assertOk,
@@ -177,13 +178,13 @@ describe('setMessages', () => {
         }),
     },
     { name: 'tryCatch of a thrown string', run: () => tryCatch(raise('x')) },
-    { name: 'setMessages', run: () => undefined },
+    { name: 'setMessages and defineMessages', run: () => undefined },
   ])('calls no text function when nothing needs a text: $name', async ({ run }) => {
     const text = vi.fn((): string => {
       throw new Error('a text was asked for')
     })
     const texts = Object.fromEntries(Object.keys(errors).map(key => [key, text])) as unknown as Messages
-    setMessages(texts)
+    setMessages(defineMessages(texts))
 
     await Promise.resolve(run())
 
@@ -227,5 +228,54 @@ describe('the matchTag text', () => {
     setMessages({ unwrap: 'no {tag} here' })
 
     expect(thrownBy(errors.unwrap.trigger).message).toBe('no {tag} here')
+  })
+})
+
+describe('defineMessages', () => {
+  const functions: Messages = {
+    unwrap: () => 'a',
+    unwrapErr: () => 'b',
+    assertOk: () => 'c',
+    assertErr: () => 'd',
+    matchTag: tag => `e ${tag}`,
+    fromJSON: () => 'f',
+    gen: () => 'g',
+    nonError: () => 'h',
+  }
+  const refusal = (keys: string) => new TypeError(`defineMessages: no text for ${keys}`)
+
+  it.each([
+    { name: 'the /messages module', texts: english },
+    { name: 'a function for every key', texts: functions },
+  ])('returns the very object it was given: $name', ({ texts }) => {
+    expect(defineMessages(texts)).toBe(texts)
+  })
+
+  it.each([
+    { name: 'empty', value: '' },
+    { name: 'undefined', value: undefined },
+    { name: 'null', value: null },
+    { name: 'a number', value: 42 },
+    { name: 'an object', value: {} },
+  ])('throws a TypeError for a text that is $name', ({ value }) => {
+    const texts = { ...functions, gen: value } as Messages
+
+    expect(() => defineMessages(texts)).toThrow(refusal('gen'))
+  })
+
+  it('names every key without a text, always in the same order', () => {
+    const all = 'unwrap, unwrapErr, assertOk, assertErr, matchTag, fromJSON, gen, nonError'
+
+    expect(() => defineMessages({} as Messages)).toThrow(refusal(all))
+    expect(() => defineMessages({ nonError: '', matchTag: 'm', gen: 'g', unwrap: 'u' } as never)).toThrow(
+      refusal('unwrapErr, assertOk, assertErr, fromJSON, nonError'),
+    )
+  })
+
+  it('counts an inherited text as missing, since setMessages would not copy it', () => {
+    const { unwrap, ...own } = functions
+    const texts: Messages = Object.assign(Object.create({ unwrap }), own)
+
+    expect(() => defineMessages(texts)).toThrow(refusal('unwrap'))
   })
 })

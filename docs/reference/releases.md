@@ -15,7 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                     | Since |
 | --------------------------------------------------------------------------------------------------------- | ----- |
-| [Error messages](/guide/messages) as functions, `{tag}` in a `matchTag` text                              | 1.5   |
+| [`defineMessages`](/guide/messages#translate), texts as functions                                         | 1.5   |
 | The types [`AnyResult`](./types#anyresult) and `TaggedBy`                                                 | 1.5   |
 | [`setMessages`](/guide/messages), `Messages`, the `@nandordudas/result-ts/messages` entry                 | 1.4   |
 | Literal types kept by error mappers (`mapErr`, `Result.try`, `fromAsync`, `wrap`, `wrapAsync`)            | 1.4   |
@@ -34,6 +34,7 @@ Changed:
 
 New:
 
+- `defineMessages` checks that a set of texts is complete, when you compile and when it is loaded.
 - A text can be a function that runs when the error is thrown, and `{tag}` stands for the tag in a `matchTag` string.
 - The types `AnyResult` and `TaggedBy`.
 - More errors say in `cause` what they are about: the input that `Result.fromJSON` rejected, the tagged error that has no `matchTag` handler, and the error that ended a body whose `finally` block uses `yield*` on another `Err`.
@@ -47,7 +48,7 @@ When you upgrade:
 - To keep the English texts, call `setMessages(await import('@nandordudas/result-ts/messages'))` when your application starts. Check tests and log filters that look for a text such as `Called unwrap on Err`.
 - A text you leave out of `setMessages` shows its key, not the English text. [Spread the English ones](/guide/messages#own) to keep them.
 - A complete set typed as `Messages` needs one more text, `nonError`.
-- A text in `Messages` can now be a string or a function, so code that reads `messages.unwrap` as a string or calls `messages.matchTag` no longer compiles.
+- A text in `Messages` can now be a string or a function, so code that reads `messages.unwrap` as a string or calls `messages.matchTag` no longer compiles. The `/messages` module also exports `defineMessages`, which is not a text.
 
 ## 1.4
 
