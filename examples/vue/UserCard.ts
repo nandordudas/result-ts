@@ -1,6 +1,6 @@
 // A component using the composable. Render functions keep the example free of an SFC build step;
 // in a .vue file the template would read the same `state`, `data` and `error`.
-import { defineComponent, h, onMounted } from 'vue'
+import { defineComponent, h, onMounted, watch } from 'vue'
 
 import { err, ok, Result } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
@@ -31,6 +31,10 @@ export const UserCard = defineComponent({
   setup(props) {
     const { state, data, error, run } = useAsyncResult(props.load)
     onMounted(() => run(props.id))
+    watch(
+      () => props.id,
+      id => run(id),
+    )
 
     return () => {
       if (state.value.status !== 'done') return h('p', { class: 'loading' }, 'Loading…')

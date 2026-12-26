@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 // @vitest-environment happy-dom
-import { createApp, nextTick } from 'vue'
+import { createApp, h, nextTick, ref } from 'vue'
 
 import { err, ok } from '@nandordudas/result-ts'
 import { useAsyncResult } from './useAsyncResult.ts'
@@ -34,6 +34,17 @@ describe('Vue', () => {
     expect(notFound.querySelector('.error')?.textContent).toBe('No user #9')
     expect(server.querySelector('.error')?.textContent).toBe('Server error (500)')
     expect(offline.querySelector('.error')?.textContent).toBe('Offline - try again')
+  })
+
+  it('UserCard loads again when the id changes', async () => {
+    const id = ref(1)
+    const load: FetchUser = async n => ok({ id: n, name: `User ${n}` })
+    const el = document.createElement('div')
+    createApp(() => h(UserCard, { id: id.value, load })).mount(el)
+    await flush()
+    id.value = 2
+    await flush()
+    expect(el.querySelector('.user')?.textContent).toBe('User 2')
   })
 
   it('useAsyncResult drops responses from superseded runs', async () => {
