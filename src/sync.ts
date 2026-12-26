@@ -18,7 +18,7 @@ export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is
   if (r.isOk()) throw new UnwrapError(message ?? textFor('assertErr'), { cause: r.value })
 }
 
-/** JSON.stringify drops an undefined payload, as in `ok()`: a lone `{ ok }` needs no payload key. */
+/** The key required besides `ok`; 'ok' itself for a lone `{ ok }`, as JSON.stringify drops an undefined payload. */
 const requiredKey = (json: object, key: 'value' | 'error'): string =>
   key in json || Object.keys(json).length > 1 ? key : 'ok'
 
@@ -199,6 +199,12 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  * Exceptions thrown by the body are not caught: they are defects, not Errs.
  * Do not `yield*` an Err inside `finally`: a cleanup cannot stop halfway, so `gen` throws there.
  * After a `return` or a throw in the body it cannot tell, and that Err replaces the outcome.
+ * @example
+ * const total = gen(function* () {
+ *   const price = yield* parsePrice(input)
+ *   const quantity = yield* parseQuantity(input)
+ *   return ok(price * quantity)
+ * })
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,

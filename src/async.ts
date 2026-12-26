@@ -131,7 +131,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     )
   }
 
-  /** Waits for `f`: a rejection from an async callback rejects the chain instead of going unhandled. */
+  /** Runs a side effect on the value of an `Ok` and waits for it; a throw or rejection rejects the chain. */
   inspect(f: (value: T) => unknown): ResultPromise<T, E> {
     return chain(this, async r => {
       if (r.ok) await f(r.value)
@@ -139,7 +139,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     })
   }
 
-  /** Waits for `f`, like `inspect`. */
+  /** Runs a side effect on the error of an `Err` and waits for it; a throw or rejection rejects the chain. */
   inspectErr(f: (error: E) => unknown): ResultPromise<T, E> {
     return chain(this, async r => {
       if (!r.ok) await f(r.error)
@@ -170,7 +170,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
 
 /**
  * Shared step of the methods above: runs `f` on the settled Result and wraps the outcome.
- * A module function, not a method: a `private` method would still be a public `next` at runtime.
+ * A module function, not a method: a `private` method would still be callable at runtime.
  */
 function chain<T, E, U, F>(
   source: Promise<Result<T, E>>,

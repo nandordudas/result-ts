@@ -6,8 +6,6 @@
  *
  * Tagged errors: errors shaped `{ type: "SomeTag", ... }` get `catchTag` / `matchTag` support.
  *
- * Erasable syntax only: runs directly with Node's type stripping, no build step.
- *
  * @module
  */
 import { fromAsync, genAsync, wrapAsync } from './async.ts'

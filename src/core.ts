@@ -39,7 +39,10 @@ export function textFor(key: keyof Messages, tag = ''): string {
   return (typeof text === 'function' ? text(tag) : text) || `result-ts:${key}`
 }
 
-/** Thrown by `unwrap`, `expect` and `unwrapErr`. The unexpected payload is in `cause`. */
+/**
+ * Thrown when a Result is not the expected case: by `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr`.
+ * The unexpected payload is in `cause`.
+ */
 export class UnwrapError extends Error {}
 // On the prototype like the built-in errors: not an own enumerable key that loggers print as an extra field.
 UnwrapError.prototype.name = 'UnwrapError'
@@ -326,7 +329,10 @@ export function ok<T, E>(value?: T): Result<T | undefined, E> {
   return new Ok(value)
 }
 
-/** `const E`: literal types survive without `as const`, e.g. err({ type: "NotFound" }) keeps "NotFound". Error mappers do the same. */
+/**
+ * A failed Result holding `error`. Literal types are kept without `as const`.
+ * @example err({ type: 'NotFound' }) // the error type keeps 'NotFound', not string
+ */
 export function err<const E, T = never>(error: E): Result<T, E> {
   return new Err(error)
 }
