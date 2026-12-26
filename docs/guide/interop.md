@@ -14,7 +14,7 @@ The [visual walkthrough](./walkthrough) animates `Result.try` and `Result.fromAs
 
 <<< @/snippets/interop.ts#try{5}
 
-Without a mapper the error type is `Error`: `Error` instances are kept (including from other realms, via `Error.isError` when available); any other thrown value is wrapped in an `Error` with the original as `cause` (message `String(value)`, or `'Non-Error value thrown'` if it cannot be stringified, so the default mapper itself never throws).
+Without a mapper the error type is `Error`: `Error` instances are kept (including from other realms, via `Error.isError` when available); any other thrown value is wrapped in an `Error` with the original as `cause` (message `String(value)`, or the [key](./messages#keys) `result-ts:nonError` if it cannot be stringified, so the default mapper itself never throws).
 
 ## `Result.fromAsync` - promises
 

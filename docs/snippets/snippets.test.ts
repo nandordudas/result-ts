@@ -19,11 +19,15 @@ describe('docs snippets', () => {
     expect(log.slice(created, created + 2)).toEqual(['create temp file', 'delete temp file'])
   })
 
-  it('messages: both maps produce the text shown in the comments', async () => {
-    const { extended, lazy, text, thrown } = await import('./messages.ts')
+  it('messages: every step shows the text its comment promises', async () => {
+    const { text, ...messages } = await import('./messages.ts')
     expect(text).toBe('You must be at least 16')
-    expect(thrown.unwrapErr().message).toBe('Unexpected failure')
-    expect(lazy.unwrapErr().message).toBe('Unexpected failure')
-    expect(extended.unwrapErr().message).toBe('Called unwrap on Err')
+    expect(messages).toStrictEqual({
+      key: 'result-ts:unwrap',
+      withEnglish: 'Called unwrap on Err',
+      withOwn: 'Unexpected failure',
+      withExtended: 'Called unwrap on Err, see the runbook',
+      translated: 'result-ts:unwrap',
+    })
   })
 })

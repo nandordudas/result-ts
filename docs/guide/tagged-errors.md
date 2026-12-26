@@ -24,7 +24,7 @@ Result.matchTag(e, {
 // ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
 ```
 
-- **Safe at runtime too**: data that lied about its type (an unvalidated payload with an unknown `type`) throws a `TypeError` naming the tag, with the error in `cause`. Only the handlers object's own keys are used, so a tag like `constructor` or `toString` never reaches `Object.prototype`.
+- **Safe at runtime too**: data that lied about its type (an unvalidated payload with an unknown `type`) throws a `TypeError` with the error in `cause`. Only the handlers object's own keys are used, so a tag like `constructor` or `toString` never reaches `Object.prototype`.
 
 ## `catchTag` - recover one variant {#catchtag}
 

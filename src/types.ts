@@ -4,7 +4,6 @@
  * @module
  */
 import type { Err, Ok } from './core.ts'
-import type * as defaults from './messages.ts'
 import type { Result } from './result.ts'
 
 // Declared next to the namespace of the same name: a type and a value can only share an exported name
@@ -66,6 +65,3 @@ export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly
 
 /** The other members: what is left of the union once `K` has been handled. */
 export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: K }>
-
-/** Texts of the errors this library throws, for `setMessages`. The defaults are in the `/messages` entry. */
-export type Messages = { readonly [K in keyof typeof defaults]: (typeof defaults)[K] }

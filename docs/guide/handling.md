@@ -27,7 +27,7 @@ The result type is the union of both handlers' return types. For tagged errors, 
 <<< @/snippets/handling.ts#unwrap
 
 ::: warning
-`unwrap()` turns an expected failure back into an exception. Use it in tests, scripts, and places where an `Err` really is a bug - and prefer `expect(message)` so the crash explains _why_ it should not have happened. They throw `UnwrapError` with the payload as `cause`.
+`unwrap()` turns an expected failure back into an exception. Use it in tests, scripts, and places where an `Err` really is a bug - and prefer `expect(message)` so the crash explains _why_ it should not have happened. They throw `UnwrapError` with the payload as `cause`. The message of `unwrap()` is the key `result-ts:unwrap`, unless you turn on the [texts](./messages).
 :::
 
 ## Early return

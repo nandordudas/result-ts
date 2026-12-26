@@ -44,16 +44,20 @@ describe.skipIf(!built)('dist', () => {
     expect(full.Result.is(min.err('x'))).toBeTruthy()
   })
 
-  it('result.js is a single file; /messages holds the same default texts', async () => {
+  it('result.js is a single file without the English texts, which /messages turns on for every copy', async () => {
+    const english = (await import('@nandordudas/result-ts/messages' as string)) as typeof Messages
     const code = readFileSync(new URL('../dist/result.js', import.meta.url), 'utf8')
     expect(code).not.toMatch(/^import\b/m)
-    const { Result, err, setMessages } = await load('@nandordudas/result-ts')
-    const defaults = (await import('@nandordudas/result-ts/messages' as string)) as typeof Messages
-    const thrown = () => Result.try(() => err('x').unwrap()).unwrapErr().message
-    expect(thrown()).toBe(defaults.unwrap)
-    setMessages({ ...defaults, unwrap: 'custom' })
-    expect(thrown()).toBe('custom')
+    for (const text of Object.values(english)) expect(code).not.toContain(String(text))
+
+    const { err, setMessages } = await load('@nandordudas/result-ts')
+    const min = await load(file('../dist/result.min.js'))
+    expect(() => err('x').unwrap()).toThrow('result-ts:unwrap')
+    setMessages(english)
+    expect(() => err('x').unwrap()).toThrow(english.unwrap)
+    expect(() => min.err('x').unwrap()).toThrow(english.unwrap)
     setMessages({})
+    expect(() => min.err('x').unwrap()).toThrow('result-ts:unwrap')
   })
 
   it('is browser-safe: no Node built-ins or globals in the output', () => {

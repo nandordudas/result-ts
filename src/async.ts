@@ -3,8 +3,7 @@
  *
  * @module
  */
-import { caught, custom, Err, isTagged, Ok } from './core.ts'
-import * as defaults from './messages.ts'
+import { caught, Err, isTagged, Ok, textFor } from './core.ts'
 import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, WithoutTag } from './types.ts'
 
 // ---------- interop with throwing code ----------
@@ -65,8 +64,7 @@ export async function genAsync<Y extends Err<never, unknown>, R extends AnyResul
   const it = body()
   const step = await it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!(await it.return(undefined as never)).done)
-    throw new Error(custom.gen ?? defaults.gen, { cause: step.value.error })
+  if (!(await it.return(undefined as never)).done) throw new Error(textFor('gen'), { cause: step.value.error })
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }
 

@@ -5,7 +5,6 @@ import { pathToFileURL } from 'node:url'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import * as texts from './messages.ts'
 import type * as ResultModule from './result.ts'
 import type { AsyncResult, Messages } from './result.ts'
 import {
@@ -162,7 +161,7 @@ describe('Err', () => {
 
   it('unwrap / expect throw UnwrapError with the error as cause', () => {
     expect(() => r.unwrap()).toThrow(
-      expect.objectContaining({ name: 'UnwrapError', message: 'Called unwrap on Err', cause: 'NaN: x' }),
+      expect.objectContaining({ name: 'UnwrapError', message: 'result-ts:unwrap', cause: 'NaN: x' }),
     )
     expect(() => r.expect('config port')).toThrow(
       expect.objectContaining({ name: 'UnwrapError', message: 'config port', cause: 'NaN: x' }),
@@ -248,7 +247,7 @@ describe('Result.try', () => {
       const sync = Result.try(() => {
         throw thrown
       }).unwrapErr()
-      expect(sync.message).toBe('Non-Error value thrown')
+      expect(sync.message).toBe('result-ts:nonError')
       expect(sync.cause).toBe(thrown)
       const async = (await Result.fromAsync(() => Promise.reject(thrown))).unwrapErr()
       expect(async.cause).toBe(thrown)
@@ -531,13 +530,15 @@ describe('matchTag', () => {
   it('a tag the types did not foresee is a TypeError, never an Object.prototype member', () => {
     const lie = (type: string) => ({ type }) as unknown as DomainError
     for (const type of ['Unknown', 'constructor', 'toString', '__proto__']) {
-      const defect = new TypeError(`matchTag: no handler for "${type}"`, { cause: { type } })
+      const defect = new TypeError('result-ts:matchTag', { cause: { type } })
       expect(() => describe_(lie(type))).toThrow(defect)
     }
     // An untrusted tag is quoted and escaped, so it cannot forge a line in a log.
-    expect(() => describe_(lie('x\nFAKE LOG LINE'))).toThrow(
-      new TypeError('matchTag: no handler for "x\\nFAKE LOG LINE"'),
-    )
+    for (const matchTag of [(tag: string) => `no handler for ${tag}`, 'no handler for {tag}']) {
+      Result.setMessages({ matchTag })
+      expect(() => describe_(lie('x\nFAKE LOG LINE'))).toThrow('no handler for "x\\nFAKE LOG LINE"')
+    }
+    Result.setMessages({})
   })
 })
 
@@ -620,7 +621,7 @@ describe('Result.all (record)', () => {
 
 describe('gen guard: yield* inside finally', () => {
   // The error that ended the body is the cause.
-  const defect = new Error(texts.gen, { cause: 'first' })
+  const defect = new Error('result-ts:gen', { cause: 'first' })
 
   it('gen throws instead of leaving cleanup suspended', () => {
     expect(() =>
@@ -655,7 +656,7 @@ describe('brand: instanceof across module copies', () => {
     // Ok/Err classes, the same situation as two installed copies of the package.
     const dir = await mkdtemp(join(tmpdir(), 'result-copy-'))
     const path = join(dir, 'result.ts')
-    for (const name of ['result', 'core', 'sync', 'async', 'messages'])
+    for (const name of ['result', 'core', 'sync', 'async'])
       await copyFile(new URL(`./${name}.ts`, import.meta.url), join(dir, `${name}.ts`))
 
     const copy = (await import(pathToFileURL(path).href)) as typeof ResultModule
@@ -666,6 +667,12 @@ describe('brand: instanceof across module copies', () => {
     expect(ok(1) instanceof copy.Ok).toBeTruthy()
     expect(Result.is(copy.ok(1))).toBe(true)
     expect(copy.ok(1) instanceof Err).toBe(false)
+
+    // The copies share the texts too: an application sets them once.
+    copy.setMessages({ unwrap: 'shared' })
+    expect(() => err('e').unwrap()).toThrow('shared')
+    setMessages({})
+    expect(() => copy.err('e').unwrap()).toThrow('result-ts:unwrap')
   })
 
   it('look-alike objects are rejected', () => {
@@ -686,7 +693,7 @@ describe('assertOk / assertErr', () => {
   it('assertOk passes on Ok, throws UnwrapError with the error as cause on Err', () => {
     assertOk(ok(1))
     expect(() => assertOk(err('boom'))).toThrow(
-      expect.objectContaining({ name: 'UnwrapError', message: 'Expected Ok, got Err', cause: 'boom' }),
+      expect.objectContaining({ name: 'UnwrapError', message: 'result-ts:assertOk', cause: 'boom' }),
     )
     expect(() => assertOk(err('boom'), 'config must load')).toThrow(
       expect.objectContaining({ message: 'config must load' }),
@@ -696,7 +703,7 @@ describe('assertOk / assertErr', () => {
   it('assertErr passes on Err, throws on Ok', () => {
     assertErr(err('e'))
     expect(() => assertErr(ok(5))).toThrow(
-      expect.objectContaining({ name: 'UnwrapError', message: 'Expected Err, got Ok', cause: 5 }),
+      expect.objectContaining({ name: 'UnwrapError', message: 'result-ts:assertErr', cause: 5 }),
     )
   })
 })
@@ -750,7 +757,7 @@ describe('isResultJSON / fromJSON validation', () => {
 
   it('fromJSON throws TypeError on malformed input, with that input as cause', () => {
     const json = JSON.parse('{"ok":true,"data":1}')
-    expect(() => Result.fromJSON(json)).toThrow(new TypeError(texts.fromJSON, { cause: json }))
+    expect(() => Result.fromJSON(json)).toThrow(new TypeError('result-ts:fromJSON', { cause: json }))
   })
 })
 
@@ -994,6 +1001,11 @@ describe('setMessages', () => {
           yield* err('again')
         }
       }),
+    nonError: () => {
+      throw tryCatch(() => {
+        throw Object.create(null)
+      }).unwrapErr()
+    },
   } satisfies Record<keyof Messages, () => unknown>
 
   it.each(Object.entries(triggers))('%s: uses the custom text, and the default again after a reset', (key, trigger) => {

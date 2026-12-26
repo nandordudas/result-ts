@@ -1,5 +1,5 @@
 ---
-description: 'Every export of result-ts: constructors, methods, the Result namespace, ResultPromise, taggedBy and types, with the version each was added in.'
+description: 'Every export of result-ts: constructors, methods, the Result namespace, ResultPromise, taggedBy, error messages and types, with the version each was added in.'
 ---
 
 # API
@@ -86,7 +86,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | `Result.is(value)`                        | `isResult`     | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate) |
 | `Result.isJSON(value)`                    | `isResultJSON` | `value` has the `ResultJSON` shape                                           |
 | `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed                                 |
-| `Result.setMessages(messages)`            | `setMessages`  | replace the texts of the errors the library throws. **Since 1.4**            |
+| `Result.setMessages(messages)`            | `setMessages`  | set the [texts of the library's errors](#error-messages). **Since 1.4**      |
 
 The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0).
 
@@ -123,12 +123,21 @@ Call `taggedBy` once per key at module level and reuse the returned object.
 
 ## Standalone exports
 
-| Export                                             | Description                                                                                                                                                                                                                                                                                                                                                |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards                                                                                                                                                                                                                                                                                                |
-| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause`, `name` is `'UnwrapError'`                                                                                                                                                                                                                                                        |
-| `setMessages(messages)`                            | **Since 1.4.** Replaces the texts of errors the library throws. Keys of `Messages`: `unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag` (a function of the tag), `fromJSON`, `gen`. Accepts a module, also a lazily loaded one; the defaults are exported from `@nandordudas/result-ts/messages`. See [Custom messages](/guide/assertions#messages) |
-| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies); prefer `ok()` / `err()` over `new`                                                                                                                                                                                                                                                                 |
+| Export                                             | Description                                                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `assertOk(r, message?)` / `assertErr(r, message?)` | assertion functions; throw `UnwrapError`, narrow afterwards                                         |
+| `UnwrapError`                                      | thrown by `unwrap`, `expect`, `unwrapErr`, `assert*`; payload in `cause`, `name` is `'UnwrapError'` |
+| `Ok`, `Err`                                        | the classes (`instanceof` works across package copies); prefer `ok()` / `err()` over `new`          |
+
+## Error messages
+
+The errors the library throws show a key, such as `result-ts:unwrap`, until you set texts for them. See [Error messages](/guide/messages) for what each key means.
+
+| Export                   | Description                                                                                                                                                                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setMessages(messages)`  | **Since 1.4.** Sets the texts, for every copy of the package. Each call replaces all of them: `setMessages({})` goes back to keys.                                                                                                                  |
+| `Messages` (type)        | **Since 1.4.** One text per key: `unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `nonError`. A text is a string or a function that returns one. Only `matchTag` receives something: the tag, or `{tag}` in a string. |
+| `unwrap`, `unwrapErr`, … | from `@nandordudas/result-ts/messages`: the English texts, one export per key. `setMessages(await import('@nandordudas/result-ts/messages'))` turns them on.                                                                                        |
 
 ## Types
 
@@ -141,7 +150,5 @@ Call `taggedBy` once per key at module level and reuse the returned object.
 | `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)     |
 | `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code |
 | `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                              |
-
-`Messages`, the parameter type of `setMessages`, is **since 1.4**.
 
 See [Type utilities](./types) for examples.

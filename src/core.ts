@@ -1,27 +1,42 @@
 /**
- * What sync and async code share at runtime: `Ok` and `Err`, the brand, the tag check, thrown values and the error texts.
+ * What sync and async code share at runtime: `Ok` and `Err`, the brand, the tag check, thrown values and the texts in use.
  * Internal: `result.ts` decides what is public.
  *
  * @module
  */
-import * as defaults from './messages.ts'
-import type { AnyResult, ByTag, Messages, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
+import type { Messages } from './messages.ts'
+import type { AnyResult, ByTag, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
 
 // ---------- error messages ----------
 
-/** The texts set by `setMessages`; importers always see the current map. Read as `custom.x ?? defaults.x`. */
-// oxlint-disable-next-line import/no-mutable-exports -- only `setMessages` can assign it
-export let custom: Partial<Messages> = {}
+/**
+ * The name under which copies of this module find each other. `Symbol.for` is shared by the whole process, so it reaches
+ * duplicate installs, a bundle per route or layer, and `?query` imports. The version keeps incompatible majors apart.
+ *
+ * - On `Ok` and `Err` it is the brand: `instanceof` and `Result.is` keep working when two copies meet.
+ * - On `globalThis` it holds the texts: an application sets them once, for every copy.
+ */
+const SHARED = Symbol.for('result-ts.Result@1')
+const globals = globalThis as { [SHARED]?: Partial<Messages> }
 
 /**
- * Replaces the texts of the errors this library throws. Messages left out keep their default, and every
- * call starts from the defaults: `setMessages({})` restores them.
- * The map is global to this copy of the module: set it once, in the application, not in a library.
+ * Sets the texts of the errors this library throws. Without one, an error shows its key, such as `result-ts:unwrap`:
+ * the texts are opt-in, so nobody loads them by default. Every call starts over: `setMessages({})` is back to keys.
+ * They apply to the whole process or page: set them in the application, not in a library.
+ * @example setMessages(await import('@nandordudas/result-ts/messages')) // the English texts
  * @example setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag}` })
- * @example setMessages(await import('./my-messages.ts')) // a module with the same export names
  */
 export function setMessages(messages: Partial<Messages>): void {
-  custom = { ...messages }
+  globals[SHARED] = { ...messages }
+}
+
+/**
+ * The message of an error: the text set for `key`, or else the key, in the `namespace:key` form of i18n libraries.
+ * Never empty. `tag` is what a `matchTag` text that is a function receives.
+ */
+export function textFor(key: keyof Messages, tag = ''): string {
+  const text = globals[SHARED]?.[key]
+  return (typeof text === 'function' ? text(tag) : text) || `result-ts:${key}`
 }
 
 /** Thrown by `unwrap`, `expect` and `unwrapErr`. The unexpected payload is in `cause`. */
@@ -38,18 +53,11 @@ export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTa
   return hasTag('type', value, tag)
 }
 
-/**
- * Cross-copy brand. `Symbol.for` is shared by every copy of this module in the process
- * (duplicate installs, bundles, `?query` imports), so `instanceof Ok` / `Result.is`
- * keep working when two copies meet. The version suffix keeps incompatible majors apart.
- */
-const BRAND = Symbol.for('result-ts.Result@1')
-
 /** Brand check behind `instanceof Ok` / `instanceof Err`; safe for any value. */
 const branded = (value: unknown, ok: boolean): boolean =>
   typeof value === 'object' &&
   value !== null &&
-  (value as Record<symbol, unknown>)[BRAND] === true &&
+  (value as Record<symbol, unknown>)[SHARED] === true &&
   (value as { ok?: unknown }).ok === ok
 
 /**
@@ -183,7 +191,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   }
 
   unwrapErr(): never {
-    throw new UnwrapError(custom.unwrapErr ?? defaults.unwrapErr, { cause: this.value })
+    throw new UnwrapError(textFor('unwrapErr'), { cause: this.value })
   }
 
   unwrapOr<U>(_fallback: U): T | U {
@@ -264,7 +272,7 @@ export class Err<T, E> implements ResultApi<T, E> {
   }
 
   unwrap(): never {
-    throw new UnwrapError(custom.unwrap ?? defaults.unwrap, { cause: this.error })
+    throw new UnwrapError(textFor('unwrap'), { cause: this.error })
   }
 
   expect(message: string): never {
@@ -299,7 +307,7 @@ export class Err<T, E> implements ResultApi<T, E> {
 
 // Non-enumerable prototype properties: no per-instance cost, invisible to JSON / console / spread.
 for (const C of [Ok, Err]) {
-  Object.defineProperty(C.prototype, BRAND, { value: true })
+  Object.defineProperty(C.prototype, SHARED, { value: true })
   // Chai and Vitest format a value by calling its `inspect` method, which is something else here.
   // They look for this symbol first.
   Object.defineProperty(C.prototype, Symbol.for('chai/inspect'), { value: C.prototype.toJSON })
@@ -340,7 +348,7 @@ function describe(thrown: unknown): string {
   try {
     return String(thrown)
   } catch {
-    return 'Non-Error value thrown'
+    return textFor('nonError')
   }
 }
 

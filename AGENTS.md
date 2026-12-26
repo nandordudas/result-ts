@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`@nandordudas/result-ts`: a typed `Result<T, E>` library. The library is in `src/`: `types.ts`, `core.ts` (`Ok` / `Err`, what both sides share), `sync.ts`, `async.ts` and `result.ts`, which lists the public API, plus the default error texts in `messages.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
+`@nandordudas/result-ts`: a typed `Result<T, E>` library. The library is in `src/`: `types.ts`, `core.ts` (`Ok` / `Err`, what both sides share), `sync.ts`, `async.ts`, `result.ts`, which lists the public API, and the `/messages` entry: `messages.ts` with the English `texts.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
 
 ## Done means
 
@@ -18,9 +18,9 @@
 - **`Ok` and `Err` implement `ResultApi` with identical method signatures.** That is what lets methods be called on the `Ok | Err` union without narrowing. Change both classes together and never give one a narrower return type.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no parameter properties, enums or namespaces. Node runs the sources directly with type stripping, and imports keep the real `.ts` extension.
 - **Browser-safe output**: no Node built-ins or globals in the library files. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
-- **Brand `Symbol.for('result-ts.Result@1')`** makes `instanceof` work across duplicate installs. Bump the `@1` only together with a breaking major version.
+- **`Symbol.for('result-ts.Result@1')` joins the copies of the package**: it is the brand that makes `instanceof` work across duplicate installs, and the key on `globalThis` under which they share the error texts. Bump the `@1` only together with a breaking major version.
 - **Every `Result` namespace member is also a standalone export** (bundlers cannot drop unused members of an object). A new helper gets both.
-- **Error texts live in `src/messages.ts`**, one named export each, so bundlers drop unused ones and a module with the same names works with `setMessages`. Read them as `custom.x ?? defaults.x`, never write a text inline. `dist/result.js` inlines them and stays a single file; `dist/messages.js` (the `/messages` entry) is a separate build.
+- **Errors show a key, texts are opt-in.** Throw with `textFor('key')` and the unexpected payload in `cause`, never with a text inline. The English texts are in `src/texts.ts`, one named export per key, and only the `/messages` entry may import them: `test/dist.test.ts` checks that `dist/result.js` has none. A new error needs its text there, its key in `messages.ts` (the types insist) and a row in `docs/guide/messages.md` (`test/docs-messages.test.ts` insists). `dist/messages.js` is a separate build.
 - **Size budget** in `scripts/size.ts` (gzip). Raising it needs a stated reason.
 
 ## Toolchain gotchas

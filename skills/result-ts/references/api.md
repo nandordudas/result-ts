@@ -77,7 +77,15 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 
 Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
 
-Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `setMessages({ unwrap: '…', matchTag: tag => '…' })` (texts of errors the library throws; global, set once in the app; `{}` resets; also takes a module, `setMessages(await import('./my-messages.ts'))`; defaults: `@nandordudas/result-ts/messages`), `UnwrapError`, classes `Ok` / `Err`.
+Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapError`, classes `Ok` / `Err`.
+
+## Error messages
+
+The library's own errors show a key, with the payload in `cause`: `result-ts:unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `nonError`. Texts are opt-in and global: set them once in the application, never in a library.
+
+- English: `setMessages(await import('@nandordudas/result-ts/messages'))`.
+- Your own: `setMessages({ unwrap: '…' })`; the rest show their key. Every call replaces the whole set; `setMessages({})` resets.
+- A text is a string or a function that returns one when the error is thrown. `matchTag` receives the tag, or `{tag}` in a string.
 
 ## `ResultPromise` (async chaining)
 

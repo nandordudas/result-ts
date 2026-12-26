@@ -22,18 +22,18 @@ description: 'Supported runtimes, browsers and TypeScript versions, the package 
 
 ## Package
 
-- ESM only, one file, `sideEffects: false`, no dependencies. The default error texts are also available on their own from `@nandordudas/result-ts/messages`.
+- ESM only, one file, `sideEffects: false`, no dependencies. The [error texts](/guide/messages) are an entry of their own, `@nandordudas/result-ts/messages`, which the main file never loads.
 - Published from GitHub Actions with npm trusted publishing and provenance: `npm audit signatures` verifies it.
-- `instanceof` and `Result.is` recognize results from other copies of the package (brand `Symbol.for('result-ts.Result@1')`, bumped only with a breaking major).
+- Copies of the package work together: `instanceof` and `Result.is` recognize each other's results, and `setMessages` reaches all copies that are 1.5 or newer. They meet under `Symbol.for('result-ts.Result@1')`, which changes only with a breaking major.
 
 ## Versioning
 
 result-ts follows [semantic versioning](https://semver.org) from 1.0.0:
 
-| Change                                                                       | Release |
-| ---------------------------------------------------------------------------- | ------- |
-| narrower types, removed / renamed exports, higher minimum runtime, new brand | major   |
-| new exports, methods, overloads; wider types                                 | minor   |
-| fixes, docs, a type error for code that never worked                         | patch   |
+| Change                                                                                     | Release |
+| ------------------------------------------------------------------------------------------ | ------- |
+| narrower types, removed / renamed exports or error keys, higher minimum runtime, new brand | major   |
+| new exports, methods, overloads, error keys; wider types; other error texts                | minor   |
+| fixes, docs, a type error for code that never worked                                       | patch   |
 
 The [release history](./releases) lists what each version added and what to check when you upgrade.

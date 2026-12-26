@@ -1,41 +1,54 @@
 import { err, Result, setMessages } from '@nandordudas/result-ts'
 import type { ByTag } from '@nandordudas/result-ts'
-import * as defaults from '@nandordudas/result-ts/messages'
 
-// #region library
-setMessages({
-  unwrap: 'Unexpected failure',
-  matchTag: tag => `Unhandled case ${tag}`, // the others keep their default text
-})
-
-const thrown = Result.try(() => err('boom')
-  .unwrap()) // Err(UnwrapError: Unexpected failure)
-
-setMessages({}) // back to the defaults
-// #endregion library
-
-// #region lazy
-// Loaded on demand. If the file cannot be loaded, the default texts stay.
-const loaded = await Result.fromAsync(() => import('./messages.custom.ts'))
-loaded.inspect(setMessages)
-// #endregion lazy
-
-const lazy = Result.try(() => err('boom')
+/** The message of an error thrown with the texts in use. */
+const message = () => Result.try(() => err('boom')
   .unwrap())
+  .unwrapErr().message
 
-// #region defaults
-// Ours, to build on: every text is a named export.
-setMessages({ ...defaults, gen: `${defaults.gen} (see the runbook)` })
-// #endregion defaults
+/** Stands for the `t` function of an i18n library. */
+const t = (key: string, values: { tag?: string } = {}) => `${key} ${values.tag ?? ''}`.trim()
 
-const extended = Result.try(() => err('boom')
-  .unwrap())
-setMessages({})
+const key = message()
+
+// #region english
+setMessages(await import('@nandordudas/result-ts/messages'))
+// UnwrapError: Called unwrap on Err
+// #endregion english
+
+const withEnglish = message()
 
 // #region own
+setMessages({
+  unwrap: 'Unexpected failure',
+  matchTag: tag => `Unhandled case ${tag}`, // the others show their key
+})
+// #endregion own
+
+const withOwn = message()
+
+// #region extend
+const english = await import('@nandordudas/result-ts/messages')
+setMessages({ ...english, unwrap: `${english.unwrap}, see the runbook` })
+// #endregion extend
+
+const withExtended = message()
+
+// #region i18n
+setMessages({
+  unwrap: () => t('result-ts:unwrap'),
+  matchTag: tag => t('result-ts:matchTag', { tag }),
+  // …
+})
+// #endregion i18n
+
+const translated = message()
+setMessages({}) // back to keys
+
+// #region users
 type SignupError = { type: 'EmailTaken'; email: string } | { type: 'TooYoung'; min: number }
 
-// One text per variant. A missing or misspelled one does not compile.
+// One text per variant: a missing or misspelled one does not compile.
 const texts: { [K in SignupError['type']]: (e: ByTag<SignupError, K>) => string } = {
   EmailTaken: e => `${e.email} is already registered`,
   TooYoung: e => `You must be at least ${e.min}`,
@@ -44,6 +57,6 @@ const texts: { [K in SignupError['type']]: (e: ByTag<SignupError, K>) => string 
 const toText = (e: SignupError) => Result.matchTag(e, texts)
 
 const text = toText({ type: 'TooYoung', min: 16 }) // 'You must be at least 16'
-// #endregion own
+// #endregion users
 
-export { extended, lazy, text, thrown }
+export { key, text, translated, withEnglish, withExtended, withOwn }

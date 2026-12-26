@@ -3,23 +3,19 @@
  *
  * @module
  */
-import { caught, custom, Err, hasTag, Ok, UnwrapError } from './core.ts'
-import * as defaults from './messages.ts'
+import { caught, Err, hasTag, Ok, textFor, UnwrapError } from './core.ts'
 import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
 
 // ---------- assertions & guards ----------
 
 /** Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed. */
-export function assertOk<T, E>(r: Result<T, E>, message = custom.assertOk ?? defaults.assertOk): asserts r is Ok<T, E> {
-  if (r.isErr()) throw new UnwrapError(message, { cause: r.error })
+export function assertOk<T, E>(r: Result<T, E>, message?: string): asserts r is Ok<T, E> {
+  if (r.isErr()) throw new UnwrapError(message ?? textFor('assertOk'), { cause: r.error })
 }
 
 /** Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed. */
-export function assertErr<T, E>(
-  r: Result<T, E>,
-  message = custom.assertErr ?? defaults.assertErr,
-): asserts r is Err<T, E> {
-  if (r.isOk()) throw new UnwrapError(message, { cause: r.value })
+export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is Err<T, E> {
+  if (r.isOk()) throw new UnwrapError(message ?? textFor('assertErr'), { cause: r.value })
 }
 
 /** JSON.stringify drops an undefined payload, as in `ok()`: a lone `{ ok }` needs no payload key. */
@@ -43,11 +39,17 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
  * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
  */
 export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
-  if (!isResultJSON(json)) throw new TypeError(custom.fromJSON ?? defaults.fromJSON, { cause: json })
+  if (!isResultJSON(json)) throw new TypeError(textFor('fromJSON'), { cause: json })
   return json.ok ? new Ok(json.value) : new Err(json.error)
 }
 
 // ---------- tagged errors ----------
+
+/** The text for a tag without a handler. JSON.stringify quotes the tag: no log injection. */
+function unhandled(tag: PropertyKey): string {
+  const quoted = JSON.stringify(String(tag))
+  return textFor('matchTag', quoted).replaceAll('{tag}', () => quoted)
+}
 
 /**
  * Calls the handler for `tag`.
@@ -55,11 +57,7 @@ export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
  * Object.prototype members such as `constructor` or `toString`.
  */
 function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
-  // JSON.stringify quotes the tag: no log injection.
-  if (!Object.hasOwn(handlers, tag)) {
-    const text = custom.matchTag ?? defaults.matchTag
-    throw new TypeError(text(JSON.stringify(String(tag))), { cause: error })
-  }
+  if (!Object.hasOwn(handlers, tag)) throw new TypeError(unhandled(tag), { cause: error })
   return ((handlers as Record<PropertyKey, unknown>)[tag] as (error: unknown) => R)(error)
 }
 
@@ -209,6 +207,6 @@ export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   const it = body()
   const step = it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
-  if (!it.return(undefined as never).done) throw new Error(custom.gen ?? defaults.gen, { cause: step.value.error })
+  if (!it.return(undefined as never).done) throw new Error(textFor('gen'), { cause: step.value.error })
   return step.value as Err<OkOf<R>, ErrOf<Y>>
 }
