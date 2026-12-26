@@ -533,16 +533,16 @@ export function fromAsync<T, const E>(
   f: () => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
 ): AsyncResult<Awaited<T>, E>
-export function fromAsync<T, E>(
+export async function fromAsync<T, E>(
   f: () => T | PromiseLike<T>,
   onReject?: (thrown: unknown) => E,
 ): AsyncResult<Awaited<T>, E | Error> {
-  // Same semantics as Promise.try (ES2025) without requiring it: the executor runs f
-  // synchronously, so a throw before the first await becomes a rejection instead of escaping.
-  return new Promise<Awaited<T>>(resolve => resolve(f() as Awaited<T> | PromiseLike<Awaited<T>>)).then(
-    value => new Ok(value),
-    (thrown: unknown) => caught(thrown, onReject),
-  )
+  // `f` is called synchronously; a synchronous throw and a rejection both end up in the catch.
+  try {
+    return new Ok(await f())
+  } catch (thrown) {
+    return caught(thrown, onReject)
+  }
 }
 
 /**
@@ -749,17 +749,17 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   }
 
   /** Resolves to the value; rejects with `UnwrapError` on an `Err`. */
-  async unwrap(): Promise<T> {
+  unwrap(): Promise<T> {
     return this.then(r => r.unwrap())
   }
 
   /** Resolves to the value, or to `fallback` on an `Err`. */
-  async unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
+  unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>
   }
 
   /** Resolves to the value, or to what `f` computes from the error. */
-  async unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
+  unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOrElse(f)) as Promise<T | Awaited<U>>
   }
 }
