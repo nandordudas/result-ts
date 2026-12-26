@@ -6,6 +6,7 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 const budgets = {
   // 1.4.0: setMessages (+~150 B; +~75 B minified).
   // 1.4.3: isResultJSON accepts a lone `{ ok }`, the JSON form of `ok()` (+~65 B with its comment; +~30 B minified),
+  // and results compare and print correctly in Jest, Vitest and Chai (+~30 B; +~10 B minified).
   'dist/result.js': 2_400, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
   // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,

@@ -172,10 +172,28 @@ describe('Err', () => {
     expect(r.toJSON()).toStrictEqual({ ok: false, error: 'NaN: x' })
   })
 
-  it('iterator refuses to resume after yielding (driver bug guard)', () => {
-    const it = r[Symbol.iterator]()
-    expect(it.next().value instanceof Err).toBeTruthy()
-    expect(() => it.next()).toThrow(/resumed after yielding an Err/)
+  it('iterates over itself once, so code that loops over any iterable does not throw', () => {
+    expect([...r]).toStrictEqual([r])
+  })
+})
+
+describe('in test frameworks', () => {
+  /** The message of a failing assertion. */
+  const failure = (assertion: () => void): string => tryCatch(assertion).unwrapErr().message
+
+  it('toEqual / toStrictEqual compare the payload', () => {
+    expect(ok({ id: 1 })).toStrictEqual(ok({ id: 1 }))
+    expect(err({ type: 'A' })).toStrictEqual(err({ type: 'A' }))
+    expect({ nested: [err('a')] }).toEqual({ nested: [err('a')] })
+    expect(ok(1)).not.toEqual(ok(2))
+    expect(err('a')).not.toEqual(err('b'))
+    expect({ nested: [err('a')] }).not.toEqual({ nested: [err('b')] })
+    expect(ok(1)).not.toEqual(err(1))
+  })
+
+  it('a failing assertion shows the result: `inspect` is not mistaken for a formatter hook', () => {
+    expect(failure(() => expect(ok(41)).toBe(42))).toMatch(/ok: true, value: 41/)
+    expect(failure(() => expect(err('boom')).toBe(42))).toMatch(/ok: false, error: 'boom'/)
   })
 })
 

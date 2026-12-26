@@ -71,7 +71,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | `Result.isJSON(value)`                    | `isResultJSON` | `value` has the `ResultJSON` shape                                           |
 | `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed                                 |
 
-`gen` / `genAsync` throw an `Error` (not an `Err`) in two misuse cases: the body `yield*`s inside a `finally` block while being closed, or a generator is resumed after it yielded an `Err`. Both are bugs in the calling code.
+`gen` / `genAsync` throw an `Error` (not an `Err`) when the body `yield*`s inside a `finally` block while being closed: a bug in the calling code.
 
 ## `ResultPromise`
 

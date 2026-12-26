@@ -336,15 +336,23 @@ export class Err<T, E> implements ResultApi<T, E> {
     return { ok: false, error: this.error }
   }
 
-  /** `yield* err` inside `Result.gen` hands this Err to the driver, which stops the generator. */
+  /**
+   * `yield* err` inside `Result.gen` hands this Err to the driver, which stops the generator.
+   * It must also survive being iterated to the end: Jest and Vitest do that to compare two results.
+   */
   *[Symbol.iterator](): Generator<Err<never, E>, never> {
     yield this as unknown as Err<never, E>
-    throw new Error('Result.gen: generator was resumed after yielding an Err')
+    return undefined as never
   }
 }
 
-// Non-enumerable prototype property: no per-instance cost, invisible to JSON / console / spread.
-for (const C of [Ok, Err]) Object.defineProperty(C.prototype, BRAND, { value: true })
+// Non-enumerable prototype properties: no per-instance cost, invisible to JSON / console / spread.
+for (const C of [Ok, Err]) {
+  Object.defineProperty(C.prototype, BRAND, { value: true })
+  // Chai and Vitest format a value by calling its `inspect` method, which is something else here.
+  // They look for this symbol first.
+  Object.defineProperty(C.prototype, Symbol.for('chai/inspect'), { value: C.prototype.toJSON })
+}
 
 // ---------- constructors ----------
 

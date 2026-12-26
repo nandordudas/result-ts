@@ -12,6 +12,15 @@ Great in tests and setup code. In production code, prefer handling both cases.
 Assertion signatures only narrow when called by a declared name (`assertOk(r)`). Calling one through an untyped object is TypeScript error TS2775, which is why they are standalone exports.
 :::
 
+## Comparing results in tests
+
+Jest, Vitest, Chai and `node:assert` compare results by payload, and a failing assertion prints it:
+
+```ts
+expect(findUser('u2')).toEqual(err({ type: 'NotFound', id: 'u2' }))
+// on a mismatch: expected { ok: true, value: … } to deeply equal { ok: false, error: … }
+```
+
 ## Guards
 
 <<< @/snippets/assertions.ts#guards
