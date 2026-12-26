@@ -9,10 +9,12 @@ import type { AsyncResult } from '@nandordudas/result-ts'
 /** `T` with an `id`; distributes over unions. */
 type Identified<T, Id = string> = T & { id: Id }
 
+/** The tables Kysely derives its query types from. */
 export interface Database {
   accounts: { id: string; owner: string; balance: number }
 }
 
+/** Every expected way a transfer can fail. */
 export type TransferError =
   | Identified<
       | { type: 'AccountNotFound' }
@@ -20,6 +22,7 @@ export type TransferError =
     >
   | { type: 'InvalidAmount'; amount: number }
 
+/** A driver error: constraint violation, lost connection, bad SQL. */
 export type DatabaseError = { type: 'Database'; cause: unknown }
 
 // #region bridge
@@ -46,6 +49,7 @@ export async function inTransaction<DB, T, E>(
 // #endregion bridge
 
 // #region find
+/** Reads and locks one account. */
 async function findAccount(
   trx: Transaction<Database>,
   id: string,
@@ -61,6 +65,7 @@ async function findAccount(
 // #endregion find
 
 // #region transfer
+/** Moves `amount` between two accounts, all or nothing. */
 export function transfer(db: Kysely<Database>, { from, to, amount }: { from: string; to: string; amount: number }) {
   return inTransaction(db, trx =>
     Result.genAsync(async function* () {

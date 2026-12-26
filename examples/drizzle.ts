@@ -14,9 +14,12 @@ export const accounts = pgTable('accounts', {
   balance: integer('balance').notNull(),
 })
 
+/** The database handle; swap in the type of your own driver. */
 export type Db = PgliteDatabase
+/** The handle Drizzle passes to a transaction callback. */
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
 
+/** Every way a transfer can fail. */
 export type TransferError =
   | { type: 'AccountNotFound'; id: string }
   | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
@@ -49,6 +52,7 @@ export async function inTransaction<T, E>(
 }
 // #endregion bridge
 
+/** Reads and locks one account. */
 const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inferSelect, TransferError> => {
   // for('update') locks the row: a concurrent transfer cannot spend the same balance
   const [row] = await tx.select().from(accounts).where(eq(accounts.id, id)).for('update')
@@ -56,6 +60,7 @@ const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inf
 }
 
 // #region transfer
+/** Moves `amount` between two accounts, all or nothing. */
 export function transfer(db: Db, { from, to, amount }: { from: string; to: string; amount: number }) {
   return inTransaction(db, tx =>
     Result.genAsync(async function* () {

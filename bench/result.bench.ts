@@ -8,19 +8,23 @@ import { expect, test } from 'vitest'
 // Bind once: ESM live bindings are getters under vitest's module runner, and reading them
 // inside hot loops measures the getter instead of the library.
 const { Ok, Result, err, ok } = lib
+/** Shorthand for the library type. */
 type Result<T, E> = R<T, E>
 
 const options = { time: 300 }
+/** The input was not a number. */
 type ParseError = { type: 'NaN'; raw: string }
 
 // ---------- failure path: the main performance argument for Result ----------
 
+/** Parses with an exception on failure. */
 const parseThrowing = (raw: string): number => {
   const n = Number(raw)
   if (Number.isNaN(n)) throw new Error(`NaN: ${raw}`)
   return n
 }
 
+/** Parses with an Err on failure. */
 const parseResult = (raw: string): Result<number, ParseError> => {
   const n = Number(raw)
   return Number.isNaN(n) ? err({ type: 'NaN', raw }) : ok(n)

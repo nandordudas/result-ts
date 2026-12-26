@@ -12,10 +12,10 @@
 import { err, Result } from '@nandordudas/result-ts'
 import type { AsyncResult, ResultJSON } from '@nandordudas/result-ts'
 
-/** The subset of Worker / MessagePort / DedicatedWorkerGlobalScope used here. */
 /** The part of MessageEvent used here (works for Worker, MessagePort and the worker global scope). */
 export type MessageLike<T = unknown> = { data: T }
 
+/** The subset of Worker / MessagePort / DedicatedWorkerGlobalScope used here. */
 export interface Endpoint {
   postMessage: (message: unknown) => void
   addEventListener: (type: 'message', listener: (event: MessageLike<any>) => void) => void
@@ -25,8 +25,10 @@ export interface Endpoint {
   close?: () => void // MessagePort
 }
 
+/** Failures of the channel itself, added to the handler's own errors. */
 export type RpcError = { type: 'Timeout'; ms: number } | { type: 'Protocol'; received: unknown } | { type: 'Closed' }
 
+/** What the worker posts back: the request id and the plain form of the Result. */
 type Envelope = { id: number; result: unknown }
 
 /** Worker side: run the handler and send back the plain form of its Result. */
@@ -40,6 +42,7 @@ export function serve<Req, T, E>(endpoint: Endpoint, handler: (request: Req) => 
   return () => endpoint.removeEventListener('message', listener)
 }
 
+/** Client side: `call` posts a request and resolves with the matching reply. Owns the endpoint: dispose it with `using`. */
 export class RpcClient<Req, T, E> implements Disposable {
   readonly #endpoint: Endpoint
   readonly #timeoutMs: number
@@ -64,6 +67,7 @@ export class RpcClient<Req, T, E> implements Disposable {
     )
   }
 
+  /** Sends one request. Resolves to the handler's Result, or to an RpcError on timeout, bad reply or dispose. */
   call(request: Req): AsyncResult<T, E | RpcError> {
     if (this.#closed) return Promise.resolve(err({ type: 'Closed' }))
     const id = this.#nextId++
@@ -80,6 +84,7 @@ export class RpcClient<Req, T, E> implements Disposable {
     return promise
   }
 
+  /** Closes the endpoint; calls still in flight resolve to `Closed`. */
   [Symbol.dispose](): void {
     this.#closed = true
     this.#endpoint.removeEventListener('message', this.#onMessage)

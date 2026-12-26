@@ -14,6 +14,7 @@ const budgets = {
   'dist/result.min.js': 1_800,
 } as const
 
+/** Bytes as kB with two decimals. */
 const kb = (n: number) => `${(n / 1_024).toFixed(2)} kB`
 let failed = false
 

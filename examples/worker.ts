@@ -8,13 +8,16 @@ import { err, Result } from '@nandordudas/result-ts'
 import type { AsyncResult, ResultJSON } from '@nandordudas/result-ts'
 import type { ComputeError } from './worker.thread.ts'
 
+/** Failures of the channel itself, as opposed to the computation. */
 export type ClientError =
   | { type: 'Protocol'; received: unknown }
   | { type: 'WorkerFailed'; cause: unknown }
   | { type: 'WorkerClosed' }
 
+/** Settles the promise of one pending call. */
 type Reply = (result: Result<number, ComputeError | ClientError>) => void
 
+/** Calls `factorial` in a worker thread and correlates replies by id. Owns the worker: dispose it with `await using`. */
 export class FactorialClient implements AsyncDisposable {
   readonly #worker: Worker
   readonly #pending = new Map<number, Reply>()
@@ -57,6 +60,7 @@ export class FactorialClient implements AsyncDisposable {
     this.#pending.clear()
   }
 
+  /** Stops the worker; calls still in flight resolve to `WorkerClosed`. */
   async [Symbol.asyncDispose](): Promise<void> {
     this.#close({ type: 'WorkerClosed' })
     await this.#worker.terminate()

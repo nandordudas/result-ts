@@ -5,25 +5,30 @@ import $ from 'jquery'
 import { Result } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
 
+/** Every way an ajax call can fail. */
 export type AjaxError =
   | { type: 'Network' } // status 0: offline, CORS, aborted
   | { type: 'Http'; status: number }
   | { type: 'Parse' } // 2xx but the body was not valid JSON
 
+/** The payload of `/api/users/:id`. */
 export type User = { id: number; name: string }
 
 // #region getJson
+/** Maps a rejected jqXHR to a tagged error by its status. */
 const toAjaxError = (thrown: unknown): AjaxError => {
   const status = (thrown as JQuery.jqXHR | undefined)?.status ?? 0
   if (status === 0) return { type: 'Network' }
   return Math.trunc(status / 100) === 2 ? { type: 'Parse' } : { type: 'Http', status }
 }
 
+/** GETs JSON; never rejects. `T` is the caller's claim: decode the body if it is untrusted. */
 export const getJson = <T>(url: string): AsyncResult<T, AjaxError> =>
   Result.fromAsync(() => $.ajax({ url, dataType: 'json' }) as PromiseLike<T>, toAjaxError)
 // #endregion getJson
 
 // #region render
+/** Replaces the content of `$root` with the user or an error message. */
 export function renderUser($root: JQuery, result: Result<User, AjaxError>): void {
   $root.empty().append(
     result.match({

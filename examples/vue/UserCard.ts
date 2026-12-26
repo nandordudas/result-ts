@@ -6,13 +6,18 @@ import { err, ok, Result } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
 import { useAsyncResult } from './useAsyncResult.ts'
 
+/** The loaded user. */
 export type User = { id: number; name: string }
+/** Every way loading a user can fail. */
 export type UserError = { type: 'NotFound'; id: number } | { type: 'HttpStatus'; status: number } | { type: 'Network' }
 
+/** Loads a user by id. */
 export type FetchUser = (id: number) => AsyncResult<User, UserError>
 
+/** Mapper for a failed request or an unreadable body. */
 const network = (): UserError => ({ type: 'Network' })
 
+/** Loads a user over HTTP. */
 export const fetchUser: FetchUser = id =>
   Result.genAsync(async function* () {
     const res = yield* await Result.fromAsync(() => fetch(`/api/users/${id}`), network)
@@ -23,6 +28,7 @@ export const fetchUser: FetchUser = id =>
   })
 
 // #region component
+/** Shows a user, a loading state, or a message per error variant; reloads when `id` changes. */
 export const UserCard = defineComponent({
   props: {
     id: { type: Number, required: true },

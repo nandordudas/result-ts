@@ -3,18 +3,23 @@
 import type { Result } from '@nandordudas/result-ts'
 import { err, isResult, ok, Result as R } from '@nandordudas/result-ts'
 
+/** Which story: `Result.try` or `Result.fromAsync`. */
 export type Mode = 'sync' | 'async'
 
+/** The value the story loads. */
 export interface Config {
   port: number
 }
+/** The ways loading it can fail. */
 export type ConfigError = { type: 'InvalidJson' } | { type: 'Network' }
 
+/** An input the reader can pick. */
 export interface Input {
   id: string
   label: string
 }
 
+/** One Result method the reader can try. */
 export interface Tool {
   id: string
   name: string
@@ -25,6 +30,7 @@ export interface Tool {
   run: (config: Result<Config, ConfigError>) => string
 }
 
+/** One step of the story. */
 export interface Step {
   title: string
   text: string
@@ -44,14 +50,17 @@ export function show(value: unknown): string {
   return typeof value === 'object' && value !== null ? showObject(value) : showPrimitive(value)
 }
 
+/** Formats an Ok or Err. */
 function showResult(value: Result<unknown, unknown>): string {
   return value.ok ? `Ok(${show(value.value)})` : `Err(${show(value.error)})`
 }
 
+/** Formats a string with quotes, anything else as is. */
 function showPrimitive(value: unknown): string {
   return typeof value === 'string' ? `'${value}'` : String(value)
 }
 
+/** Formats an array or plain object. */
 function showObject(value: object): string {
   if (Array.isArray(value)) return `[${value.map(show).join(', ')}]`
   const entries = Object.entries(value).map(([k, v]) => `${k}: ${show(v)}`)
@@ -89,6 +98,7 @@ async function loadJson(input: string): Promise<unknown> {
   return JSON.parse(texts[input] ?? '') as unknown
 }
 
+/** The wrapped sync call: a broken body becomes `InvalidJson`, anything else is rethrown. */
 function parseConfig(input: string): Result<Config, ConfigError> {
   return R.try(
     () => JSON.parse(texts[input] ?? '') as Config,
@@ -99,6 +109,7 @@ function parseConfig(input: string): Result<Config, ConfigError> {
   )
 }
 
+/** The wrapped async call. */
 async function fetchConfig(input: string): Promise<Result<Config, ConfigError>> {
   return R.fromAsync(
     async () => (await loadJson(input)) as Config,
@@ -214,8 +225,10 @@ const asyncBase = `const config = await Result.fromAsync(
   },
 )`
 
+/** Loads the config for the chosen input. */
 type Load = (input: string) => Promise<Result<Config, ConfigError>>
 
+/** Builds one step per tool on top of the same loaded config. */
 function toolSteps(base: string, load: Load): Step[] {
   // Load once per input: stepping through the tools should not wait for the fake network again.
   const cache = new Map<string, ReturnType<Load>>()
@@ -234,6 +247,7 @@ function toolSteps(base: string, load: Load): Step[] {
   }))
 }
 
+/** Runs the unwrapped sync call and describes a throw. */
 function raw(input: string): string {
   try {
     return show(JSON.parse(texts[input] ?? '') as unknown)
@@ -242,6 +256,7 @@ function raw(input: string): string {
   }
 }
 
+/** Runs the unwrapped async call and describes a rejection. */
 async function rawAsync(input: string): Promise<string> {
   try {
     return show(await loadJson(input))

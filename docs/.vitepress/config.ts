@@ -53,6 +53,7 @@ export default defineConfig({
   },
 })
 
+/** Top navigation and sidebar; the sidebar also drives `llms.txt`. */
 function navigation() {
   return {
     nav: [

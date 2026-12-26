@@ -2,8 +2,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 
+/** The VitePress sidebar: sections of links, by path prefix. */
 type Sidebar = Record<string, { text: string; items: { text: string; link: string }[] }[]>
 
+/** What is needed to generate the files. */
 interface Options {
   title: string
   description: string
@@ -13,6 +15,7 @@ interface Options {
   sidebar: Sidebar
 }
 
+/** The page being converted, for resolving links and snippets. */
 interface Page {
   srcDir: string
   siteUrl: string
@@ -42,6 +45,7 @@ export function llmsFiles({ title, description, url, srcDir, sidebar }: Options)
   return files.set('llms.txt', index).set('llms-full.txt', full)
 }
 
+/** Writes the generated files into `outDir`. */
 export function writeLlmsFiles(outDir: string, options: Options): void {
   for (const [name, content] of llmsFiles(options)) {
     const path = join(outDir, name)
@@ -57,6 +61,7 @@ function toMarkdown(source: string, page: Page): string {
   return `${markdown.replace(/\n{3,}/g, '\n\n').trim()}\n`
 }
 
+/** Replaces VitePress syntax outside fenced code with plain Markdown. */
 function resolveProse(prose: string, { srcDir, siteUrl, link: pageLink }: Page): string {
   return (
     prose
@@ -78,6 +83,7 @@ function resolveProse(prose: string, { srcDir, siteUrl, link: pageLink }: Page):
   )
 }
 
+/** The bold line that stands in for a `:::` container. */
 function containerTitle(container: string): string {
   if (container === '' || container === 'code-group') return ''
   const [type = '', ...title] = container.split(' ')
@@ -89,6 +95,7 @@ function readText(path: string): string {
   return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 }
 
+/** One region of a source file, or all of it, without region markers and common indentation. */
 function snippet(source: string, region: string | undefined, path: string): string {
   let lines = source.split('\n')
   if (region) {

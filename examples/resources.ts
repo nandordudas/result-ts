@@ -3,8 +3,10 @@
 // on success, `stack.move()` hands ownership to the caller, who releases them with `using`.
 import { err, ok, Result } from '@nandordudas/result-ts'
 
+/** A service that could not be reached. */
 export type ConnectError = { type: 'ConnectFailed'; target: string }
 
+/** A fake connection that logs when it opens and closes. */
 export class Connection implements Disposable {
   readonly target: string
   readonly #log: string[]
@@ -15,16 +17,20 @@ export class Connection implements Disposable {
     log.push(`open ${target}`)
   }
 
+  /** Closes the connection. */
   [Symbol.dispose](): void {
     this.#log.push(`close ${this.target}`)
   }
 }
 
+/** Opens a connection, or fails when `target` is listed in `down`. */
 export const connect = (target: string, log: string[], down: ReadonlySet<string>): Result<Connection, ConnectError> =>
   down.has(target) ? err({ type: 'ConnectFailed', target }) : ok(new Connection(target, log))
 
+/** All connections, owned by one disposable. */
 export type Services = Disposable & { db: Connection; cache: Connection; queue: Connection }
 
+/** Opens every service, or closes the ones already open and returns the first failure. */
 export function openServices(log: string[], down: ReadonlySet<string> = new Set()): Result<Services, ConnectError> {
   return Result.gen(function* () {
     using stack = new DisposableStack()
@@ -38,7 +44,9 @@ export function openServices(log: string[], down: ReadonlySet<string> = new Set(
   })
 }
 
-// Sync `using` for scoped side effects: a timing span that always ends, even on early Err.
+/**
+ * Sync `using` for scoped side effects: a timing span that always ends, even on early Err.
+ */
 export class Span implements Disposable {
   readonly #name: string
   readonly #log: string[]
@@ -50,11 +58,13 @@ export class Span implements Disposable {
     log.push(`span start ${name}`)
   }
 
+  /** Ends the span and logs its duration. */
   [Symbol.dispose](): void {
     this.#log.push(`span end ${this.#name} (${(performance.now() - this.#start).toFixed(0)}ms)`)
   }
 }
 
+/** Uses the services inside a span; both are released on every path. */
 export function handleRequest(log: string[], down: ReadonlySet<string> = new Set()) {
   return Result.gen(function* () {
     using _span = new Span('handleRequest', log)

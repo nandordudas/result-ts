@@ -11,7 +11,7 @@ Read a JSON config file, parse it and validate it, with one tagged error per fai
 
 ## Loading
 
-<<< @/../examples/config.ts#load{3}
+<<< @/../examples/config.ts#load{4}
 
 - Node's `FileHandle` implements `Symbol.asyncDispose`, so `await using` closes it whether reading, parsing or validation fails.
 - Read failures (missing file, a directory, no permission) become `Io` with the original `cause`; `JSON.parse` failures become `Syntax`.

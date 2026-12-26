@@ -8,9 +8,12 @@ import type { z } from 'zod'
 import { err, ok } from '@nandordudas/result-ts'
 import type { AsyncResult, Result } from '@nandordudas/result-ts'
 
+/** One problem and where it is. */
 export type Issue = { path: string; message: string }
+/** The input did not match the schema. */
 export type SchemaError = { type: 'SchemaError'; issues: Issue[] }
 
+/** Joins a Standard Schema path with dots, e.g. `address.zip`. */
 const toPath = (path: ReadonlyArray<PropertyKey | { key: PropertyKey }> | undefined): string =>
   (path ?? []).map(segment => String(typeof segment === 'object' ? segment.key : segment)).join('.')
 

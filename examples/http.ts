@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { err, ok, Result, ResultPromise } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
 
+/** Every way `getJson` can fail. */
 export type HttpError =
   | { type: 'Network'; url: string; cause: unknown }
   | { type: 'Timeout'; url: string; ms: number }
@@ -13,10 +14,13 @@ export type HttpError =
   | { type: 'HttpStatus'; url: string; status: number }
   | { type: 'InvalidJson'; url: string; message: string }
 
+/** The JSON was valid but did not have the expected shape. */
 export type DecodeError = { type: 'Decode'; path: string; expected: string }
 
+/** `signal` cancels the request on top of the timeout. */
 export type GetJsonOptions = { timeoutMs?: number; signal?: AbortSignal }
 
+/** GETs `url` and parses the body as JSON; never rejects. */
 export function getJson(
   url: string,
   { timeoutMs = 5_000, signal }: GetJsonOptions = {},
@@ -45,16 +49,20 @@ export function getJson(
 
 // ---------- decoding: unknown → typed ----------
 
+/** The decoded payload of `/users/:id`. */
 export type User = { id: number; name: string; email: string }
 
+/** A type guard plus the name it reports when it fails. */
 type Check<T> = { is: (v: unknown) => v is T; expected: string }
 
+/** Reads one property and checks its type. */
 const field = <T>(obj: Record<string, unknown>, key: string, check: Check<T>) =>
   check.is(obj[key]) ? ok(obj[key]) : err<DecodeError>({ type: 'Decode', path: `$.${key}`, expected: check.expected })
 
 const number: Check<number> = { is: (v): v is number => typeof v === 'number', expected: 'number' }
 const string: Check<string> = { is: (v): v is string => typeof v === 'string', expected: 'string' }
 
+/** Turns unknown JSON into a `User`, or reports the first bad field. */
 export function decodeUser(json: unknown): Result<User, DecodeError> {
   if (typeof json !== 'object' || json === null) return err({ type: 'Decode', path: '$', expected: 'object' })
   const obj: Record<string, unknown> = { ...json }
@@ -65,6 +73,7 @@ export function decodeUser(json: unknown): Result<User, DecodeError> {
   })
 }
 
+/** Fetches and decodes one user. */
 export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =>
   ResultPromise.from(getJson(`${baseUrl}/users/${id}`, options))
     .andThen(decodeUser)
@@ -72,6 +81,7 @@ export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =
 
 // ---------- retry ----------
 
+/** Settings for `withRetry`. */
 export type RetryOptions<E> = {
   retries: number
   baseDelayMs: number

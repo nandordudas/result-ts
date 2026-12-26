@@ -21,9 +21,13 @@ const THEMES = {
   },
 } as const
 
+/** Colors of one color scheme. */
 type Theme = (typeof THEMES)[keyof typeof THEMES]
+/** A position in the SVG. */
 type Point = [x: number, y: number]
+/** One row of the table: a bar per series. */
 type Group = { label: string; values: number[] }
+/** Everything needed to draw one chart. */
 type Chart = { title: string; subtitle: string; unit: string; series: string[]; groups: Group[]; labelWidth: number }
 
 const WIDTH = 720
@@ -48,14 +52,17 @@ function table(file: string, header: string): string[][] {
   )
 }
 
+/** The leading number of a cell; throws when there is none. */
 function number(cell: string | undefined): number {
   const value = Number.parseFloat(cell ?? '')
   if (Number.isNaN(value)) throw new Error(`Not a number: "${cell}"`)
   return value
 }
 
+/** Escapes text for SVG. */
 const escape = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 
+/** An SVG text element. */
 const text = ([x, y]: Point, content: string, attributes: string): string =>
   `<text x="${x}" y="${y}" ${attributes}>${escape(content)}</text>`
 
@@ -63,6 +70,7 @@ const text = ([x, y]: Point, content: string, attributes: string): string =>
 const bar = ([x, y]: Point, width: number, fill: string): string =>
   `<path d="M${x} ${y}h${width - 4}a4 4 0 0 1 4 4v${BAR - 8}a4 4 0 0 1 -4 4h${4 - width}z" fill="${fill}"/>`
 
+/** Color keys, omitted for a single series. */
 function legend(chart: Chart, theme: Theme): string[] {
   if (chart.series.length < 2) return []
   let x = PAD
@@ -76,6 +84,7 @@ function legend(chart: Chart, theme: Theme): string[] {
   })
 }
 
+/** Draws a horizontal bar chart as an SVG string. */
 function render(chart: Chart, theme: Theme): string {
   const top = chart.series.length < 2 ? 84 : 112
   const left = PAD + chart.labelWidth

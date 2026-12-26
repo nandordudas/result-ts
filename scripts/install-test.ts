@@ -15,6 +15,7 @@ const version = process.argv[2]?.replace(/^v/, '') || 'latest'
 const spec = `${name}@${version}`
 const isWindows = process.platform === 'win32'
 
+/** Runs a command in `cwd` and returns its output; throws on a non-zero exit code. */
 function run(cwd: string, command: string, args: string[]): string {
   // npm/pnpm are .cmd shims on Windows and need a shell there.
   return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: isWindows })
@@ -68,6 +69,7 @@ const tsconfig = {
   include: ['consumer.ts'],
 }
 
+/** Retries `attempt`, because a new version takes a while to reach the registry. */
 async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
   // A just-published version can take several minutes to appear on every registry edge
   // (v1.0.0 took ~4 min), so wait up to 10 minutes.
@@ -82,6 +84,7 @@ async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
   }
 }
 
+/** Installs the package with one package manager and verifies it. */
 async function check(pm: 'npm' | 'pnpm'): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), `result-ts-install-${pm}-`))
   try {
@@ -120,6 +123,7 @@ async function check(pm: 'npm' | 'pnpm'): Promise<void> {
   }
 }
 
+/** Checks every package manager in turn. */
 async function main(): Promise<void> {
   for (const pm of ['npm', 'pnpm'] as const) await check(pm)
 }

@@ -78,6 +78,7 @@ export class UnwrapError extends Error {}
 // On the prototype like the built-in errors: not an own enumerable key that loggers print as an extra field.
 UnwrapError.prototype.name = 'UnwrapError'
 
+/** Whether `value` is an object whose `key` field equals `tag`. */
 const hasTag = (key: PropertyKey, value: unknown, tag: unknown): boolean =>
   typeof value === 'object' && value !== null && (value as Record<PropertyKey, unknown>)[key] === tag
 
@@ -93,6 +94,7 @@ export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTa
  */
 const BRAND = Symbol.for('result-ts.Result@1')
 
+/** Brand check behind `instanceof Ok` / `instanceof Err`; safe for any value. */
 const branded = (value: unknown, ok: boolean): boolean =>
   typeof value === 'object' &&
   value !== null &&
@@ -104,27 +106,62 @@ const branded = (value: unknown, ok: boolean): boolean =>
  * signatures are what let methods be called on the `Ok | Err` union without narrowing.
  * Results are immutable: a method that passes a result through returns the same instance
  * (only the phantom type parameter changes) instead of allocating a copy.
+ *
+ * Methods are documented here only, not on both classes. TypeScript 6 editors show these comments
+ * on Ok, Err and the union. TypeScript 7.0 does not inherit them, and shows none on the union wherever they are.
  */
 interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
+  /** Discriminant: `if (r.ok)` narrows to `Ok`, otherwise to `Err`. */
   readonly ok: boolean
+  /** Type guard for `Ok`, e.g. as a filter callback. Same check as `r.ok`. */
   isOk(): this is Ok<T, E>
+  /** Type guard for `Err`. Same check as `!r.ok`. */
   isErr(): this is Err<T, E>
+  /**
+   * Transforms the value; an `Err` passes through.
+   * @example ok(2).map(n => n * 2) // Ok(4)
+   */
   map<U>(f: (value: T) => U): Result<U, E>
+  /**
+   * Transforms the error; an `Ok` passes through. Literal types are kept, as in `err`.
+   * @example r.mapErr(cause => ({ type: 'Unavailable', cause }))
+   */
   mapErr<const F>(f: (error: E) => F): Result<T, F>
+  /**
+   * Chains a step that can fail itself; an `Err` skips it. The error types are unioned.
+   * @example parse(text).andThen(validate)
+   */
   andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F>
+  /** Recovers from an `Err` with another Result; an `Ok` passes through. */
   orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F>
+  /**
+   * Recovers from one variant of a tagged error and removes it from the error type.
+   * @example r.catchTag('NotFound', () => ok(guest))
+   */
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
   ): Result<T | U, WithoutTag<E, K> | F>
+  /** Runs a side effect on the value and returns the same instance. */
   inspect(f: (value: T) => void): this
+  /** Runs a side effect on the error and returns the same instance. */
   inspectErr(f: (error: E) => void): this
+  /**
+   * Handles both cases and returns what the matching handler returns.
+   * @example r.match({ ok: user => user.name, err: e => e.type })
+   */
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): A | B
+  /** The value; throws `UnwrapError` on an `Err`. Only for errors that would be a bug. */
   unwrap(): T
+  /** Like `unwrap`, with your own message: state why an `Err` is impossible here. */
   expect(message: string): T
+  /** The error; throws `UnwrapError` on an `Ok`. Mostly for tests. */
   unwrapErr(): E
+  /** The value, or `fallback` on an `Err`. */
   unwrapOr<U>(fallback: U): T | U
+  /** The value, or what `f` computes from the error. */
   unwrapOrElse<U>(f: (error: E) => U): T | U
+  /** Plain form for JSON, workers and storage; rebuild it with `Result.fromJSON`. Called by `JSON.stringify`. */
   toJSON(): ResultJSON<T, E>
 }
 
@@ -354,8 +391,11 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
 
 // ---------- tagged errors ----------
 
-// Own handlers only: a tag the types did not foresee (untrusted data) must not reach
-// Object.prototype members such as `constructor` or `toString`.
+/**
+ * Calls the handler for `tag`.
+ * Own handlers only: a tag the types did not foresee (untrusted data) must not reach
+ * Object.prototype members such as `constructor` or `toString`.
+ */
 function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
   // JSON.stringify quotes the tag: no log injection.
   if (!Object.hasOwn(handlers, tag)) {
@@ -417,7 +457,10 @@ const isError: (value: unknown) => value is Error =
     ? (value): value is Error => Error.isError(value)
     : (value): value is Error => value instanceof Error
 
-// String() throws for a null-prototype object or a throwing toString; the default mapper must never throw.
+/**
+ * Text for a thrown non-Error value.
+ * String() throws for a null-prototype object or a throwing toString; the default mapper must never throw.
+ */
 function describe(thrown: unknown): string {
   try {
     return String(thrown)
@@ -426,6 +469,7 @@ function describe(thrown: unknown): string {
   }
 }
 
+/** Default mapper: an Error is kept, anything else is wrapped in one with the original as `cause`. */
 const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), { cause: e }))
 
 /**
@@ -512,6 +556,7 @@ export function wrapAsync<A extends readonly unknown[], T, E>(
 
 // ---------- collections ----------
 
+/** Any Result, whatever its payloads. */
 type AnyResult = Result<unknown, unknown>
 
 /**
@@ -542,6 +587,7 @@ export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyRe
   return new Ok(Object.fromEntries(entries))
 }
 
+/** `all` for iterables. Leaving the loop early also closes the iterator. */
 function allOf(results: Iterable<AnyResult>): AnyResult {
   const values: unknown[] = []
   for (const r of results) {
@@ -589,6 +635,7 @@ export async function genAsync<Y extends Err<never, unknown>, R extends AnyResul
 
 // ---------- async chaining ----------
 
+/** A value or a promise of one, as `ResultPromise` callbacks may return. */
 type MaybeAsync<R> = R | PromiseLike<R>
 
 /**
@@ -611,26 +658,31 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
       : new ResultPromise<OkOf<R>, ErrOf<R>>(resolve => resolve(source as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>))
   }
 
+  /** Transforms the value; waits for an async callback. An `Err` passes through. */
   map<U>(f: (value: T) => MaybeAsync<U>): ResultPromise<Awaited<U>, E> {
     return chain(this, async r => (r.ok ? new Ok(await f(r.value)) : (r as Err<never, E>)))
   }
 
+  /** Transforms the error; waits for an async callback. Literal types are kept, as in `err`. */
   mapErr<const F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
     return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
   }
 
+  /** Chains a sync or async step that can fail itself; an `Err` skips it. The error types are unioned. */
   andThen<R extends MaybeAsync<AnyResult>>(f: (value: T) => R): ResultPromise<OkOf<R>, E | ErrOf<R>> {
     return chain<T, E, OkOf<R>, E | ErrOf<R>>(this, r =>
       r.ok ? (f(r.value) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>) : (r as Err<never, E>),
     )
   }
 
+  /** Recovers from an `Err` with another Result or a promise of one. */
   orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
     return chain<T, E, T | OkOf<R>, ErrOf<R>>(this, r =>
       r.ok ? (r as Ok<T, never>) : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
     )
   }
 
+  /** Recovers from one variant of a tagged error and removes it from the error type. */
   catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
     tag: K,
     f: (error: ByTag<E, K>) => R,
@@ -658,24 +710,31 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     })
   }
 
+  /** Handles both cases; resolves to what the matching handler returns. */
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): Promise<Awaited<A | B>> {
     return this.then(r => r.match(handlers)) as Promise<Awaited<A | B>>
   }
 
+  /** Resolves to the value; rejects with `UnwrapError` on an `Err`. */
   async unwrap(): Promise<T> {
     return this.then(r => r.unwrap())
   }
 
+  /** Resolves to the value, or to `fallback` on an `Err`. */
   async unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>
   }
 
+  /** Resolves to the value, or to what `f` computes from the error. */
   async unwrapOrElse<U>(f: (error: E) => U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOrElse(f)) as Promise<T | Awaited<U>>
   }
 }
 
-// A module function, not a method: a `private` method would still be a public `next` at runtime.
+/**
+ * Shared step of the methods above: runs `f` on the settled Result and wraps the outcome.
+ * A module function, not a method: a `private` method would still be a public `next` at runtime.
+ */
 function chain<T, E, U, F>(
   source: Promise<Result<T, E>>,
   f: (r: Result<T, E>) => MaybeAsync<Result<U, F>>,

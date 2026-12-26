@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 
 import type { AsyncResult, Result } from '@nandordudas/result-ts'
 
+/** What the hook returns: loading, or done with a Result. */
 export type AsyncState<T, E> = { status: 'loading' } | { status: 'done'; result: Result<T, E> }
 
+/** Runs `load` when `deps` change and aborts the previous run, also on unmount. */
 export function useAsyncResult<T, E>(
   load: (signal: AbortSignal) => AsyncResult<T, E>,
   deps: readonly unknown[],
