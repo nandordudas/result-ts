@@ -1,12 +1,12 @@
 # HTTP client
 
-A `fetch` wrapper where every failure mode is a tagged error in the signature: network, timeout, HTTP status, invalid JSON, and decoding. A generic `withRetry` retries only what is transient.
+A `fetch` wrapper where every failure mode is a tagged error in the signature: network, timeout, caller abort, HTTP status, invalid JSON, and decoding. A generic `withRetry` retries only what is transient.
 
 <ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" :height="640" />
 
 ## Highlights
 
-- One `AbortSignal.timeout` deadline covers headers **and** body; `AbortSignal.any` links the caller's signal. The rejection mapper tells `Timeout` from `Network` by checking `deadline.aborted`.
+- One `AbortSignal.timeout` deadline covers headers **and** body; `AbortSignal.any` links the caller's signal. The rejection mapper tells `Timeout`, `Aborted` and `Network` apart by checking which signal fired.
 - A non-2xx response cancels its body (frees the connection) and becomes `HttpStatus`.
 - `decodeUser` turns `unknown` JSON into a typed `User` with `Result.all` over a record.
 - `getUser` chains decoding onto the request with `ResultPromise.from`, without an `await` per step.

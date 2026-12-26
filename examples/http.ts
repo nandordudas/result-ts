@@ -9,6 +9,7 @@ import type { AsyncResult } from '@nandordudas/result-ts'
 export type HttpError =
   | { type: 'Network'; url: string; cause: unknown }
   | { type: 'Timeout'; url: string; ms: number }
+  | { type: 'Aborted'; url: string } // by the caller's signal
   | { type: 'HttpStatus'; url: string; status: number }
   | { type: 'InvalidJson'; url: string; message: string }
 
@@ -23,8 +24,10 @@ export function getJson(
   // One deadline for the whole exchange (headers + body), optionally linked to the caller's signal.
   const deadline = AbortSignal.timeout(timeoutMs)
   const combined = signal ? AbortSignal.any([deadline, signal]) : deadline
-  const failure = (cause: unknown): HttpError =>
-    deadline.aborted ? { type: 'Timeout', url, ms: timeoutMs } : { type: 'Network', url, cause }
+  const failure = (cause: unknown): HttpError => {
+    if (deadline.aborted) return { type: 'Timeout', url, ms: timeoutMs }
+    return signal?.aborted ? { type: 'Aborted', url } : { type: 'Network', url, cause }
+  }
 
   return Result.genAsync(async function* () {
     const res = yield* await Result.fromAsync(() => fetch(url, { signal: combined }), failure)
@@ -89,6 +92,6 @@ export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options:
   return result
 }
 
-/** Transient failures: network, timeout, 5xx and 429. Client errors and bad payloads are final. */
+/** Transient failures: network, timeout, 5xx and 429. Caller aborts, client errors and bad payloads are final. */
 export const isTransient = (e: HttpError | DecodeError): boolean =>
   e.type === 'Network' || e.type === 'Timeout' || (e.type === 'HttpStatus' && (e.status >= 500 || e.status === 429))

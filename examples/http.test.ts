@@ -54,13 +54,26 @@ describe('getJson', () => {
     })
   })
 
-  it('caller abort → Network (not Timeout), with the abort reason as cause', async () => {
+  it('caller abort → Aborted, not Timeout or Network', async () => {
     await using server = await serve(() => {})
     const controller = new AbortController()
     const pending = getJson(server.url, { signal: controller.signal })
     controller.abort()
-    const e = (await pending).unwrapErr()
-    expect(e.type).toBe('Network')
+    expect((await pending).unwrapErr()).toStrictEqual({ type: 'Aborted', url: server.url })
+  })
+
+  it('a caller abort is not retried', async () => {
+    await using server = await serve(() => {})
+    let attempts = 0
+    const r = await withRetry(
+      () => {
+        attempts++
+        return getUser(server.url, 1, { signal: AbortSignal.abort() })
+      },
+      { retries: 3, baseDelayMs: 1, isRetryable: isTransient },
+    )
+    expect(r.unwrapErr().type).toBe('Aborted')
+    expect(attempts).toBe(1)
   })
 
   it('refused connection → Network', async () => {
