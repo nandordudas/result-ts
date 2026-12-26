@@ -43,7 +43,7 @@ export async function inTransaction<T, E>(
         }
         return result.unwrap()
       }),
-    cause => ({ type: 'Database' as const, cause }),
+    cause => ({ type: 'Database', cause }),
   )
   return failed ?? committed
 }

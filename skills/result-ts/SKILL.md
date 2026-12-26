@@ -24,14 +24,14 @@ Reach for the references when the task needs them:
 1. **List the expected failures.** Each becomes a tagged plain object with a literal `type`:
    `type FindError = { type: 'NotFound'; id: string } | { type: 'Forbidden' }`.
    Use plain objects. An `Error` instance costs a stack trace each time and serializes to `{}`.
-2. **Annotate the return type** of exported functions: `Result<T, E>` or `AsyncResult<T, E>`. `err({ type: 'NotFound', id })` keeps literal types without `as const`.
+2. **Annotate the return type** of exported functions: `Result<T, E>` or `AsyncResult<T, E>`. `err({ type: 'NotFound', id })` keeps literal types without `as const`, and so do error mappers.
 3. **Compose:**
    - 3+ dependent steps, conditions between steps, or resources → `Result.gen(function* () { const a = yield* stepA(); …; return ok(x) })`; async → `Result.genAsync(async function* () { const a = yield* await stepA() })`.
    - 1–2 steps → `.andThen` / `.map` / `.mapErr`.
    - An async pipeline where each step uses the previous value → `ResultPromise.from(getUser(id)).andThen(u => getTeam(u.teamId)).map(t => t.name)`.
    - Independent results → `Result.all([…])` or `Result.all({ … })` (first `Err` wins).
    - Early return with a different success type → `if (!r.ok) return err(r.error)`. Returning the narrowed `r` itself does not typecheck.
-4. **Wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network' as const, cause })`. Inside your own code, return `err` directly.
+4. **Wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network', cause })`. Inside your own code, return `err` directly.
 5. **Resources**: declare them with `using` / `await using` inside the `gen` body. An `Err` closes the generator, so they are disposed in reverse order before the `Err` is returned. For several acquisitions that can each fail, use `DisposableStack` plus `stack.move()` on success. For cleanup without a disposable object, `stack.defer(() => …)`.
 
 Done when: every expected failure is a tagged variant in the error type, no `throw` remains on an expected path, no `try` / `catch` wraps code that returns a Result, and the project's typecheck passes.

@@ -232,7 +232,7 @@ describe('Result.try', () => {
   it('custom mapper', () => {
     const r = Result.try(
       () => JSON.parse('{bad'),
-      () => 'invalid-json' as const,
+      () => 'invalid-json',
     )
     expect(r.unwrapErr()).toBe('invalid-json')
   })
@@ -259,7 +259,7 @@ describe('Result.fromAsync', () => {
   it('custom mapper', async () => {
     const r = await Result.fromAsync(
       () => Promise.reject(new Error('x')),
-      () => ({ type: 'network' as const }),
+      () => ({ type: 'network' }),
     )
     expect(r.unwrapErr()).toStrictEqual({ type: 'network' })
   })
@@ -459,7 +459,7 @@ describe('Result.wrap / wrapAsync', () => {
         if (b === 0) throw new RangeError('div by zero')
         return a / b
       },
-      () => ({ type: 'DivByZero' }) as const,
+      () => ({ type: 'DivByZero' }),
     )
     expect(div(6, 3).unwrap()).toBe(2)
     expect(div(1, 0).unwrapErr()).toStrictEqual({ type: 'DivByZero' })
@@ -492,7 +492,7 @@ describe('Result.wrap / wrapAsync', () => {
     expect((await fetchUser(-1)).unwrapErr().message).toBe('bad id')
     const mapped = Result.wrapAsync(
       () => Promise.reject(new Error('x')),
-      () => 'mapped' as const,
+      () => 'mapped',
     )
     expect((await mapped()).unwrapErr()).toBe('mapped')
   })

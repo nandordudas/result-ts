@@ -7,7 +7,7 @@ Migrate **edge-first and one call path at a time**. Each step leaves the code co
 1. **Pick one call path** (one endpoint, job or screen). List every failure it can produce today, including the ones hidden in callees (`throw`, rejected promises, `null` returns that mean "not found").
 2. **Classify each failure** as an expected failure (becomes a tagged `err`) or a defect (keeps throwing). If a caller could reasonably react differently to it, it is expected.
 3. **Define the error union** next to the function: `type CheckoutError = { type: 'OutOfStock'; sku: string } | { type: 'PaymentDeclined'; reason: string }`.
-4. **Wrap the third-party edges** that throw: `Result.fromAsync(() => client.call(x), cause => ({ type: 'Upstream' as const, cause }))`, or lift a function once with `Result.wrapAsync`. Map driver codes (HTTP status, errno, SQLSTATE) to variants in the mapper.
+4. **Wrap the third-party edges** that throw: `Result.fromAsync(() => client.call(x), cause => ({ type: 'Upstream', cause }))`, or lift a function once with `Result.wrapAsync`. Map driver codes (HTTP status, errno, SQLSTATE) to variants in the mapper.
 5. **Convert the function body**: `throw new XError()` on expected paths becomes `return err({ type: 'X', … })`; nested `try` / `await` chains become `Result.genAsync` with `yield* await`. Annotate the return type.
 6. **Keep old callers working** while you migrate upward: at the boundary to unmigrated code, `return r.unwrap()` keeps the old throwing contract (the `UnwrapError` carries the payload as `cause`).
 7. **Move the handling up**: replace `try` / `catch` at the caller with `match` + `matchTag`. Delete the `unwrap()` shim once the caller is migrated.

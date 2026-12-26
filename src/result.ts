@@ -93,7 +93,7 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   isOk(): this is Ok<T, E>
   isErr(): this is Err<T, E>
   map<U>(f: (value: T) => U): Result<U, E>
-  mapErr<F>(f: (error: E) => F): Result<T, F>
+  mapErr<const F>(f: (error: E) => F): Result<T, F>
   andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F>
   orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F>
   catchTag<K extends TagOf<E>, U, F = never>(
@@ -137,7 +137,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
     return new Ok(f(this.value))
   }
 
-  mapErr<F>(_f: (error: E) => F): Result<T, F> {
+  mapErr<const F>(_f: (error: E) => F): Result<T, F> {
     return this as unknown as Ok<T, F>
   }
 
@@ -226,7 +226,7 @@ export class Err<T, E> implements ResultApi<T, E> {
     return this as unknown as Err<U, E>
   }
 
-  mapErr<F>(f: (error: E) => F): Result<T, F> {
+  mapErr<const F>(f: (error: E) => F): Result<T, F> {
     return new Err(f(this.error))
   }
 
@@ -305,7 +305,7 @@ export function ok<T, E>(value?: T): Result<T | undefined, E> {
   return new Ok(value)
 }
 
-/** `const E`: literal types survive without `as const`, e.g. err({ type: "NotFound" }) keeps "NotFound". */
+/** `const E`: literal types survive without `as const`, e.g. err({ type: "NotFound" }) keeps "NotFound". Error mappers do the same. */
 export function err<const E, T = never>(error: E): Result<T, E> {
   return new Err(error)
 }
@@ -412,9 +412,9 @@ const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), 
 export function tryCatch<T>(f: () => T): Result<T>
 /**
  * Runs `f` and turns a throw into an Err holding what `onThrow` returns.
- * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' as const }))
+ * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' }))
  */
-export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
+export function tryCatch<T, const E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
 export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Error = toError): Result<T, E | Error> {
   try {
     return new Ok(f())
@@ -430,9 +430,9 @@ export function tryCatch<T, E>(f: () => T, onThrow: (thrown: unknown) => E | Err
 export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
 /**
  * Runs `f` and turns a throw or rejection into an Err holding what `onReject` returns.
- * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network' as const, cause }))
+ * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network', cause }))
  */
-export function fromAsync<T, E>(
+export function fromAsync<T, const E>(
   f: () => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
 ): AsyncResult<Awaited<T>, E>
@@ -455,7 +455,7 @@ export function fromAsync<T, E>(
  */
 export function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
 /** Like `wrap(f)`, with `onThrow` mapping the thrown value to the error. */
-export function wrap<A extends readonly unknown[], T, E>(
+export function wrap<A extends readonly unknown[], T, const E>(
   f: (...args: A) => T,
   onThrow: (thrown: unknown) => E,
 ): (...args: A) => Result<T, E>
@@ -474,7 +474,7 @@ export function wrapAsync<A extends readonly unknown[], T>(
   f: (...args: A) => T | PromiseLike<T>,
 ): (...args: A) => AsyncResult<Awaited<T>>
 /** Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error. */
-export function wrapAsync<A extends readonly unknown[], T, E>(
+export function wrapAsync<A extends readonly unknown[], T, const E>(
   f: (...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
 ): (...args: A) => AsyncResult<Awaited<T>, E>
@@ -595,7 +595,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return chain(this, async r => (r.ok ? new Ok(await f(r.value)) : (r as Err<never, E>)))
   }
 
-  mapErr<F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
+  mapErr<const F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
     return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
   }
 

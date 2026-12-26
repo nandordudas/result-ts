@@ -168,3 +168,53 @@ const rpMatched = rp.match({ ok: n => n, err: e => e.type })
 expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
 // @ts-expect-error: unknown tag
 void rp.catchTag('Nope', () => ok(0))
+
+// ---------- error mappers keep literal types (`const E` / `const F`) ----------
+
+type A = { readonly type: 'A' }
+type B = { readonly type: 'B' }
+const mapped = num.mapErr(() => ({ type: 'A' }))
+expectType<Equal<typeof mapped, Result<number, A>>>(true)
+const branched = num.mapErr(e => (e === 'nan' ? { type: 'A' } : { type: 'B' }))
+expectType<Equal<TagOf<ErrOf<typeof branched>>, 'A' | 'B'>>(true)
+declare const onlyErr: Err<number, 'nan'>
+const errMapped = onlyErr.mapErr(() => ({ type: 'A' }))
+expectType<Equal<typeof errMapped, Result<number, A>>>(true)
+const rpMappedErr = rp.mapErr(async () => ({ type: 'A' }))
+expectType<Equal<typeof rpMappedErr, ResultPromise<number, A>>>(true)
+const tried = Result.try(
+  () => 1,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof tried, Result<number, A>>>(true)
+const awaited = Result.fromAsync(
+  async () => 1,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof awaited, AsyncResult<number, A>>>(true)
+const wrapped = Result.wrap(
+  (n: number) => n,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof wrapped, (n: number) => Result<number, A>>>(true)
+const wrappedAsync = Result.wrapAsync(
+  async (n: number) => n,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof wrappedAsync, (n: number) => AsyncResult<number, A>>>(true)
+
+// a declared mutable error type still accepts an inline mapper
+type Mutable = { type: 'A'; ids: string[] }
+const toMutable: Result<number, Mutable> = num.mapErr(e => ({ type: 'A', ids: [e] }))
+expectType<Equal<typeof toMutable, Result<number, Mutable>>>(true)
+
+// ---------- variance: covariant in T and E, inferred without `out` ----------
+
+type Assignable<From, To> = [From] extends [To] ? true : false
+expectType<Assignable<Ok<A, A>, Ok<A | B, A | B>>>(true)
+expectType<Assignable<Err<A, A>, Err<A | B, A | B>>>(true)
+expectType<Assignable<ResultPromise<A, A>, ResultPromise<A | B, A | B>>>(true)
+expectType<Equal<Assignable<Ok<A | B, A>, Ok<A, A>>, false>>(true)
+expectType<Equal<Assignable<Err<A, A | B>, Err<A, A>>, false>>(true)
+expectType<Equal<Assignable<ResultPromise<A | B, A>, ResultPromise<A, A>>, false>>(true)
+expectType<Equal<Assignable<ResultPromise<A, A | B>, ResultPromise<A, A>>, false>>(true)

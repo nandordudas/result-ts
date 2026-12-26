@@ -50,7 +50,7 @@ Lifting `JSON.parse` directly picks its last overload. Wrap a typed arrow (`(tex
 // ✅ at the boundary, with a precise tagged error
 const readConfig = Result.wrapAsync(
   (path: string) => readFile(path, 'utf8'),
-  cause => ({ type: 'ConfigUnreadable' as const, cause }),
+  cause => ({ type: 'ConfigUnreadable', cause }),
 )
 
 // ❌ in domain code: return err(...) directly instead of throwing and catching

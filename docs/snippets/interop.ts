@@ -5,7 +5,7 @@ const config = Result.try(() => JSON.parse('{"port": 8080}') as unknown) // Resu
 
 const typed = Result.try(
   () => JSON.parse('{oops') as unknown,
-  thrown => ({ type: 'InvalidJson' as const, message: String(thrown) }),
+  thrown => ({ type: 'InvalidJson', message: String(thrown) }),
 ) // Result<unknown, { type: 'InvalidJson'; message: string }>
 // #endregion try
 
@@ -14,7 +14,7 @@ const body = await Result.fromAsync(
   async () => {
     throw new Error('ECONNRESET')
   },
-  cause => ({ type: 'Network' as const, cause }),
+  cause => ({ type: 'Network', cause }),
 ) // never rejects: Err({ type: 'Network', cause })
 // #endregion fromAsync
 

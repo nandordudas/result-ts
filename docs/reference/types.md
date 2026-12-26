@@ -36,7 +36,7 @@ See [`taggedBy`](/guide/tagged-errors#taggedby) for the matching runtime helpers
 
 ## Inference tips
 
-- `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed.
+- `err` uses a `const` type parameter: `err({ type: 'NotFound' })` keeps `'NotFound'`, no `as const` needed. So do the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`. An inferred array inside such an error is `readonly`; annotate the mapper's return type to get a mutable one.
 - Inside `Result.gen`, the error type is the union of every `yield*`-ed and returned error - no annotation needed.
 - Annotate **exported** functions anyway; the union becomes a reviewable contract.
 - Methods are callable on an un-narrowed `Ok | Err` because both classes declare identical signatures.
