@@ -12,7 +12,7 @@
 
 <<< @/snippets/serialization.ts#receive{2,3}
 
-- `Result.isJSON(x)` checks the **shape** (`ok` plus an own `value` / `error`; inherited properties do not count).
+- `Result.isJSON(x)` checks the **shape** (`ok` plus an own `value` / `error`; inherited properties do not count). A lone `{ ok: true }` or `{ ok: false }` passes too: JSON has no `undefined`, so that is how `ok()` arrives.
 - `Result.fromJSON(x)` rebuilds a real `Ok` / `Err`; it throws `TypeError` on a malformed shape.
 
 ::: warning Validate the payload

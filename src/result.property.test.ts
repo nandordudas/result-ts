@@ -68,6 +68,16 @@ describe('consistency', () => {
     fc.assert(fc.property(result, r => same(fromJSON(r.toJSON()), r)))
   })
 
+  it('JSON text round-trips every JSON payload, and undefined', () => {
+    const payload = fc.option(
+      fc.json().map((text): unknown => JSON.parse(text)),
+      { nil: undefined },
+    )
+    fc.assert(
+      fc.property(fc.oneof(payload.map(ok), payload.map(err)), r => same(fromJSON(JSON.parse(JSON.stringify(r))), r)),
+    )
+  })
+
   it('match picks exactly one branch, unwrapOr agrees with ok', () => {
     fc.assert(
       fc.property(result, value, (r, fallback) => {

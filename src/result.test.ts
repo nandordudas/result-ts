@@ -188,6 +188,12 @@ describe('Result.fromJSON', () => {
     expect(viaClone instanceof Err).toBeTruthy()
     expect(viaClone.unwrapErr()).toBe('boom')
   })
+
+  it('round-trips an undefined payload, which JSON.stringify drops', () => {
+    const viaJson = (r: Result<unknown, unknown>) => Result.fromJSON(JSON.parse(JSON.stringify(r)))
+    expect(viaJson(ok()).toJSON()).toStrictEqual({ ok: true, value: undefined })
+    expect(viaJson(err(undefined)).toJSON()).toStrictEqual({ ok: false, error: undefined })
+  })
 })
 
 describe('Result.try', () => {
@@ -618,9 +624,24 @@ describe('isResultJSON / fromJSON validation', () => {
     expect(Result.isJSON({ ok: false, error: null })).toBe(true)
   })
 
+  it('accepts a lone `ok`: the JSON form of an undefined payload', () => {
+    expect(isResultJSON({ ok: true })).toBe(true)
+    expect(isResultJSON({ ok: false })).toBe(true)
+  })
+
   it('rejects malformed input', () => {
-    for (const bad of [null, 1, 'ok', {}, { ok: true }, { ok: false }, { ok: 'true', value: 1 }, { ok: 1, error: 1 }])
-      expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false)
+    const badShapes = [
+      null,
+      1,
+      'ok',
+      {},
+      { ok: true, data: 1 },
+      { ok: true, error: 1 },
+      { ok: false, value: 1 },
+      { ok: 'true', value: 1 },
+      { ok: 1, error: 1 },
+    ]
+    for (const bad of badShapes) expect(isResultJSON(bad), JSON.stringify(bad)).toBe(false)
   })
 
   it('ignores `value` / `error` inherited from a (polluted) prototype', () => {
@@ -636,7 +657,7 @@ describe('isResultJSON / fromJSON validation', () => {
   })
 
   it('fromJSON throws TypeError on malformed input', () => {
-    expect(() => Result.fromJSON(JSON.parse('{"ok":true}'))).toThrow(TypeError)
+    expect(() => Result.fromJSON(JSON.parse('{"ok":true,"data":1}'))).toThrow(TypeError)
   })
 })
 

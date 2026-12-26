@@ -5,13 +5,14 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 
 const budgets = {
   // 1.4.0: setMessages (+~150 B; +~75 B minified).
-  'dist/result.js': 2_300, // gzip bytes
+  // 1.4.3: isResultJSON accepts a lone `{ ok }`, the JSON form of `ok()` (+~65 B with its comment; +~30 B minified),
+  'dist/result.js': 2_400, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
   // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,
   // `this` forwarding in wrap, a never-throwing default mapper, quoted tags in errors (+~60 B).
   // 1.3.x: ResultPromise.inspect / inspectErr await async callbacks (no unhandled rejection), own `ok` in isResultJSON (+~30 B).
-  // 1.4.0: setMessages, see above.
-  'dist/result.min.js': 1_800,
+  // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above.
+  'dist/result.min.js': 1_850,
 } as const
 
 /** Bytes as kB with two decimals. */

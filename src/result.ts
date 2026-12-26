@@ -379,14 +379,20 @@ export function assertErr<T, E>(
   if (r.isOk()) throw new UnwrapError(message, { cause: r.value })
 }
 
+/** JSON.stringify drops an undefined payload, as in `ok()`: a lone `{ ok }` needs no payload key. */
+const requiredKey = (json: object, key: 'value' | 'error'): string =>
+  key in json || Object.keys(json).length > 1 ? key : 'ok'
+
 /**
  * Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E.
  * Own properties only, so a polluted prototype cannot supply `ok`, `value` or `error`.
+ * A lone `{ ok }` passes too: the JSON form of an undefined payload.
  */
 export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
   if (typeof value !== 'object' || !value) return false
   const { ok } = value as { ok?: unknown }
-  return typeof ok === 'boolean' && ['ok', ok ? 'value' : 'error'].every(key => Object.hasOwn(value, key))
+  const keys = ['ok', requiredKey(value, ok ? 'value' : 'error')]
+  return typeof ok === 'boolean' && keys.every(key => Object.hasOwn(value, key))
 }
 
 // ---------- tagged errors ----------
