@@ -41,6 +41,25 @@ describe('FactorialClient', () => {
     expect(e.type).toBe('WorkerFailed')
   })
 
+  it('worker exits without an error → WorkerClosed for pending calls', async () => {
+    await using client = new FactorialClient(
+      evalWorker(`require("node:worker_threads").parentPort.on("message", () => process.exit(0));`),
+    )
+    expect((await client.factorial(3)).unwrapErr()).toStrictEqual({ type: 'WorkerClosed' })
+  })
+
+  it('a call after a crash or dispose fails at once instead of waiting forever', async () => {
+    const client = new FactorialClient(
+      evalWorker(`require("node:worker_threads").parentPort.on("message", () => { throw new Error("boom"); });`),
+    )
+    await client.factorial(3)
+    expect((await client.factorial(3)).unwrapErr().type).toBe('WorkerFailed')
+
+    const disposed = new FactorialClient(evalWorker(''))
+    await disposed[Symbol.asyncDispose]()
+    expect((await disposed.factorial(3)).unwrapErr()).toStrictEqual({ type: 'WorkerClosed' })
+  })
+
   it('dispose → WorkerClosed for calls still in flight', async () => {
     const client = new FactorialClient(evalWorker(`require("node:worker_threads").parentPort.on("message", () => {});`))
     const pending = client.factorial(3)

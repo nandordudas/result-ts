@@ -19,6 +19,8 @@ export class FactorialClient implements AsyncDisposable {
   readonly #worker: Worker
   readonly #pending = new Map<number, Reply>()
   #nextId = 0
+  /** Why the worker is gone; once set, no reply can arrive any more. */
+  #closed: ClientError | undefined
 
   constructor(worker: Worker) {
     this.#worker = worker
@@ -33,10 +35,13 @@ export class FactorialClient implements AsyncDisposable {
           : err({ type: 'Protocol', received: msg.result }),
       )
     })
-    worker.on('error', cause => this.#failAll({ type: 'WorkerFailed', cause }))
+    worker.on('error', cause => this.#close({ type: 'WorkerFailed', cause }))
+    worker.on('exit', () => this.#close({ type: 'WorkerClosed' })) // also process.exit() in the worker: no 'error' event
   }
 
-  factorial(n: number): AsyncResult<number, ComputeError | ClientError> {
+  /** Computes `n!` in the worker. Fails at once when the worker is already gone. */
+  async factorial(n: number): AsyncResult<number, ComputeError | ClientError> {
+    if (this.#closed) return err(this.#closed)
     // withResolvers: the promise is settled later by the "message" listener, not inside an executor.
     const { promise, resolve } = Promise.withResolvers<Result<number, ComputeError | ClientError>>()
     const id = this.#nextId++
@@ -45,13 +50,15 @@ export class FactorialClient implements AsyncDisposable {
     return promise
   }
 
-  #failAll(error: ClientError): void {
-    for (const reply of this.#pending.values()) reply(err(error))
+  /** Fails every pending call. The first reason wins: a crash emits 'error', then 'exit'. */
+  #close(reason: ClientError): void {
+    this.#closed ??= reason
+    for (const reply of this.#pending.values()) reply(err(this.#closed))
     this.#pending.clear()
   }
 
   async [Symbol.asyncDispose](): Promise<void> {
+    this.#close({ type: 'WorkerClosed' })
     await this.#worker.terminate()
-    this.#failAll({ type: 'WorkerClosed' })
   }
 }
