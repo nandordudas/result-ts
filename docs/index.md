@@ -48,7 +48,7 @@ features:
 
 Throwing code goes through interop helpers, your own functions return `ok` / `err`, and every value ends up handled - or crosses a JSON / worker boundary as a plain object.
 
-<ArchifyDiagram name="result-flow" title="How a value becomes a handled Result" :height="760" />
+<ArchifyDiagram name="result-flow" title="How a value becomes a handled Result" :height="380" />
 
 ## Thirty seconds of code
 
