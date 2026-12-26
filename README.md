@@ -10,7 +10,7 @@
 
 **[Documentation →](https://nandordudas.github.io/result-ts/)** guide, recipes with interactive diagrams, and API reference.
 
-Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
+Typed `Result<T, E>` for TypeScript: a function returns either `Ok` with a value or `Err` with an error. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
 - `Ok` / `Err` classes. Methods work on a `Result` without narrowing, and `if (r.ok)` still narrows.
 - `Result.gen` / `Result.genAsync`: `const x = yield* result` returns the value or exits early with the `Err`, like Rust's `?`.
@@ -29,32 +29,6 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 </picture>
 
 Expected failures travel as typed `Err` values; defects keep throwing. Diagram source: [`docs/diagrams/result-flow.architecture.json`](./docs/diagrams/result-flow.architecture.json) (made with [archify](https://github.com/tt-a1i/archify)).
-
-## Cost vs. benefit
-
-Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple Silicon):
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/costs-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/costs-light.svg">
-  <img alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 125, 255 and 782 ns, Result andThen 130, 206 and 502 ns, Result.gen 406, 490 and 828 ns." src="./docs/public/charts/costs-light.svg" width="720">
-</picture>
-
-| Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
-| ---------------- | ------------- | ------------------ | --------------- |
-| 0 %              | 125 ns        | 130 ns (**+4 %**)  | 406 ns (+224 %) |
-| 10 %             | 255 ns        | 206 ns (**−19 %**) | 490 ns (+92 %)  |
-| 50 %             | 782 ns        | 502 ns (**−36 %**) | 828 ns (+6 %)   |
-
-A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
-
-A bundler keeps only what you import:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
-  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." src="./docs/public/charts/sizes-light.svg" width="720">
-</picture>
 
 ## Install
 
@@ -99,6 +73,32 @@ const message = r.match({
 ```
 
 Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, Kysely, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http), small ones in [everyday examples](https://nandordudas.github.io/result-ts/guide/everyday); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
+
+## Cost vs. benefit
+
+Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple Silicon):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/costs-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/costs-light.svg">
+  <img alt="Time per request at 0, 10 and 50 % invalid requests: throw / catch takes 125, 255 and 782 ns, Result andThen 130, 206 and 502 ns, Result.gen 406, 490 and 828 ns." src="./docs/public/charts/costs-light.svg" width="720">
+</picture>
+
+| Invalid requests | throw / catch | Result `andThen`   | `Result.gen`    |
+| ---------------- | ------------- | ------------------ | --------------- |
+| 0 %              | 125 ns        | 130 ns (**+4 %**)  | 406 ns (+224 %) |
+| 10 %             | 255 ns        | 206 ns (**−19 %**) | 490 ns (+92 %)  |
+| 50 %             | 782 ns        | 502 ns (**−36 %**) | 828 ns (+6 %)   |
+
+A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+
+A bundler keeps only what you import:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
+  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." src="./docs/public/charts/sizes-light.svg" width="720">
+</picture>
 
 ## Agent skill
 

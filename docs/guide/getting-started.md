@@ -30,7 +30,7 @@ Requirements: Node.js ≥ 22 or any ES2022 browser; TypeScript ≥ 5.8 with `str
 
 ## Your first Result
 
-Model the failure as a **tagged error** - a plain object with a literal `type` - and return `ok` or `err`:
+A `Result` is either `ok(value)` or `err(error)`. Make the error a **tagged error**, a plain object whose `type` names what went wrong:
 
 <<< @/snippets/getting-started.ts#parse{8}
 
@@ -44,7 +44,7 @@ The return type is the contract: callers see `ParseError` without reading the bo
 
 ## Without a bundler
 
-`dist/result.min.js` is the `unpkg` / `jsdelivr` entry:
+Import it from a CDN:
 
 ```html
 <script type="module">
