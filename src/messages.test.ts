@@ -1,0 +1,231 @@
+// The texts of the errors this library throws: keys by default, opt-in texts through setMessages,
+// and the /messages entry with the English texts.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { raise, thrownBy } from '../test/throwing.ts'
+import type { Messages } from './messages.ts'
+import * as english from './messages.ts'
+import {
+  assertErr,
+  assertOk,
+  err,
+  fromJSON,
+  gen,
+  genAsync,
+  matchTag,
+  ok,
+  setMessages,
+  tryCatch,
+  UnwrapError,
+} from './result.ts'
+
+afterEach(() => {
+  setMessages({})
+})
+
+const untagged = { type: 'Nope' }
+const malformed = { ok: 'yes' }
+const unprintable: object = Object.create(null)
+
+const errors = {
+  unwrap: { trigger: () => err('x').unwrap(), type: UnwrapError, cause: 'x', text: 'Called unwrap on Err' },
+  unwrapErr: { trigger: () => ok(1).unwrapErr(), type: UnwrapError, cause: 1, text: 'Called unwrapErr on Ok' },
+  assertOk: { trigger: () => assertOk(err('x')), type: UnwrapError, cause: 'x', text: 'Expected Ok, got Err' },
+  assertErr: { trigger: () => assertErr(ok(1)), type: UnwrapError, cause: 1, text: 'Expected Err, got Ok' },
+  matchTag: {
+    trigger: () => matchTag(untagged as never, {}),
+    type: TypeError,
+    cause: untagged,
+    text: 'matchTag: no handler for "Nope"',
+  },
+  fromJSON: {
+    trigger: () => fromJSON(malformed as never),
+    type: TypeError,
+    cause: malformed,
+    text: 'Result.fromJSON: expected { ok: true, value } or { ok: false, error }',
+  },
+  gen: {
+    trigger: () =>
+      gen(function* () {
+        try {
+          return ok(yield* err('x'))
+        } finally {
+          yield* err('again')
+        }
+      }),
+    type: Error,
+    cause: 'x',
+    text: 'Result.gen: the generator yielded again while closing (yield* inside finally?); cleanup did not finish',
+  },
+  nonError: {
+    // Not thrown but returned by tryCatch: thrown here to fit the table.
+    trigger: () => raise(tryCatch(raise(unprintable)).unwrapErr())(),
+    type: Error,
+    cause: unprintable,
+    text: 'Non-Error value thrown',
+  },
+} satisfies Record<
+  keyof Messages,
+  { trigger: () => unknown; type: new (message: string) => Error; cause: unknown; text: string }
+>
+
+const cases = Object.entries(errors).map(([key, row]) => ({ key, ...row }))
+
+describe('the message of an error', () => {
+  it.for(cases)('is the key result-ts:$key while no text is set', ({ key, trigger, type, cause }) => {
+    const error = thrownBy(trigger)
+
+    expect(error.constructor).toBe(type)
+    expect(error.message).toBe(`result-ts:${key}`)
+    expect(error.cause).toBe(cause)
+  })
+
+  it.for(cases)('is the English $key text once the /messages module is set', ({ trigger, type, cause, text }) => {
+    setMessages(english)
+    const error = thrownBy(trigger)
+
+    expect(error.constructor).toBe(type)
+    expect(error.message).toBe(text)
+    expect(error.cause).toBe(cause)
+  })
+
+  it('uses the gen key and text for genAsync too', async () => {
+    const run = () =>
+      genAsync(async function* () {
+        try {
+          return ok(yield* err('x'))
+        } finally {
+          yield* err('again')
+        }
+      })
+
+    await expect(run()).rejects.toThrow(new Error('result-ts:gen', { cause: 'x' }))
+    setMessages(english)
+    await expect(run()).rejects.toThrow(new Error(errors.gen.text, { cause: 'x' }))
+  })
+
+  it.each([
+    { call: 'expect', run: () => err('x').expect('mine'), message: 'mine', cause: 'x' },
+    { call: 'assertOk', run: () => assertOk(err('x'), 'mine'), message: 'mine', cause: 'x' },
+    { call: 'assertErr', run: () => assertErr(ok(1), 'mine'), message: 'mine', cause: 1 },
+    { call: 'assertOk, even an empty one', run: () => assertOk(err('x'), ''), message: '', cause: 'x' },
+    { call: 'assertErr, even an empty one', run: () => assertErr(ok(1), ''), message: '', cause: 1 },
+  ])('is the one given to $call, when texts are set too', ({ run, message, cause }) => {
+    setMessages(english)
+    const error = thrownBy(run)
+
+    expect(error).toBeInstanceOf(UnwrapError)
+    expect(error.message).toBe(message)
+    expect(error.cause).toBe(cause)
+  })
+})
+
+describe('setMessages', () => {
+  it('replaces the whole set on each call, and a key left out shows its key', () => {
+    setMessages({ unwrap: 'first' })
+    setMessages({ unwrapErr: 'second' })
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('result-ts:unwrap')
+    expect(thrownBy(errors.unwrapErr.trigger).message).toBe('second')
+  })
+
+  it('goes back to the keys when given an empty object', () => {
+    setMessages(english)
+    setMessages({})
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('result-ts:unwrap')
+  })
+
+  it('copies the texts, so later changes to the object have no effect', () => {
+    const texts = { unwrap: 'first' }
+    setMessages(texts)
+    texts.unwrap = 'second'
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('first')
+  })
+
+  it('calls a text function when the error is thrown and not before, so the language can change', () => {
+    let language = 'en'
+    const text = vi.fn(() => `failed (${language})`)
+    setMessages({ unwrap: text })
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('failed (en)')
+    language = 'hu'
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('failed (hu)')
+    expect(text).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    { name: 'unwrap on an Ok', run: () => ok(1).unwrap() },
+    { name: 'unwrapErr on an Err', run: () => err('x').unwrapErr() },
+    { name: 'a passing assertOk', run: () => assertOk(ok(1)) },
+    { name: 'a passing assertErr', run: () => assertErr(err('x')) },
+    { name: 'matchTag with a handler', run: () => matchTag({ type: 'A' as const }, { A: () => 1 }) },
+    { name: 'fromJSON of a well-formed input', run: () => fromJSON({ ok: true, value: 1 }) },
+    {
+      name: 'gen stopped by an Err',
+      run: () =>
+        gen(function* () {
+          return ok(yield* err('x'))
+        }),
+    },
+    {
+      name: 'genAsync stopped by an Err',
+      run: () =>
+        genAsync(async function* () {
+          return ok(yield* err('x'))
+        }),
+    },
+    { name: 'tryCatch of a thrown string', run: () => tryCatch(raise('x')) },
+    { name: 'setMessages', run: () => undefined },
+  ])('calls no text function when nothing needs a text: $name', async ({ run }) => {
+    const text = vi.fn((): string => {
+      throw new Error('a text was asked for')
+    })
+    const texts = Object.fromEntries(Object.keys(errors).map(key => [key, text])) as unknown as Messages
+    setMessages(texts)
+
+    await Promise.resolve(run())
+
+    expect(text).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { name: 'an empty string', text: '' },
+    { name: 'a function returning an empty string', text: () => '' },
+    { name: 'a function returning undefined', text: () => undefined as unknown as string },
+  ])('shows the key for $name', ({ text }) => {
+    setMessages({ unwrap: text })
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('result-ts:unwrap')
+  })
+})
+
+describe('the matchTag text', () => {
+  const unhandled = (tag: PropertyKey) => () => matchTag({ type: tag } as never, {})
+
+  it.each([
+    { name: 'a plain tag', tag: 'Nope', quoted: '"Nope"' },
+    { name: 'a newline, which cannot forge a log line', tag: 'a\nERROR b', quoted: String.raw`"a\nERROR b"` },
+    { name: 'a quote', tag: 'say "hi"', quoted: String.raw`"say \"hi\""` },
+    { name: 'a symbol', tag: Symbol('s'), quoted: '"Symbol(s)"' },
+  ])('passes a function the quoted and escaped tag: $name', ({ tag, quoted }) => {
+    const text = vi.fn((received: string) => `unhandled ${received}`)
+    setMessages({ matchTag: text })
+
+    expect(thrownBy(unhandled(tag)).message).toBe(`unhandled ${quoted}`)
+    expect(text).toHaveBeenCalledExactlyOnceWith(quoted)
+  })
+
+  it('puts the quoted tag, as it is, in place of every {tag} in a string', () => {
+    setMessages({ matchTag: '{tag} is unhandled: {tag}' })
+
+    expect(thrownBy(unhandled('$&\n')).message).toBe(String.raw`"$&\n" is unhandled: "$&\n"`)
+  })
+
+  it('is the only one where {tag} means something: any other text shows it as it is', () => {
+    setMessages({ unwrap: 'no {tag} here' })
+
+    expect(thrownBy(errors.unwrap.trigger).message).toBe('no {tag} here')
+  })
+})

@@ -22,6 +22,12 @@ export default defineConfig({
   ],
   test: {
     include: ['src/**/*.test.ts', 'examples/**/*.test.{ts,tsx}', 'test/**/*.test.ts', 'docs/snippets/*.test.ts'],
+    // A test that asserts nothing passes for the wrong reason.
+    expect: { requireAssertions: true },
+    // Shuffled, so no test can rely on what an earlier one left behind. A failing run prints its seed.
+    sequence: { shuffle: true },
+    restoreMocks: true,
+    unstubGlobals: true,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

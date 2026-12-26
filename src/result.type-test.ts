@@ -1,232 +1,75 @@
-// Compile-time checks only (run by `tsc`, never executed).
-import type { AsyncResult, ByTag, Err, ErrOf, Ok, OkOf, TagOf } from './result.ts'
+// What the public types infer and reject, in the order of docs/reference/api.md. Checked by `tsc`, never executed;
+// test/consumer.test.ts compiles this file against the published declarations too.
+
+import * as english from './messages.ts'
+import type { AnyResult, AsyncResult, ByTag, ErrOf, Messages, OkOf, ResultJSON, TaggedBy, TagOf } from './result.ts'
 import {
+  all,
   assertErr,
   assertOk,
   err,
-  Err as ErrClass,
+  Err,
+  fromAsync,
+  fromJSON,
+  gen,
+  genAsync,
+  isResult,
+  isResultJSON,
   isTagged,
+  matchTag,
   ok,
-  Ok as OkClass,
+  Ok,
   Result,
   ResultPromise,
+  setMessages,
   taggedBy,
+  tryCatch,
+  UnwrapError,
+  wrap,
+  wrapAsync,
 } from './result.ts'
 
 type Equal<A, B> = (<X>() => X extends A ? 1 : 2) extends <X>() => X extends B ? 1 : 2 ? true : false
+type Assignable<From, To> = [From] extends [To] ? true : false
 const expectType = <T extends true>(_: T) => {}
+
+type DomainError = { type: 'NotFound'; id: string } | { type: 'Conflict'; version: number }
+type NotFound = Extract<DomainError, { type: 'NotFound' }>
+type Conflict = Extract<DomainError, { type: 'Conflict' }>
+// one member with two tags, one with a single tag
+type HttpError = { type: 'Network' | 'Timeout'; url: string } | { type: 'Status'; status: number }
+type UrlError = Extract<HttpError, { url: string }>
+type KindError = { kind: 'Timeout'; ms: number } | { kind: 'Offline' }
+type A = { readonly type: 'A' }
+type B = { readonly type: 'B' }
 
 declare const num: Result<number, 'nan'>
 declare const str: Result<string, 'empty'>
-
-// `Result` is both a type and a value
-expectType<Equal<typeof num, Ok<number, 'nan'> | Err<number, 'nan'>>>(true)
-expectType<Equal<ReturnType<typeof Result.ok<number>>, Result<number, never>>>(true)
-
-// narrowing
-if (num.ok) expectType<Equal<typeof num.value, number>>(true)
-else expectType<Equal<typeof num.error, 'nan'>>(true)
-if (num.isErr()) expectType<Equal<typeof num.error, 'nan'>>(true)
-
-// error types accumulate through andThen, are replaced by mapErr/orElse
-const chained = num.andThen((n): Result<string, 'empty'> => (n > 0 ? ok(String(n)) : err('empty')))
-expectType<Equal<typeof chained, Result<string, 'nan' | 'empty'>>>(true)
-expectType<Equal<ReturnType<typeof num.mapErr<Error>>, Result<number>>>(true)
-expectType<Equal<ReturnType<typeof num.orElse<string, never>>, Result<number | string, never>>>(true)
-
-// ok() without a value is Result<void>
-const unit = ok()
-expectType<Equal<typeof unit, Result<void, never>>>(true)
-
-// all: tuple input keeps per-position types; errors are unioned
-const tuple = Result.all([num, str])
-expectType<Equal<typeof tuple, Result<[number, string], 'nan' | 'empty'>>>(true)
-
-// gen infers the union of every yielded and returned error
-const g = Result.gen(function* () {
-  const n = yield* num
-  const s = yield* str
-  return n > 0 ? ok(`${s}${n}`) : err('negative')
-})
-expectType<Equal<typeof g, Result<string, 'nan' | 'empty' | 'negative'>>>(true)
-
-// err keeps literal types (no `as const` needed)
-const notFound = err({ type: 'NotFound', id: 1 })
-expectType<Equal<typeof notFound, Result<never, { readonly type: 'NotFound'; readonly id: 1 }>>>(true)
-
-// genAsync returns a promise of the same shape
-declare const fetchNum: () => AsyncResult<number, 'timeout'>
-const ga = Result.genAsync(async function* () {
-  const n = yield* await fetchNum()
-  return ok(n)
-})
-expectType<Equal<typeof ga, AsyncResult<number, 'timeout'>>>(true)
-
-// unwrap on a known Err is `never`
-declare const e: Err<number, string>
-expectType<Equal<ReturnType<typeof e.unwrap>, never>>(true)
-
-// @ts-expect-error: value is not accessible before narrowing
-num.value
-
-// ---------- higher-order type utilities ----------
-
-type DomainError = { type: 'NotFound'; id: string } | { type: 'Conflict'; version: number }
-declare const dr: Result<number, DomainError>
-
-// OkOf / ErrOf see through functions and promises
-declare function service(id: string): AsyncResult<{ id: string }, DomainError>
-expectType<Equal<OkOf<typeof service>, { id: string }>>(true)
-expectType<Equal<ErrOf<typeof service>, DomainError>>(true)
-expectType<Equal<ErrOf<ReturnType<typeof service>>, DomainError>>(true)
-
-// TagOf / ByTag
-expectType<Equal<TagOf<DomainError>, 'NotFound' | 'Conflict'>>(true)
-expectType<Equal<ByTag<DomainError, 'Conflict'>, { type: 'Conflict'; version: number }>>(true)
-expectType<Equal<TagOf<Error>, never>>(true)
-
-// catchTag removes the handled tag from the error union
-const recovered = dr.catchTag('NotFound', () => ok(0))
-expectType<Equal<typeof recovered, Result<number, { type: 'Conflict'; version: number }>>>(true)
-// @ts-expect-error: unknown tag
-dr.catchTag('Nope', () => ok(0))
-
-// matchTag is exhaustive and returns the union of handler results
-declare const de: DomainError
-const described = Result.matchTag(de, { NotFound: e => e.id, Conflict: e => e.version })
-expectType<Equal<typeof described, string | number>>(true)
-// @ts-expect-error: missing Conflict handler
-Result.matchTag(de, { NotFound: e => e.id })
-
-// wrap keeps parameters
-const div = Result.wrap((a: number, b: number) => a / b)
-expectType<Equal<typeof div, (a: number, b: number) => Result<number>>>(true)
-const load = Result.wrapAsync(async (id: string) => ({ id }))
-expectType<Equal<typeof load, (id: string) => AsyncResult<{ id: string }>>>(true)
-
-// all over a record keeps keys
-const rec = Result.all({ n: num, s: str })
-expectType<Equal<typeof rec, Result<{ n: number; s: string }, 'nan' | 'empty'>>>(true)
-
-// ---------- assertions & guards ----------
-
-declare const a1: Result<number, string>
-assertOk(a1)
-expectType<Equal<typeof a1.value, number>>(true)
-
-declare const a2: Result<number, string>
-assertErr(a2)
-expectType<Equal<typeof a2.error, string>>(true)
-
-// instanceof keeps the type arguments
-declare const a3: Result<number, string>
-if (a3 instanceof OkClass) expectType<Equal<typeof a3, Ok<number, string>>>(true)
-if (a3 instanceof ErrClass) expectType<Equal<typeof a3, Err<number, string>>>(true)
-
-// isTagged narrows a tagged union
-if (isTagged(de, 'Conflict')) expectType<Equal<typeof de, { type: 'Conflict'; version: number }>>(true)
-// @ts-expect-error: unknown tag
-isTagged(de, 'Nope')
-
-// one member may carry several tags: the handler gets that member, with the tag narrowed
-type HttpError = { type: 'Network' | 'Timeout'; url: string } | { type: 'Status'; status: number }
-declare const he: HttpError
-const httpText = Result.matchTag(he, { Network: e => e.url, Timeout: e => e.type, Status: e => e.status })
-expectType<Equal<typeof httpText, string | number>>(true)
-declare const hr: Result<number, HttpError>
-hr.catchTag('Network', e => ok(e.url.length))
-if (Result.isTagged(he, 'Timeout')) expectType<Equal<typeof he.type, 'Timeout'>>(true)
-expectType<Equal<ByTag<HttpError, 'Status'>, { type: 'Status'; status: number }>>(true)
-
-// @ts-expect-error: a Result is iterable, but `all` takes a collection: all([r]), not all(r)
-Result.all(num)
-
-// ---------- taggedBy: another discriminant key ----------
-
-type KindError = { kind: 'Timeout'; ms: number } | { kind: 'Offline' }
-declare const ke: KindError
-const byKind = taggedBy('kind')
-expectType<Equal<TagOf<KindError, 'kind'>, 'Timeout' | 'Offline'>>(true)
-if (byKind.isTagged(ke, 'Timeout')) expectType<Equal<typeof ke, { kind: 'Timeout'; ms: number }>>(true)
-const kindText = byKind.matchTag(ke, { Timeout: e => e.ms, Offline: () => 'offline' })
-expectType<Equal<typeof kindText, number | string>>(true)
-// @ts-expect-error: missing Offline handler
-byKind.matchTag(ke, { Timeout: e => e.ms })
-declare const kr: Result<string, KindError>
-const kindRecovered = byKind.catchTag(kr, 'Offline', () => ok(0))
-expectType<Equal<typeof kindRecovered, Result<string | number, { kind: 'Timeout'; ms: number }>>>(true)
-// @ts-expect-error: unknown tag
-byKind.catchTag(kr, 'Nope', () => ok(0))
-
-// ---------- ResultPromise ----------
-
-declare const rp: ResultPromise<number, DomainError>
-// assignable where an AsyncResult is expected
-const asAsync: AsyncResult<number, DomainError> = rp
-void asAsync
-expectType<Equal<Awaited<typeof rp>, Result<number, DomainError>>>(true)
-expectType<Equal<typeof ResultPromise.from<typeof num>, (source: typeof num) => ResultPromise<number, 'nan'>>>(true)
-const rpMapped = rp.map(async n => String(n))
-expectType<Equal<typeof rpMapped, ResultPromise<string, DomainError>>>(true)
-const rpChained = rp.andThen(async n => (n > 0 ? ok(n) : err({ type: 'Negative' })))
-expectType<Equal<typeof rpChained, ResultPromise<number, DomainError | { readonly type: 'Negative' }>>>(true)
-// a step may return a Result or a promise of one: both sides are unioned
-const rpMixed = rp.andThen(n => (n > 0 ? ok(String(n)) : Promise.resolve(err('neg'))))
-expectType<Equal<typeof rpMixed, ResultPromise<string, DomainError | 'neg'>>>(true)
-const rpRecovered = rp.catchTag('NotFound', () => ok('none'))
-expectType<Equal<typeof rpRecovered, ResultPromise<number | string, { type: 'Conflict'; version: number }>>>(true)
-// an async fallback is awaited, so its Promise does not show up in the value type
-const rpFallback = rp.unwrapOrElse(async () => 'none')
-expectType<Equal<typeof rpFallback, Promise<number | string>>>(true)
-const rpFallbackValue = rp.unwrapOr(Promise.resolve('none'))
-expectType<Equal<typeof rpFallbackValue, Promise<number | string>>>(true)
-const rpMatched = rp.match({ ok: n => n, err: e => e.type })
-expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
-// @ts-expect-error: unknown tag
-void rp.catchTag('Nope', () => ok(0))
-
-// ---------- error mappers keep literal types (`const E` / `const F`) ----------
-
-type A = { readonly type: 'A' }
-type B = { readonly type: 'B' }
-const mapped = num.mapErr(() => ({ type: 'A' }))
-expectType<Equal<typeof mapped, Result<number, A>>>(true)
-const branched = num.mapErr(e => (e === 'nan' ? { type: 'A' } : { type: 'B' }))
-expectType<Equal<TagOf<ErrOf<typeof branched>>, 'A' | 'B'>>(true)
+declare const failed: Result<number, DomainError>
+declare const onlyOk: Ok<number, 'nan'>
 declare const onlyErr: Err<number, 'nan'>
-const errMapped = onlyErr.mapErr(() => ({ type: 'A' }))
-expectType<Equal<typeof errMapped, Result<number, A>>>(true)
-const rpMappedErr = rp.mapErr(async () => ({ type: 'A' }))
-expectType<Equal<typeof rpMappedErr, ResultPromise<number, A>>>(true)
-const tried = Result.try(
-  () => 1,
-  () => ({ type: 'A' }),
-)
-expectType<Equal<typeof tried, Result<number, A>>>(true)
-const awaited = Result.fromAsync(
-  async () => 1,
-  () => ({ type: 'A' }),
-)
-expectType<Equal<typeof awaited, AsyncResult<number, A>>>(true)
-const wrapped = Result.wrap(
-  (n: number) => n,
-  () => ({ type: 'A' }),
-)
-expectType<Equal<typeof wrapped, (n: number) => Result<number, A>>>(true)
-const wrappedAsync = Result.wrapAsync(
-  async (n: number) => n,
-  () => ({ type: 'A' }),
-)
-expectType<Equal<typeof wrappedAsync, (n: number) => AsyncResult<number, A>>>(true)
+declare const domain: DomainError
+declare const http: HttpError
+declare const kindError: KindError
+declare const unknownValue: unknown
+declare const thenable: PromiseLike<number>
+// `await` flattens nested promises, so the types must too
+declare const nested: () => Promise<Promise<number>>
+declare const zero: () => 0
 
-// a declared mutable error type still accepts an inline mapper
-type Mutable = { type: 'A'; ids: string[] }
-const toMutable: Result<number, Mutable> = num.mapErr(e => ({ type: 'A', ids: [e] }))
-expectType<Equal<typeof toMutable, Result<number, Mutable>>>(true)
+// ---------- Result, AsyncResult, AnyResult ----------
 
-// ---------- variance: covariant in T and E, inferred without `out` ----------
+expectType<Equal<typeof num, Ok<number, 'nan'> | Err<number, 'nan'>>>(true)
+expectType<Equal<Result<number>, Result<number, Error>>>(true)
+expectType<Equal<AsyncResult<number>, Promise<Result<number, Error>>>>(true)
+expectType<Equal<AsyncResult<number, 'nan'>, Promise<Result<number, 'nan'>>>>(true)
+expectType<Equal<ResultPromise<number>, ResultPromise<number, Error>>>(true)
+expectType<Equal<Ok<number>, Ok<number, never>>>(true)
+expectType<Equal<AnyResult, Result<unknown, unknown>>>(true)
+expectType<Assignable<typeof num, AnyResult>>(true)
+expectType<Equal<Assignable<{ ok: true; value: number }, AnyResult>, false>>(true)
 
-type Assignable<From, To> = [From] extends [To] ? true : false
+// covariant in the value and the error
 expectType<Assignable<Ok<A, A>, Ok<A | B, A | B>>>(true)
 expectType<Assignable<Err<A, A>, Err<A | B, A | B>>>(true)
 expectType<Assignable<ResultPromise<A, A>, ResultPromise<A | B, A | B>>>(true)
@@ -235,16 +78,598 @@ expectType<Equal<Assignable<Err<A, A | B>, Err<A, A>>, false>>(true)
 expectType<Equal<Assignable<ResultPromise<A | B, A>, ResultPromise<A, A>>, false>>(true)
 expectType<Equal<Assignable<ResultPromise<A, A | B>, ResultPromise<A, A>>, false>>(true)
 
-// ---------- setMessages ----------
+// ---------- the Result namespace: every member is the standalone export ----------
 
-Result.setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag.toUpperCase()}` })
+expectType<Equal<typeof Result.ok, typeof ok>>(true)
+expectType<Equal<typeof Result.err, typeof err>>(true)
+expectType<Equal<typeof Result.is, typeof isResult>>(true)
+expectType<Equal<typeof Result.isJSON, typeof isResultJSON>>(true)
+expectType<Equal<typeof Result.fromJSON, typeof fromJSON>>(true)
+expectType<Equal<typeof Result.isTagged, typeof isTagged>>(true)
+expectType<Equal<typeof Result.try, typeof tryCatch>>(true)
+expectType<Equal<typeof Result.fromAsync, typeof fromAsync>>(true)
+expectType<Equal<typeof Result.wrap, typeof wrap>>(true)
+expectType<Equal<typeof Result.wrapAsync, typeof wrapAsync>>(true)
+expectType<Equal<typeof Result.all, typeof all>>(true)
+expectType<Equal<typeof Result.matchTag, typeof matchTag>>(true)
+expectType<Equal<typeof Result.gen, typeof gen>>(true)
+expectType<Equal<typeof Result.genAsync, typeof genAsync>>(true)
+expectType<Equal<typeof Result.setMessages, typeof setMessages>>(true)
+// @ts-expect-error: the namespace is read-only
+Result.ok = ok
+
+// ---------- ok, err, the classes ----------
+
+const unit = ok()
+expectType<Equal<typeof unit, Result<void, never>>>(true)
+const unitOrNan = ok<'nan'>()
+expectType<Equal<typeof unitOrNan, Result<void, 'nan'>>>(true)
+const one = ok(1)
+expectType<Equal<typeof one, Result<number, never>>>(true)
+const typedOk = ok<number, 'nan'>(1)
+expectType<Equal<typeof typedOk, Result<number, 'nan'>>>(true)
+// err keeps literal types without `as const`
+const notFound = err({ type: 'NotFound', id: 1 })
+expectType<Equal<typeof notFound, Result<never, { readonly type: 'NotFound'; readonly id: 1 }>>>(true)
+const typedErr = err<'nan', number>('nan')
+expectType<Equal<typeof typedErr, Result<number, 'nan'>>>(true)
+
+const constructedOk = new Ok(1)
+expectType<Equal<typeof constructedOk, Ok<number, never>>>(true)
+const constructedErr = new Err('nan')
+expectType<Equal<typeof constructedErr, Err<unknown, string>>>(true)
+
+// ---------- narrowing: ok, isOk, isErr, instanceof ----------
+
+if (num.ok) expectType<Equal<typeof num, Ok<number, 'nan'>>>(true)
+else expectType<Equal<typeof num, Err<number, 'nan'>>>(true)
+if (num.isOk()) expectType<Equal<typeof num, Ok<number, 'nan'>>>(true)
+else expectType<Equal<typeof num, Err<number, 'nan'>>>(true)
+if (num.isErr()) expectType<Equal<typeof num, Err<number, 'nan'>>>(true)
+else expectType<Equal<typeof num, Ok<number, 'nan'>>>(true)
+if (num instanceof Ok) expectType<Equal<typeof num, Ok<number, 'nan'>>>(true)
+if (num instanceof Err) expectType<Equal<typeof num, Err<number, 'nan'>>>(true)
+if (unknownValue instanceof Ok) expectType<Equal<typeof unknownValue, Ok<unknown, unknown>>>(true)
+if (unknownValue instanceof Err) expectType<Equal<typeof unknownValue, Err<unknown, unknown>>>(true)
+
+expectType<Equal<typeof onlyOk.value, number>>(true)
+expectType<Equal<typeof onlyErr.error, 'nan'>>(true)
+// @ts-expect-error: value is not accessible before narrowing
+num.value
+// @ts-expect-error: error is not accessible before narrowing
+num.error
+// @ts-expect-error: the discriminant of an Ok is read-only
+onlyOk.ok = true
+// @ts-expect-error: the value is read-only
+onlyOk.value = 2
+// @ts-expect-error: the discriminant of an Err is read-only
+onlyErr.ok = false
+// @ts-expect-error: the error is read-only
+onlyErr.error = 'nan'
+
+// ---------- methods: Ok and Err share every signature ----------
+
+// identical signatures are what makes a method callable on the un-narrowed union
+type Shared<K extends keyof Ok<number, DomainError> & keyof Err<number, DomainError>> = Equal<
+  Ok<number, DomainError>[K],
+  Err<number, DomainError>[K]
+>
+expectType<Shared<'isOk'>>(true)
+expectType<Shared<'isErr'>>(true)
+expectType<Shared<'map'>>(true)
+expectType<Shared<'mapErr'>>(true)
+expectType<Shared<'andThen'>>(true)
+expectType<Shared<'orElse'>>(true)
+expectType<Shared<'catchTag'>>(true)
+expectType<Shared<'match'>>(true)
+expectType<Shared<'unwrapOr'>>(true)
+expectType<Shared<'unwrapOrElse'>>(true)
+expectType<Shared<'toJSON'>>(true)
+// iterating is what `yield*` does in `gen`: it yields the error and returns the value
+type OkIterator = ReturnType<(typeof onlyOk)[typeof Symbol.iterator]>
+expectType<Equal<OkIterator, Generator<Err<never, 'nan'>, number>>>(true)
+type ErrIterator = ReturnType<(typeof onlyErr)[typeof Symbol.iterator]>
+expectType<Equal<ErrIterator, Generator<Err<never, 'nan'>, never>>>(true)
+
+// ---------- map, mapErr, andThen, orElse ----------
+
+const sameValue = num.map(n => n)
+expectType<Equal<typeof sameValue, Result<number, 'nan'>>>(true)
+const text = num.map(String)
+expectType<Equal<typeof text, Result<string, 'nan'>>>(true)
+// unlike an error, a mapped value or a fallback is widened as usual, so it stays mutable
+const listed = num.map(() => ['a'])
+expectType<Equal<typeof listed, Result<string[], 'nan'>>>(true)
+const orList = num.unwrapOr(['none'])
+expectType<Equal<typeof orList, number | string[]>>(true)
+
+const sameError = num.mapErr(e => e)
+expectType<Equal<typeof sameError, Result<number, 'nan'>>>(true)
+// error mappers keep literal types
+const mapped = num.mapErr(() => ({ type: 'A' }))
+expectType<Equal<typeof mapped, Result<number, A>>>(true)
+// checked on Err too: `Shared` does not see a lost `const`, and the union call above takes the signature of Ok
+const errMapped = onlyErr.mapErr(() => ({ type: 'A' }))
+expectType<Equal<typeof errMapped, Result<number, A>>>(true)
+const branched = num.mapErr(e => (e === 'nan' ? { type: 'A' } : { type: 'B' }))
+expectType<Equal<TagOf<ErrOf<typeof branched>>, 'A' | 'B'>>(true)
+// a declared mutable error type still accepts an inline mapper
+type Mutable = { type: 'A'; ids: string[] }
+const toMutable = (): Result<number, Mutable> => num.mapErr(e => ({ type: 'A', ids: [e] }))
+void toMutable()
+
+const chained = num.andThen(n => (n > 0 ? str : err('negative')))
+expectType<Equal<typeof chained, Result<string, 'nan' | 'empty' | 'negative'>>>(true)
+// @ts-expect-error: the step must return a Result
+num.andThen(n => n)
+
+const recovered = num.orElse(e => (e === 'nan' ? str : err('other')))
+expectType<Equal<typeof recovered, Result<number | string, 'empty' | 'other'>>>(true)
+// @ts-expect-error: the fallback must return a Result
+num.orElse(() => 0)
+
+// ---------- catchTag ----------
+
+const caughtOne = failed.catchTag('NotFound', e => ok(e.id))
+expectType<Equal<typeof caughtOne, Result<number | string, Conflict>>>(true)
+const caughtInto = failed.catchTag('Conflict', () => str)
+expectType<Equal<typeof caughtInto, Result<number | string, NotFound | 'empty'>>>(true)
+// @ts-expect-error: unknown tag
+failed.catchTag('Nope', () => ok(0))
+// @ts-expect-error: an untagged error has no tag to catch
+num.catchTag('nan', () => ok(0))
+// @ts-expect-error: the handler must return a Result
+failed.catchTag('NotFound', e => e.id)
+
+// ---------- inspect, inspectErr, match ----------
+
+num.inspect(n => expectType<Equal<typeof n, number>>(true))
+num.inspectErr(e => expectType<Equal<typeof e, 'nan'>>(true))
+const inspected = num.inspect(() => {}).inspectErr(() => {})
+expectType<Equal<typeof inspected, Result<number, 'nan'>>>(true)
+const inspectedOk = onlyOk.inspect(() => {}).inspectErr(() => {})
+expectType<Equal<typeof inspectedOk, Ok<number, 'nan'>>>(true)
+const inspectedErr = onlyErr.inspect(() => {}).inspectErr(() => {})
+expectType<Equal<typeof inspectedErr, Err<number, 'nan'>>>(true)
+
+const matched = num.match({ ok: n => n, err: e => e })
+expectType<Equal<typeof matched, number | 'nan'>>(true)
+// @ts-expect-error: both cases must be handled
+num.match({ ok: n => n })
+
+// ---------- unwrap, expect, unwrapErr, unwrapOr, unwrapOrElse ----------
+
+expectType<Equal<ReturnType<typeof num.unwrap>, number>>(true)
+expectType<Equal<ReturnType<typeof onlyOk.unwrap>, number>>(true)
+expectType<Equal<ReturnType<typeof onlyErr.unwrap>, never>>(true)
+expectType<Equal<ReturnType<typeof num.expect>, number>>(true)
+expectType<Equal<ReturnType<typeof onlyOk.expect>, number>>(true)
+expectType<Equal<ReturnType<typeof onlyErr.expect>, never>>(true)
+expectType<Equal<ReturnType<typeof num.unwrapErr>, 'nan'>>(true)
+expectType<Equal<ReturnType<typeof onlyOk.unwrapErr>, never>>(true)
+expectType<Equal<ReturnType<typeof onlyErr.unwrapErr>, 'nan'>>(true)
+// @ts-expect-error: expect needs a message
+num.expect()
+
+const orNone = num.unwrapOr(null)
+expectType<Equal<typeof orNone, number | null>>(true)
+const orError = num.unwrapOrElse(e => e)
+expectType<Equal<typeof orError, number | 'nan'>>(true)
+
+// ---------- toJSON, ResultJSON, isResultJSON, fromJSON ----------
+
+expectType<
+  Equal<
+    ResultJSON<number, 'nan'>,
+    { readonly ok: true; readonly value: number } | { readonly ok: false; readonly error: 'nan' }
+  >
+>(true)
+const json = num.toJSON()
+expectType<Equal<typeof json, ResultJSON<number, 'nan'>>>(true)
+const revived = fromJSON(json)
+expectType<Equal<typeof revived, Result<number, 'nan'>>>(true)
+// @ts-expect-error: unchecked input must pass isResultJSON first
+fromJSON(unknownValue)
+// @ts-expect-error: a plain success needs its value
+fromJSON({ ok: true })
+if (isResultJSON(unknownValue)) expectType<Equal<typeof unknownValue, ResultJSON<unknown, unknown>>>(true)
+
+// ---------- is, assertOk, assertErr, UnwrapError ----------
+
+if (isResult(unknownValue)) expectType<Equal<typeof unknownValue, AnyResult>>(true)
+
+// the message is optional
+declare const unlabelled: Result<number, 'nan'>
+assertOk(unlabelled)
+declare const toBeOk: Result<number, 'nan'>
+assertOk(toBeOk, 'checked above')
+expectType<Equal<typeof toBeOk, Ok<number, 'nan'>>>(true)
+declare const toBeErr: Result<number, 'nan'>
+assertErr(toBeErr)
+expectType<Equal<typeof toBeErr, Err<number, 'nan'>>>(true)
+declare const notOk: ResultJSON<number, 'nan'>
+// @ts-expect-error: a plain object is not a Result
+assertOk(notOk)
+declare const notErr: ResultJSON<number, 'nan'>
+// @ts-expect-error: a plain object is not a Result
+assertErr(notErr)
+
+expectType<Assignable<UnwrapError, Error>>(true)
+
+// ---------- try, wrap ----------
+
+const tried = tryCatch(() => 1)
+expectType<Equal<typeof tried, Result<number>>>(true)
+const triedMapped = tryCatch(
+  () => 1,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof triedMapped, Result<number, A>>>(true)
+tryCatch(
+  () => 1,
+  // @ts-expect-error: a thrown value is unknown, not an Error
+  (e: Error) => e,
+)
+
+const div = wrap((a: number, b: number) => a / b)
+expectType<Equal<typeof div, (a: number, b: number) => Result<number>>>(true)
+const divMapped = wrap(
+  (n: number) => n,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof divMapped, (n: number) => Result<number, A>>>(true)
+// a generic function stays generic
+const identity = wrap(<T>(value: T) => value)
+const identical = identity('a' as const)
+expectType<Equal<typeof identical, Result<'a'>>>(true)
+// @ts-expect-error: the parameters are those of the wrapped function
+div(1)
+// a readonly rest parameter is kept too
+declare const count: (...args: readonly string[]) => number
+const counted = wrap(count)
+expectType<Equal<typeof counted, (...args: readonly string[]) => Result<number>>>(true)
+const countedMapped = wrap(count, zero)
+expectType<Equal<typeof countedMapped, (...args: readonly string[]) => Result<number, 0>>>(true)
+
+// ---------- fromAsync, wrapAsync ----------
+
+const fromPromise = fromAsync(async () => 1)
+expectType<Equal<typeof fromPromise, AsyncResult<number>>>(true)
+const fromValue = fromAsync(() => 1)
+expectType<Equal<typeof fromValue, AsyncResult<number>>>(true)
+const fromThenable = fromAsync(() => thenable)
+expectType<Equal<typeof fromThenable, AsyncResult<number>>>(true)
+const fromNested = fromAsync(nested)
+expectType<Equal<typeof fromNested, AsyncResult<number>>>(true)
+const fromTyped = fromAsync<number>(() => thenable)
+expectType<Equal<typeof fromTyped, AsyncResult<number>>>(true)
+const fromMapped = fromAsync(nested, () => ({ type: 'A' }))
+expectType<Equal<typeof fromMapped, AsyncResult<number, A>>>(true)
+const fromTypedMapped = fromAsync<number, 'nan'>(
+  () => thenable,
+  () => 'nan',
+)
+expectType<Equal<typeof fromTypedMapped, AsyncResult<number, 'nan'>>>(true)
+// @ts-expect-error: takes a function, not a promise
+void fromAsync(thenable)
+// @ts-expect-error: not the promised type
+void fromAsync<string>(() => thenable)
+// @ts-expect-error: not the promised type
+void fromAsync<string, 0>(() => thenable, zero)
+
+const load = wrapAsync(async (id: string) => id)
+expectType<Equal<typeof load, (id: string) => AsyncResult<string>>>(true)
+const loadValue = wrapAsync((id: string) => id)
+expectType<Equal<typeof loadValue, (id: string) => AsyncResult<string>>>(true)
+const loadValueMapped = wrapAsync(
+  (id: string) => id,
+  () => ({ type: 'A' }),
+)
+expectType<Equal<typeof loadValueMapped, (id: string) => AsyncResult<string, A>>>(true)
+const loadNested = wrapAsync(nested)
+expectType<Equal<typeof loadNested, () => AsyncResult<number>>>(true)
+const loadTyped = wrapAsync<[], number>(() => thenable)
+expectType<Equal<typeof loadTyped, () => AsyncResult<number>>>(true)
+const loadMapped = wrapAsync(nested, () => ({ type: 'A' }))
+expectType<Equal<typeof loadMapped, () => AsyncResult<number, A>>>(true)
+const loadTypedMapped = wrapAsync<[], number, 'nan'>(
+  () => thenable,
+  () => 'nan',
+)
+expectType<Equal<typeof loadTypedMapped, () => AsyncResult<number, 'nan'>>>(true)
+// @ts-expect-error: the parameters are those of the wrapped function
+void load(1)
+const countedAsync = wrapAsync(count)
+expectType<Equal<typeof countedAsync, (...args: readonly string[]) => AsyncResult<number>>>(true)
+const countedAsyncMapped = wrapAsync(count, zero)
+expectType<Equal<typeof countedAsyncMapped, (...args: readonly string[]) => AsyncResult<number, 0>>>(true)
+// @ts-expect-error: not the promised type
+wrapAsync<[], string>(() => thenable)
+// @ts-expect-error: not the promised type
+wrapAsync<[], string, 0>(() => thenable, zero)
+
+// ---------- all ----------
+
+// a tuple keeps its positions and unions the errors
+const tuple = all([num, str])
+expectType<Equal<typeof tuple, Result<[number, string], 'nan' | 'empty'>>>(true)
+const readonlyTuple = all([num, str] as const)
+expectType<Equal<typeof readonlyTuple, Result<[number, string], 'nan' | 'empty'>>>(true)
+declare const storedTuple: readonly [typeof num, typeof str]
+const stored = all(storedTuple)
+expectType<Equal<typeof stored, Result<[number, string], 'nan' | 'empty'>>>(true)
+declare const nums: readonly Result<number, 'nan'>[]
+const array = all(nums)
+expectType<Equal<typeof array, Result<number[], 'nan'>>>(true)
+declare const set: Set<Result<number, 'nan'>>
+const iterable = all(set)
+expectType<Equal<typeof iterable, Result<number[], 'nan'>>>(true)
+const record = all({ n: num, s: str })
+expectType<Equal<typeof record, Result<{ n: number; s: string }, 'nan' | 'empty'>>>(true)
+declare const readonlyInput: { readonly n: Result<number, 'nan'> }
+const mutableRecord = all(readonlyInput)
+expectType<Equal<typeof mutableRecord, Result<{ n: number }, 'nan'>>>(true)
+// @ts-expect-error: values are not Results
+all([1])
+// @ts-expect-error: a Result is iterable, but `all` takes a collection: all([r]), not all(r)
+all(num)
+// @ts-expect-error: promises of Results must be awaited first
+all([Promise.resolve(num)])
+// @ts-expect-error: every property of a record must be a Result
+all({ n: num, s: 1 })
+
+// ---------- gen, genAsync ----------
+
+// every yielded and returned error is inferred
+const generated = gen(function* () {
+  const n = yield* num
+  const s = yield* str
+  return n > 0 ? ok(`${s}${n}`) : err('negative')
+})
+expectType<Equal<typeof generated, Result<string, 'nan' | 'empty' | 'negative'>>>(true)
+// @ts-expect-error: the body must return a Result
+gen(function* () {
+  return yield* num
+})
+// @ts-expect-error: a forgotten `*`
+gen(function* () {
+  yield onlyErr
+  return ok()
+})
+
+declare const fetchNum: () => AsyncResult<number, 'timeout'>
+const generatedAsync = genAsync(async function* () {
+  const n = yield* await fetchNum()
+  const s = yield* str
+  return n > 0 ? ok(`${s}${n}`) : err('negative')
+})
+expectType<Equal<typeof generatedAsync, AsyncResult<string, 'timeout' | 'empty' | 'negative'>>>(true)
+// @ts-expect-error: the body must return a Result
+void genAsync(async function* () {
+  return yield* num
+})
+// @ts-expect-error: a forgotten `*`
+void genAsync(async function* () {
+  yield onlyErr
+  return ok()
+})
+void genAsync(async function* () {
+  // @ts-expect-error: an AsyncResult must be awaited before `yield*`
+  yield* fetchNum()
+  return ok()
+})
+
+// ---------- ResultPromise ----------
+
+declare const rp: ResultPromise<number, DomainError>
+expectType<Assignable<typeof rp, AsyncResult<number, DomainError>>>(true)
+expectType<Equal<Awaited<typeof rp>, Result<number, DomainError>>>(true)
+// `then` and friends hand out plain promises
+expectType<Equal<ReturnType<typeof rp.finally>, Promise<Result<number, DomainError>>>>(true)
+expectType<Equal<(typeof ResultPromise)[typeof Symbol.species], PromiseConstructor>>(true)
+
+const fromResult = ResultPromise.from(num)
+expectType<Equal<typeof fromResult, ResultPromise<number, 'nan'>>>(true)
+const fromAsyncResult = ResultPromise.from(fetchNum())
+expectType<Equal<typeof fromAsyncResult, ResultPromise<number, 'timeout'>>>(true)
+declare const thenableResult: PromiseLike<Result<number, 'nan'>>
+const fromLike = ResultPromise.from(thenableResult)
+expectType<Equal<typeof fromLike, ResultPromise<number, 'nan'>>>(true)
+// @ts-expect-error: not a Result
+void ResultPromise.from(1)
+
+const rpSame = rp.map(n => n)
+expectType<Equal<typeof rpSame, ResultPromise<number, DomainError>>>(true)
+const rpText = rp.map(async n => String(n))
+expectType<Equal<typeof rpText, ResultPromise<string, DomainError>>>(true)
+const rpThenable = rp.map(() => thenable)
+expectType<Equal<typeof rpThenable, ResultPromise<number, DomainError>>>(true)
+const rpNested = rp.map(nested)
+expectType<Equal<typeof rpNested, ResultPromise<number, DomainError>>>(true)
+
+const rpSameError = rp.mapErr(e => e)
+expectType<Equal<typeof rpSameError, ResultPromise<number, DomainError>>>(true)
+const rpMappedErr = rp.mapErr(async () => ({ type: 'A' }))
+expectType<Equal<typeof rpMappedErr, ResultPromise<number, A>>>(true)
+const rpSyncErr = rp.mapErr(() => ({ type: 'A' }))
+expectType<Equal<typeof rpSyncErr, ResultPromise<number, A>>>(true)
+const rpThenableErr = rp.mapErr(() => thenable)
+expectType<Equal<typeof rpThenableErr, ResultPromise<number, number>>>(true)
+const rpNestedErr = rp.mapErr(nested)
+expectType<Equal<typeof rpNestedErr, ResultPromise<number, number>>>(true)
+
+const rpChained = rp.andThen(async n => (n > 0 ? ok(String(n)) : err('neg')))
+expectType<Equal<typeof rpChained, ResultPromise<string, DomainError | 'neg'>>>(true)
+// a step may return a Result on one branch and a promise of one on the other
+const rpMixed = rp.andThen(n => (n > 0 ? str : fetchNum()))
+expectType<Equal<typeof rpMixed, ResultPromise<string | number, DomainError | 'empty' | 'timeout'>>>(true)
+// @ts-expect-error: the step must return a Result
+void rp.andThen(n => n)
+
+const rpRecovered = rp.orElse(async e => (e.type === 'NotFound' ? str : err('gone')))
+expectType<Equal<typeof rpRecovered, ResultPromise<number | string, 'empty' | 'gone'>>>(true)
+// @ts-expect-error: the fallback must return a Result
+void rp.orElse(() => 0)
+
+const rpCaught = rp.catchTag('NotFound', async e => ok(e.id))
+expectType<Equal<typeof rpCaught, ResultPromise<number | string, Conflict>>>(true)
+const rpCaughtInto = rp.catchTag('Conflict', () => str)
+expectType<Equal<typeof rpCaughtInto, ResultPromise<number | string, NotFound | 'empty'>>>(true)
+// @ts-expect-error: unknown tag
+void rp.catchTag('Nope', () => ok(0))
+// @ts-expect-error: the handler must return a Result
+void rp.catchTag('NotFound', e => e.id)
+
+const rpInspected = rp.inspect(n => expectType<Equal<typeof n, number>>(true))
+expectType<Equal<typeof rpInspected, ResultPromise<number, DomainError>>>(true)
+const rpInspectedErr = rp.inspectErr(e => expectType<Equal<typeof e, DomainError>>(true))
+expectType<Equal<typeof rpInspectedErr, ResultPromise<number, DomainError>>>(true)
+
+const rpMatched = rp.match({ ok: n => n, err: e => e.type })
+expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
+const rpMatchedNested = rp.match({ ok: nested, err: () => thenable })
+expectType<Equal<typeof rpMatchedNested, Promise<number>>>(true)
+// @ts-expect-error: one type argument is the result of both handlers
+void rp.match<string>({ ok: String, err: () => 0 })
+
+const rpUnwrapped = rp.unwrap()
+expectType<Equal<typeof rpUnwrapped, Promise<number>>>(true)
+// a fallback that is a promise is awaited, so it does not show up in the value type
+const rpOr = rp.unwrapOr(Promise.resolve('none'))
+expectType<Equal<typeof rpOr, Promise<number | string>>>(true)
+const rpOrElse = rp.unwrapOrElse(async e => e.type)
+expectType<Equal<typeof rpOrElse, Promise<number | 'NotFound' | 'Conflict'>>>(true)
+
+// ---------- tags: TagOf, ByTag ----------
+
+expectType<Equal<TagOf<DomainError>, 'NotFound' | 'Conflict'>>(true)
+expectType<Equal<TagOf<KindError, 'kind'>, 'Timeout' | 'Offline'>>(true)
+expectType<Equal<TagOf<Error>, never>>(true)
+expectType<Equal<ByTag<DomainError, 'Conflict'>, Conflict>>(true)
+expectType<Equal<ByTag<KindError, 'Offline', 'kind'>, { kind: 'Offline' }>>(true)
+expectType<Equal<ByTag<HttpError, 'Status'>, { type: 'Status'; status: number }>>(true)
+// a member with several tags is kept, with its tag narrowed
+expectType<Equal<ByTag<HttpError, 'Timeout'>, UrlError & { readonly type: 'Timeout' }>>(true)
+// a tag typed as any string is narrowed too
+declare const loose: { type: string; data: unknown }
+if (isTagged(loose, 'Ping')) expectType<Equal<typeof loose.type, 'Ping'>>(true)
+
+// ---------- isTagged, matchTag ----------
+
+if (isTagged(domain, 'Conflict')) expectType<Equal<typeof domain, Conflict>>(true)
+else expectType<Equal<typeof domain, NotFound>>(true)
+if (isTagged(http, 'Timeout')) expectType<Equal<typeof http.type, 'Timeout'>>(true)
+// @ts-expect-error: unknown tag
+isTagged(domain, 'Nope')
+
+// each handler gets its member; the results are unioned
+const described = matchTag(domain, { NotFound: e => e.id, Conflict: e => e.version })
+expectType<Equal<typeof described, string | number>>(true)
+const httpText = matchTag(http, { Network: e => e.url, Timeout: e => e.type, Status: e => e.status })
+expectType<Equal<typeof httpText, string | number>>(true)
+// @ts-expect-error: missing Conflict handler
+matchTag(domain, { NotFound: e => e.id })
+// @ts-expect-error: an untagged error cannot be matched
+matchTag(new Error('boom'), {})
+
+// ---------- taggedBy, TaggedBy ----------
+
+const byKind = taggedBy('kind')
+expectType<Equal<typeof byKind, TaggedBy<'kind'>>>(true)
+if (byKind.isTagged(kindError, 'Timeout')) expectType<Equal<typeof kindError, { kind: 'Timeout'; ms: number }>>(true)
+else expectType<Equal<typeof kindError, { kind: 'Offline' }>>(true)
+// @ts-expect-error: unknown tag
+byKind.isTagged(kindError, 'Nope')
+// @ts-expect-error: the value of another field is not a tag
+byKind.isTagged(kindError, 5)
+
+declare const kindHandlers: { readonly Timeout: (e: { ms: number }) => number; readonly Offline: () => number }
+const kindNumber = byKind.matchTag(kindError, kindHandlers)
+expectType<Equal<typeof kindNumber, number>>(true)
+// each handler gets its member
+const kindMember = byKind.matchTag(kindError, { Timeout: e => e, Offline: e => e })
+expectType<Equal<typeof kindMember, KindError>>(true)
+// @ts-expect-error: missing Offline handler
+byKind.matchTag(kindError, { Timeout: e => e.ms })
+// @ts-expect-error: tagged by `type`, not by `kind`
+byKind.matchTag(domain, {})
+
+declare const kindFailed: Result<string, KindError>
+const kindCaught = byKind.catchTag(kindFailed, 'Offline', () => ok(0))
+expectType<Equal<typeof kindCaught, Result<string | number, { kind: 'Timeout'; ms: number }>>>(true)
+const kindCaughtInto = byKind.catchTag(kindFailed, 'Timeout', e => ok(e))
+expectType<Equal<typeof kindCaughtInto, Result<string | { kind: 'Timeout'; ms: number }, { kind: 'Offline' }>>>(true)
+const kindCaughtFailing = byKind.catchTag(kindFailed, 'Timeout', e => err(e.ms))
+expectType<Equal<typeof kindCaughtFailing, Result<string, { kind: 'Offline' } | number>>>(true)
+declare function crash(): never
+const kindRethrown = byKind.catchTag(kindFailed, 'Offline', (): never => crash())
+// a handler that only throws adds no error
+expectType<Equal<ErrOf<typeof kindRethrown>, { kind: 'Timeout'; ms: number }>>(true)
+// @ts-expect-error: unknown tag
+byKind.catchTag(kindFailed, 'Nope', () => ok(0))
+// @ts-expect-error: the value of another field is not a tag
+byKind.catchTag(kindFailed, 5, () => ok(0))
+
+// @ts-expect-error: the helpers are read-only
+byKind.isTagged = taggedBy('kind').isTagged
+// @ts-expect-error: the helpers are read-only
+byKind.matchTag = taggedBy('kind').matchTag
+// @ts-expect-error: the helpers are read-only
+byKind.catchTag = taggedBy('kind').catchTag
+// @ts-expect-error: a field name, not an object
+taggedBy({})
+
+// ---------- OkOf, ErrOf ----------
+
+// a Result, a promise or thenable of one, or a function with any parameters returning either
+expectType<Equal<OkOf<typeof num>, number>>(true)
+expectType<Equal<ErrOf<typeof num>, 'nan'>>(true)
+expectType<Equal<OkOf<AsyncResult<number, 'nan'>>, number>>(true)
+expectType<Equal<ErrOf<AsyncResult<number, 'nan'>>, 'nan'>>(true)
+expectType<Equal<OkOf<typeof thenableResult>, number>>(true)
+expectType<Equal<ErrOf<typeof thenableResult>, 'nan'>>(true)
+expectType<Equal<OkOf<(id: string, force: boolean) => typeof num>, number>>(true)
+expectType<Equal<ErrOf<(...ids: string[]) => AsyncResult<number, 'nan'>>, 'nan'>>(true)
+expectType<Equal<OkOf<Ok<number> | Ok<string>>, number | string>>(true)
+expectType<Equal<ErrOf<typeof num | typeof str>, 'nan' | 'empty'>>(true)
+// anything else has neither
+expectType<Equal<OkOf<{ value: number }>, never>>(true)
+expectType<Equal<ErrOf<{ error: 'nan' }>, never>>(true)
+expectType<Equal<OkOf<Err<number, 'nan'>>, never>>(true)
+expectType<Equal<ErrOf<Ok<number, 'nan'>>, never>>(true)
+
+// ---------- setMessages, Messages ----------
+
+// a text is a string or a function; only the one for matchTag receives something
+expectType<
+  Equal<
+    Messages,
+    {
+      readonly unwrap: string | (() => string)
+      readonly unwrapErr: string | (() => string)
+      readonly assertOk: string | (() => string)
+      readonly assertErr: string | (() => string)
+      readonly matchTag: string | ((tag: string) => string)
+      readonly fromJSON: string | (() => string)
+      readonly gen: string | (() => string)
+      readonly nonError: string | (() => string)
+    }
+  >
+>(true)
+expectType<Equal<english.Messages, Messages>>(true)
+expectType<Equal<ReturnType<typeof setMessages>, void>>(true)
+setMessages({})
+setMessages({ unwrap: () => 'Unexpected failure', matchTag: tag => `Unhandled case ${tag.toUpperCase()}` })
 // @ts-expect-error: unknown message key
-Result.setMessages({ unknownKey: 'text' })
-// a text may be a function, evaluated when the error is thrown; a plain string is fine for matchTag too
-Result.setMessages({ unwrap: () => 'Unexpected failure', matchTag: 'Unhandled case' })
+setMessages({ unknownKey: 'text' })
 // @ts-expect-error: only the matchTag text receives something
-Result.setMessages({ unwrap: (tag: string) => tag })
-
-// a module works as a map: ours, and through a dynamic import
+setMessages({ unwrap: (tag: string) => tag })
+// a module works as a map: ours, also through a dynamic import
+setMessages(english)
 declare const loadMessages: () => Promise<typeof import('./messages.ts')>
-void loadMessages().then(Result.setMessages)
+void loadMessages().then(setMessages)
+
+// ---------- /messages: the English texts ----------
+
+expectType<Equal<(typeof english)[Exclude<keyof Messages, 'matchTag'>], string>>(true)
+expectType<Equal<typeof english.matchTag, (tag: string) => string>>(true)

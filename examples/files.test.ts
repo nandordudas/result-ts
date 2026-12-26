@@ -2,15 +2,15 @@ import { chmod, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { copyNew, listDir, readJson, toFileError, writeAtomic } from './files.ts'
 
 let dir = ''
-beforeAll(async () => {
+beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'result-ts-files-'))
 })
-afterAll(async () => {
+afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
@@ -65,7 +65,8 @@ describe('files', () => {
   )
 
   it('listDir sorts entries; a file path → NotADirectory', async () => {
-    expect((await listDir(dir)).unwrap()).toContain('a.txt')
+    for (const name of ['b.txt', 'c.txt', 'a.txt']) await writeFile(join(dir, name), '')
+    expect((await listDir(dir)).unwrap()).toStrictEqual(['a.txt', 'b.txt', 'c.txt'])
     expect((await listDir(join(dir, 'a.txt'))).unwrapErr().type).toBe('NotADirectory')
   })
 

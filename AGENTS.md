@@ -6,9 +6,11 @@
 
 `pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Run `pnpm lint:fix` before checking. Every change to the library needs tests that keep coverage at 100%:
 
-- Runtime: `src/result.test.ts`.
+- Runtime: the test file next to the source file (`src/core.test.ts`, `sync`, `async`, `messages`). `src/result.test.ts` is about the package as a whole: its exports, a second copy of it, older runtimes.
 - Laws: `src/result.property.test.ts` (fast-check). A new combinator gets one.
 - Compile time: `src/result.type-test.ts`, checked by `tsc`. `test/consumer.test.ts` compiles it again from another project against `dist/`, on TypeScript 5.8 and 7.
+
+Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive a refactoring. They run in random order and never wait for real time. One rule, one test: a rule that holds for many methods is a table, a law that holds for all values is a property.
 
 ## Library invariants
 
@@ -29,7 +31,7 @@
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
   Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
 - **`typescript-5.8`** is a second TypeScript, for `test/consumer.test.ts` only. It is the oldest version the docs promise; raise it together with them.
-- **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose.
+- **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose. `toThrow(new UnwrapError(…, { cause }))` compares class, message and cause, but not a cause that the expected error lacks.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
 - **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.

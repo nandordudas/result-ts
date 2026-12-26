@@ -54,15 +54,18 @@
     "sublabel",
     "taggedby",
     "taze",
+    "thenables",
     "tsgolint",
     "typechecks",
     "unioned",
     "unmigrated",
+    "unstub",
     "unvalidated",
     "valibot",
     "vitepress",
     "vitest",
     "wght",
+    "xsmall",
     "zizmor"
   ]
 }
