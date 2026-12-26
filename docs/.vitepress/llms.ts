@@ -56,10 +56,12 @@ export function writeLlmsFiles(outDir: string, options: Options): void {
   }
 }
 
-/** Resolves what only VitePress understands. Fenced code is left alone: it may contain the same syntax as an example. */
+/** Resolves what only VitePress understands. Fenced code may contain the same syntax as an example: only its markers go. */
 function toMarkdown(source: string, page: Page): string {
   const parts = source.replace(/^---\n[\s\S]*?\n---\n/, '').split(/(^```[\s\S]+?^```$)/m)
-  const markdown = parts.map(part => (part.startsWith('```') ? part : resolveProse(part, page))).join('')
+  const markdown = parts
+    .map(part => (part.startsWith('```') ? part.replaceAll(/ *\/\/ \[!code [^\]]+\]/g, '') : resolveProse(part, page)))
+    .join('')
   return `${markdown.replace(/\n{3,}/g, '\n\n').trim()}\n`
 }
 

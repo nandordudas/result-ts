@@ -34,7 +34,7 @@ describe('llms.txt', () => {
     const prose = full.replace(/^```[\s\S]+?^```$/gm, '')
     expect(prose).not.toMatch(/^<<<|^<script|^<[A-Z]|^:::|\{#[\w-]+\}/m)
     expect(prose).not.toMatch(/\]\(\.{0,2}\//)
-    expect(full).not.toMatch(/#(?:end)?region/)
+    expect(full).not.toMatch(/#(?:end)?region|\[!code/)
   })
 
   it('keeps fenced code as written', () => {
