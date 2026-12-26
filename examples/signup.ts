@@ -46,7 +46,8 @@ export function validateSignupAll(input: Record<string, unknown>): Result<ValidS
 
 export interface UserRepo {
   emailExists(email: string): Promise<boolean>
-  insert(user: ValidSignup): Promise<{ id: string }>
+  /** `undefined` when the email is already taken (unique index + `on conflict do nothing`). */
+  insert(user: ValidSignup): Promise<{ id: string } | undefined>
 }
 
 const unavailable = (cause: unknown) => ({ type: 'Unavailable', cause }) as const
@@ -57,7 +58,8 @@ export function signup(repo: UserRepo, input: Record<string, unknown>) {
     const taken = yield* await Result.fromAsync(() => repo.emailExists(data.email), unavailable)
     if (taken) return err({ type: 'EmailTaken', email: data.email })
     const user = yield* await Result.fromAsync(() => repo.insert(data), unavailable)
-    return ok(user)
+    // The check above is only a shortcut: another request can take the email in between, so the insert decides.
+    return user ? ok(user) : err({ type: 'EmailTaken', email: data.email })
   })
 }
 // Error type is inferred: InvalidField | { type: "Unavailable" } | { type: "EmailTaken" }

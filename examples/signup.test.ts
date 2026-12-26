@@ -56,6 +56,11 @@ describe('signupHandler', () => {
     expect(insert.mock.calls.length).toBe(0)
   })
 
+  it('409 when another request takes the email between the check and the insert', async () => {
+    const { repo: r } = repo({ insert: async () => undefined })
+    expect((await signupHandler(r, valid)).status).toBe(409)
+  })
+
   it('503 when the repository fails (lookup or insert)', async () => {
     const down = async () => {
       throw new Error('db down')
