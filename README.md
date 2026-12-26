@@ -20,7 +20,7 @@ Typed `Result<T, E>` for TypeScript. Errors appear in function signatures, so th
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result.
 - `setMessages` replaces the texts of the errors the library throws, from an object or a lazily loaded module.
-- No runtime dependencies. One ESM file for Node and browsers: 1.73 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
+- No runtime dependencies. One ESM file for Node and browsers: 1.77 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
