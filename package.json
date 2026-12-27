@@ -1,6 +1,6 @@
 {
   "name": "@nandordudas/result-ts",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Typed Result<T, E> for TypeScript: generator do-notation, using/await using cleanup, tagged errors",
   "keywords": [
     "agent-skills",
