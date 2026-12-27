@@ -57,11 +57,7 @@ export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTa
 }
 
 /** Brand check behind `instanceof Ok` / `instanceof Err`; safe for any value. */
-const branded = (value: unknown, ok: boolean): boolean =>
-  typeof value === 'object' &&
-  value !== null &&
-  (value as Record<symbol, unknown>)[SHARED] === true &&
-  (value as { ok?: unknown }).ok === ok
+const branded = (value: unknown, ok: boolean): boolean => hasTag(SHARED, value, true) && hasTag('ok', value, ok)
 
 /**
  * Shared surface of Ok and Err. `implements` keeps both classes in sync, and identical
