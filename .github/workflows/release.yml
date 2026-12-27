@@ -45,6 +45,6 @@ jobs:
     needs: release
     permissions:
       contents: read
-    uses: ./.github/workflows/install-test.yml
+    uses: ./.github/workflows/install-test.yml # zizmor: ignore[self-repository] -- only a release can test the new syntax
     with:
       version: ${{ github.ref_name }}

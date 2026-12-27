@@ -59,4 +59,4 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml`, which publishes to npm via trusted publishing. Never publish from a local machine.
 - `jsr.yml` publishes the same tag's TypeScript source to JSR, once the repository variable `JSR_PUBLISH` is `true`. JSR needs explicit types on every export, and its score counts doc comments on every exported declaration, each overload included; check with `pnpm dlx jsr publish --dry-run --allow-dirty`. bumpp keeps the version in `jsr.json` in step.
 - `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
-- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). Run `actionlint` and `zizmor .github/workflows` after editing workflows.
+- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). After editing workflows, run `actionlint` and `zizmor .github/workflows` (`mise install` gets both; CI runs them too).

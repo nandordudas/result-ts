@@ -1,0 +1,4 @@
+# Linters for .github/workflows; `mise install` gets them. Node and pnpm are not managed here.
+[tools]
+actionlint = "1.7.12"
+zizmor = "1.33.1"

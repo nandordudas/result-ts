@@ -28,9 +28,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
+      - run: pnpm run spell
       - run: pnpm run typecheck
       - run: pnpm run build
       - run: pnpm run lint:pkg
+
+  workflows:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+      - run: actionlint
+      - run: zizmor .github/workflows
 
   test:
     name: Test (${{ matrix.os }}, node ${{ matrix.node }})
