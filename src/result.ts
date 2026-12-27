@@ -8,14 +8,14 @@
  *
  * @module
  */
-import { fromAsync, genAsync, wrapAsync } from './async.ts'
+import { fromAsync, genAsync, rollbackOnErr, wrapAsync } from './async.ts'
 import type { Err, Ok } from './core.ts'
 import { err, isResult, isTagged, ok, setMessages } from './core.ts'
 import { all, fromJSON, gen, isResultJSON, matchTag, tryCatch, wrap } from './sync.ts'
 
 // The public API. The imported files also export internals, so every name is listed: no `export *`.
 // A class or interface that a public signature mentions is listed too: a project that emits declarations must name it.
-export { fromAsync, genAsync, ResultPromise, wrapAsync } from './async.ts'
+export { fromAsync, genAsync, ResultPromise, rollbackOnErr, wrapAsync } from './async.ts'
 export { Err, err, isResult, isTagged, Ok, ok, setMessages, UnwrapError } from './core.ts'
 export type { Messages } from './messages.ts'
 export type { TaggedBy } from './sync.ts'
@@ -44,5 +44,6 @@ export const Result = {
   matchTag,
   gen,
   genAsync,
+  rollbackOnErr,
   setMessages,
 } as const

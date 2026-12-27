@@ -1,4 +1,4 @@
-// The helpers that return promises: fromAsync, wrapAsync, genAsync and ResultPromise.
+// The helpers that return promises: fromAsync, wrapAsync, genAsync, rollbackOnErr and ResultPromise.
 // Vitest fails the run on an unhandled rejection, so every rejection test also checks that none is left behind.
 
 import type { Mock } from 'vitest'
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { raise } from '../test/throwing.ts'
 import type { AsyncResult, Err, Result } from './result.ts'
-import { err, fromAsync, genAsync, ok, ResultPromise, UnwrapError, wrapAsync } from './result.ts'
+import { err, fromAsync, genAsync, ok, ResultPromise, rollbackOnErr, UnwrapError, wrapAsync } from './result.ts'
 
 const boom = new Error('boom')
 // oxlint-disable-next-line unicorn/no-thenable -- thenables are what is under test
@@ -266,6 +266,96 @@ describe('genAsync', () => {
     await expect(genAsync(body)).resolves.toStrictEqual(err('second'))
     slow.resolve(ok(1))
     await expect(first).resolves.toStrictEqual(ok(1))
+  })
+})
+
+describe('rollbackOnErr', () => {
+  /** A driver as they all work: commits what the callback wrote, unless the callback throws. */
+  const database = (failures: { commit?: Error; rollback?: Error } = {}) => {
+    const log: string[] = []
+    const transaction = async (callback: (tx: string[]) => Promise<void>): Promise<void> => {
+      try {
+        await callback(log)
+      } catch (thrown) {
+        log.push('rollback')
+        throw failures.rollback ?? thrown
+      }
+      log.push('commit')
+      if (failures.commit) throw failures.commit
+    }
+    return { log, transaction }
+  }
+
+  /** An Ok of a number or an Err of a text, both of one type. */
+  const okOr = (payload: number | string): Result<number, string> =>
+    typeof payload === 'number' ? ok(payload) : err(payload)
+
+  it.each([
+    { title: 'commits an Ok', result: ok(1), log: ['write', 'commit'] },
+    { title: 'rolls an Err back', result: err('no'), log: ['write', 'rollback'] },
+  ])('$title and resolves to the very Result of the body', async ({ result, log }) => {
+    const db = database()
+    const returned = await rollbackOnErr(db.transaction, async (tx: string[]) => {
+      await slowly(() => tx.push('write'))
+      return result
+    })
+    expect(returned).toBe(result)
+    expect(db.log).toStrictEqual(log)
+  })
+
+  it('accepts a body that returns its Result without a promise', async () => {
+    const db = database()
+    expect(await rollbackOnErr(db.transaction, () => err('no'))).toStrictEqual(err('no'))
+    expect(db.log).toStrictEqual(['rollback'])
+  })
+
+  it('shows the driver an UnwrapError with the error as cause', async () => {
+    const seen = vi.fn()
+    await rollbackOnErr(
+      callback =>
+        callback(undefined).catch((thrown: unknown) => {
+          seen(thrown)
+          throw thrown
+        }),
+      () => err('no'),
+    )
+    expect(seen).toHaveBeenCalledExactlyOnceWith(new UnwrapError('result-ts:unwrap', { cause: 'no' }))
+  })
+
+  it.each([
+    { title: 'the body throws', db: database(), body: raise(boom) },
+    { title: 'the commit fails', db: database({ commit: boom }), body: () => okOr(1) },
+    { title: 'the rollback after an Err fails', db: database({ rollback: boom }), body: () => okOr('no') },
+    { title: 'the driver never starts', db: { transaction: () => Promise.reject(boom) }, body: () => okOr(1) },
+  ])('rejects with the same error when $title', async ({ db, body }) => {
+    await expect(rollbackOnErr(db.transaction, body)).rejects.toBe(boom)
+  })
+
+  it('does not take a rejection without a reason for its own', async () => {
+    const rejected = rollbackOnErr(
+      // oxlint-disable-next-line prefer-promise-reject-errors -- what a careless driver does
+      () => Promise.reject(),
+      () => ok(1),
+    )
+    await expect(rejected).rejects.toBeUndefined()
+  })
+
+  it('returns the Result of the last attempt when the driver retries', async () => {
+    const results = [err('conflict'), ok('second try')]
+    const returned = await rollbackOnErr(
+      callback => callback(undefined).catch(() => callback(undefined)),
+      () => results.shift()!,
+    )
+    expect(returned).toStrictEqual(ok('second try'))
+  })
+
+  it('returns the Err even when the driver swallows the error', async () => {
+    expect(
+      await rollbackOnErr(
+        callback => callback(undefined).catch(() => 'swallowed'),
+        () => err('no'),
+      ),
+    ).toStrictEqual(err('no'))
   })
 })
 

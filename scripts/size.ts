@@ -10,13 +10,14 @@ const budgets = {
   // 1.5.0: more errors keep their payload in `cause` (+~20 B; +~10 B minified).
   // 1.5.0: errors show a key, the English texts are only in /messages (-~135 B; -~125 B minified).
   // 1.5.0: `gen` finishes the cleanup when a `finally` block yields an Err (+~20 B; +~10 B minified).
-  'dist/result.js': 2_300, // gzip bytes
+  // 1.6.0: rollbackOnErr (+~125 B; +~75 B minified).
+  'dist/result.js': 2_440, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
   // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,
   // `this` forwarding in wrap, a never-throwing default mapper, quoted tags in errors (+~60 B).
   // 1.3.x: ResultPromise.inspect / inspectErr await async callbacks (no unhandled rejection), own `ok` in isResultJSON (+~30 B).
-  // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above. 1.5.0: see above.
-  'dist/result.min.js': 1_720,
+  // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above. 1.5.0 and 1.6.0: see above.
+  'dist/result.min.js': 1_770,
 } as const
 
 /** Bytes as kB with two decimals. */

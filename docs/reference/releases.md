@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                                   | Since |
 | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [`rollbackOnErr`](./api#rollbackonerr)                                                                                  | 1.6   |
 | [`defineMessages`](/guide/messages#translate), texts as functions                                                       | 1.5   |
 | [`TagHandlers`](./types#taghandlers), [`WithoutTag`](./types#tagof-bytag), [`AnyResult`](./types#anyresult), `TaggedBy` | 1.5   |
 | [`setMessages`](/guide/messages), `Messages`, the `@nandordudas/result-ts/messages` entry                               | 1.4   |
@@ -24,6 +25,12 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
+
+## 1.6
+
+New:
+
+- [`rollbackOnErr`](./api#rollbackonerr) runs a database transaction that commits on `Ok` and rolls back on `Err`, with any driver that rolls back when its callback throws.
 
 ## 1.5
 

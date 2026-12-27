@@ -33,6 +33,7 @@ import {
   Ok,
   Result,
   ResultPromise,
+  rollbackOnErr,
   setMessages,
   taggedBy,
   tryCatch,
@@ -490,6 +491,41 @@ void genAsync(async function* () {
   yield* fetchNum()
   return ok()
 })
+
+// ---------- rollbackOnErr ----------
+
+interface Tx {
+  insert: () => Promise<void>
+}
+declare const transaction: <R>(callback: (tx: Tx) => Promise<R>) => Promise<R>
+// a wrapper, written once per project: the payload types and the transaction reach the caller
+const inTransaction = <T, E>(body: (tx: Tx) => AsyncResult<T, E>): AsyncResult<T, E> =>
+  rollbackOnErr(callback => transaction(callback), body)
+const rolledBack = inTransaction(async tx => {
+  expectType<Equal<typeof tx, Tx>>(true)
+  return fetchNum()
+})
+expectType<Equal<typeof rolledBack, AsyncResult<number, 'timeout'>>>(true)
+// inline, the parameter of the body names the transaction type
+const annotated = rollbackOnErr(transaction, async (tx: Tx) => {
+  await tx.insert()
+  return Math.random() > 0.5 ? ok(1) : err('no')
+})
+expectType<Equal<typeof annotated, AsyncResult<number, 'no'>>>(true)
+void rollbackOnErr(
+  // @ts-expect-error: the promise of the transaction must be returned
+  callback => {
+    void transaction(callback)
+  },
+  (_tx: Tx) => ok(1),
+)
+// @ts-expect-error: the body must return a Result
+void rollbackOnErr(transaction, async (_tx: Tx) => 1)
+void rollbackOnErr(
+  // @ts-expect-error: not the transaction this driver passes
+  callback => transaction(callback),
+  async (_tx: { rollback: () => void }) => ok(1),
+)
 
 // ---------- ResultPromise ----------
 

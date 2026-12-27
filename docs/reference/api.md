@@ -74,26 +74,41 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 
 ## `Result` namespace
 
-| Namespace                                 | Standalone     | Description                                                                  |
-| ----------------------------------------- | -------------- | ---------------------------------------------------------------------------- |
-| `Result.ok` / `Result.err`                | `ok` / `err`   | the constructors                                                             |
-| `Result.gen(function* () {…})`            | `gen`          | do-notation; see [Generators](/guide/generators)                             |
-| `Result.genAsync(async function* () {…})` | `genAsync`     | async do-notation                                                            |
-| `Result.all(tuple \| iterable \| record)` | `all`          | first `Err`, or all values in the input's shape                              |
-| `Result.try(f, onThrow?)`                 | `tryCatch`     | run a throwing function                                                      |
-| `Result.fromAsync(f, onReject?)`          | `fromAsync`    | run an async function; never rejects                                         |
-| `Result.wrap(fn, onThrow?)`               | `wrap`         | lift a throwing function; keeps parameters and `this`                        |
-| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`    | lift an async function                                                       |
-| `Result.matchTag(error, handlers)`        | `matchTag`     | exhaustive match; `TypeError` if a tag has no own handler at runtime         |
-| `Result.isTagged(value, tag)`             | `isTagged`     | type guard for one tag                                                       |
-| `Result.is(value)`                        | `isResult`     | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate) |
-| `Result.isJSON(value)`                    | `isResultJSON` | `value` has the `ResultJSON` shape                                           |
-| `Result.fromJSON(json)`                   | `fromJSON`     | rebuild a `Result`; `TypeError` if malformed                                 |
-| `Result.setMessages(messages)`            | `setMessages`  | set the [texts of the library's errors](#error-messages). **Since 1.4**      |
+| Namespace                                 | Standalone      | Description                                                                  |
+| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------- |
+| `Result.ok` / `Result.err`                | `ok` / `err`    | the constructors                                                             |
+| `Result.gen(function* () {…})`            | `gen`           | do-notation; see [Generators](/guide/generators)                             |
+| `Result.genAsync(async function* () {…})` | `genAsync`      | async do-notation                                                            |
+| `Result.all(tuple \| iterable \| record)` | `all`           | first `Err`, or all values in the input's shape                              |
+| `Result.try(f, onThrow?)`                 | `tryCatch`      | run a throwing function                                                      |
+| `Result.rollbackOnErr(run, body)`         | `rollbackOnErr` | [run a transaction](#rollbackonerr) that an `Err` rolls back. **Since 1.6**  |
+| `Result.fromAsync(f, onReject?)`          | `fromAsync`     | run an async function; never rejects                                         |
+| `Result.wrap(fn, onThrow?)`               | `wrap`          | lift a throwing function; keeps parameters and `this`                        |
+| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`     | lift an async function                                                       |
+| `Result.matchTag(error, handlers)`        | `matchTag`      | exhaustive match; `TypeError` if a tag has no own handler at runtime         |
+| `Result.isTagged(value, tag)`             | `isTagged`      | type guard for one tag                                                       |
+| `Result.is(value)`                        | `isResult`      | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate) |
+| `Result.isJSON(value)`                    | `isResultJSON`  | `value` has the `ResultJSON` shape                                           |
+| `Result.fromJSON(json)`                   | `fromJSON`      | rebuild a `Result`; `TypeError` if malformed                                 |
+| `Result.setMessages(messages)`            | `setMessages`   | set the [texts of the library's errors](#error-messages). **Since 1.4**      |
 
-The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0), and `setMessages` (1.4).
+The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0), `setMessages` (1.4) and `rollbackOnErr` (1.6).
 
 `gen` / `genAsync` throw an `Error` (not an `Err`) when a `finally` block uses `yield*` on an `Err` while the body is being closed: a bug in the calling code. The error that ended the body is in `cause`.
+
+### `rollbackOnErr`
+
+**Since 1.6.** Database drivers roll a transaction back when its callback throws. A returned `Err` is not a throw: it would commit what was written before it. `rollbackOnErr(run, body)` commits on `Ok`, rolls back on `Err`, and resolves to the `Result` of `body`:
+
+```ts
+const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
+  rollbackOnErr(callback => db.transaction().execute(callback), body)
+```
+
+- `run` starts the transaction with the callback it gets, and returns its promise. Write such a wrapper once per project; when you call `rollbackOnErr` directly, annotate the parameter of `body`.
+- Only an `Err` becomes the result. If the body throws, or the driver, the commit or the rollback fails, the promise rejects with that error. Wrap the call in `fromAsync` to get it as an `Err`, as the [Kysely](/recipes/kysely) and [Drizzle](/recipes/drizzle) recipes do.
+- When a driver runs the callback again to retry, the last attempt counts.
+- Where a write must survive a failure, such as revoking a stolen token, use the driver's transaction directly and return the `Err` from it.
 
 ## `ResultPromise`
 

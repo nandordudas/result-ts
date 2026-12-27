@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { caught, Err, isTagged, Ok, textFor } from './core.ts'
+import { caught, Err, isTagged, Ok, textFor, UnwrapError } from './core.ts'
 import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, WithoutTag } from './types.ts'
 
 // ---------- interop with throwing code ----------
@@ -70,10 +70,43 @@ export async function genAsync<Y extends Err<never, unknown>, R extends AnyResul
   throw defect
 }
 
-// ---------- async chaining ----------
-
-/** A value or a promise of one, as `ResultPromise` callbacks may return. */
+/** A value or a promise of one, as the callbacks below may return. */
 type MaybeAsync<R> = R | PromiseLike<R>
+
+// ---------- transactions ----------
+
+/**
+ * Lets an Err roll a transaction back. Database drivers commit unless their callback throws, so a returned Err
+ * would keep the writes made before it. Here an Ok commits, and an Err rolls back and is returned as it is.
+ *
+ * `run` starts the transaction with the callback it receives; return its promise. Anything the driver or the
+ * body throws is rethrown: wrap the call in `fromAsync` to get it as an Err.
+ * @example
+ * const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
+ *   rollbackOnErr(callback => db.transaction().execute(callback), body)
+ */
+export async function rollbackOnErr<Tx, R extends AnyResult>(
+  run: (callback: (tx: Tx) => Promise<void>) => PromiseLike<unknown>,
+  body: (tx: Tx) => MaybeAsync<R>,
+): AsyncResult<OkOf<R>, ErrOf<R>> {
+  let result: AnyResult | undefined
+  let signal: UnwrapError | undefined
+  try {
+    // A driver may call back again to retry: the last attempt counts.
+    await run(async tx => {
+      result = await body(tx)
+      if (result.ok) return
+      signal = new UnwrapError(textFor('unwrap'), { cause: result.error })
+      throw signal
+    })
+  } catch (thrown) {
+    // Only our own signal means "rolled back because of the Err". A failed commit or rollback is something else.
+    if (!signal || thrown !== signal) throw thrown
+  }
+  return result as Result<OkOf<R>, ErrOf<R>>
+}
+
+// ---------- async chaining ----------
 
 /**
  * A Promise of a Result with the Result methods on it, so async steps chain without an

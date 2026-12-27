@@ -67,6 +67,7 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `Result.gen(function* () {…})`                                  | `yield*` unwraps Ok or returns the first Err; closes the generator (disposes `using`) on Err; exceptions propagate |
 | `Result.genAsync(async function* () {…})`                       | async version; `yield* await asyncResult`                                                                          |
+| `Result.rollbackOnErr(run, body)`                               | since 1.6; transaction that commits on Ok and rolls back on Err; driver errors reject                              |
 | `Result.all(tuple \| iterable \| record)`                       | first Err, or all values in the input's shape                                                                      |
 | `Result.try(f, onThrow?)`                                       | default error type `Error`                                                                                         |
 | `Result.fromAsync(f, onReject?)`                                | never rejects; catches sync throws too                                                                             |
@@ -78,7 +79,7 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 
 ## Standalone exports
 
-Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
+Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `rollbackOnErr`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
 
 Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapError`, classes `Ok` / `Err`.
 

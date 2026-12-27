@@ -20,6 +20,7 @@ import {
   Ok,
   ok,
   Result,
+  rollbackOnErr,
   setMessages,
   tryCatch,
   wrap,
@@ -43,7 +44,7 @@ describe('the package entries', () => {
       module: mainEntry,
       names:
         'Err Ok Result ResultPromise UnwrapError all assertErr assertOk err fromAsync fromJSON gen genAsync ' +
-        'isResult isResultJSON isTagged matchTag ok setMessages taggedBy tryCatch wrap wrapAsync',
+        'isResult isResultJSON isTagged matchTag ok rollbackOnErr setMessages taggedBy tryCatch wrap wrapAsync',
     },
     {
       entry: 'the /messages entry',
@@ -70,6 +71,7 @@ describe('the package entries', () => {
       matchTag,
       gen,
       genAsync,
+      rollbackOnErr,
       setMessages,
     })
   })
