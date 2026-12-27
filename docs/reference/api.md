@@ -152,12 +152,12 @@ Call `taggedBy` once per key at module level and reuse the returned object.
 
 The errors the library throws show a key, such as `result-ts:unwrap`, until you set texts for them. See [Error messages](/guide/messages) for what each key means.
 
-| Export                     | Description                                                                                                                                                                                                                                         |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `setMessages(messages)`    | **Since 1.4.** Sets the texts, for every copy of the package. Each call replaces all of them: `setMessages({})` goes back to keys.                                                                                                                  |
-| `Messages` (type)          | **Since 1.4.** One text per key: `unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `nonError`. A text is a string or a function that returns one. Only `matchTag` receives something: the tag, or `{tag}` in a string. |
-| `defineMessages(messages)` | **Since 1.5**, from `@nandordudas/result-ts/messages`. Returns the set it is given. A missing or empty text or a misspelled key is a compile error; at runtime a `TypeError` names the missing and empty texts.                                     |
-| `unwrap`, `unwrapErr`, …   | from `@nandordudas/result-ts/messages`: the English texts, one export per key. `setMessages(await import('@nandordudas/result-ts/messages'))` turns them on.                                                                                        |
+| Export                     | Description                                                                                                                                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setMessages(messages)`    | **Since 1.4.** Sets the texts, for every copy of the package. Each call replaces all of them: `setMessages({})` goes back to keys.                                                                              |
+| `Messages` (type)          | **Since 1.4.** One text per [error key](/guide/messages#keys). A text is a string or a function that returns one. Only `matchTag` receives something: the tag, or `{tag}` in a string.                          |
+| `defineMessages(messages)` | **Since 1.5**, from `@nandordudas/result-ts/messages`. Returns the set it is given. A missing or empty text or a misspelled key is a compile error; at runtime a `TypeError` names the missing and empty texts. |
+| `unwrap`, `unwrapErr`, …   | from `@nandordudas/result-ts/messages`: the English texts, one export per key. `setMessages(await import('@nandordudas/result-ts/messages'))` turns them on.                                                    |
 
 ## Types
 

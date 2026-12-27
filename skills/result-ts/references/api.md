@@ -79,7 +79,7 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 
 ## Standalone exports
 
-Every namespace member is also exported on its own (lets bundlers drop the rest): `gen`, `genAsync`, `rollbackOnErr`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`.
+Every namespace member is also exported on its own (lets bundlers drop the rest): `ok`, `err`, `gen`, `genAsync`, `rollbackOnErr`, `all`, `tryCatch` (= `Result.try`), `fromAsync`, `wrap`, `wrapAsync`, `matchTag`, `isTagged`, `isResult` (= `Result.is`), `isResultJSON` (= `Result.isJSON`), `fromJSON`, `setMessages`.
 
 Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapError`, classes `Ok` / `Err`.
 
