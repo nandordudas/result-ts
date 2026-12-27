@@ -69,6 +69,9 @@ const branded = (value: unknown, ok: boolean): boolean =>
  * Results are immutable: a method that passes a result through returns the same instance
  * (only the phantom type parameter changes) instead of allocating a copy.
  *
+ * `andThen`, `orElse` and `catchTag` return what the callback returns without looking at it: `ResultPromise` passes
+ * callbacks that return a promise.
+ *
  * Methods are documented here only, not on both classes. TypeScript 6 editors show these comments
  * on Ok, Err and the union. TypeScript 7.0 does not inherit them, and shows none on the union wherever they are.
  */

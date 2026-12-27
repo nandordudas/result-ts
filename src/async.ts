@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { caught, Err, isTagged, Ok, textFor, UnwrapError } from './core.ts'
+import { caught, Err, Ok, textFor, UnwrapError } from './core.ts'
 import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, WithoutTag } from './types.ts'
 
 // ---------- interop with throwing code ----------
@@ -138,18 +138,17 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
   }
 
+  // `as never` in the next three: Ok and Err are typed for a callback that returns a Result, but let a promise of one
+  // through to `chain` (see `ResultApi`).
+
   /** Chains a sync or async step that can fail itself; an `Err` skips it. The error types are unioned. */
   andThen<R extends MaybeAsync<AnyResult>>(f: (value: T) => R): ResultPromise<OkOf<R>, E | ErrOf<R>> {
-    return chain<T, E, OkOf<R>, E | ErrOf<R>>(this, r =>
-      r.ok ? (f(r.value) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>) : (r as Err<never, E>),
-    )
+    return chain(this, r => r.andThen(f as never))
   }
 
   /** Recovers from an `Err` with another Result or a promise of one. */
   orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
-    return chain<T, E, T | OkOf<R>, ErrOf<R>>(this, r =>
-      r.ok ? (r as Ok<T, never>) : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
-    )
+    return chain(this, r => r.orElse(f as never))
   }
 
   /** Recovers from one variant of a tagged error and removes it from the error type. */
@@ -157,11 +156,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     tag: K,
     f: (error: ByTag<E, K>) => R,
   ): ResultPromise<T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>> {
-    return chain<T, E, T | OkOf<R>, WithoutTag<E, K> | ErrOf<R>>(this, r =>
-      r.ok || !isTagged(r.error, tag)
-        ? (r as Result<T, WithoutTag<E, K>>)
-        : (f(r.error) as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>),
-    )
+    return chain(this, r => r.catchTag(tag, f as never))
   }
 
   /** Runs a side effect on the value of an `Ok` and waits for it; a throw or rejection rejects the chain. */
