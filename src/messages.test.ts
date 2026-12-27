@@ -15,6 +15,7 @@ import {
   genAsync,
   matchTag,
   ok,
+  rollbackOnErr,
   setMessages,
   tryCatch,
   UnwrapError,
@@ -58,6 +59,12 @@ const errors = {
     cause: 'x',
     text: 'Result.gen: yield* on an Err inside a finally block; the rest of that block was skipped',
   },
+  rollbackOnErr: {
+    trigger: () => rollbackOnErr(async () => 'x', raise(new Error('not called'))),
+    type: Error,
+    cause: 'x',
+    text: 'Result.rollbackOnErr: run resolved before its callback finished; return the promise of the transaction',
+  },
   nonError: {
     // Not thrown but returned by tryCatch: thrown here to fit the table.
     trigger: () => raise(tryCatch(raise(unprintable)).unwrapErr())(),
@@ -72,18 +79,26 @@ const errors = {
 
 const cases = Object.entries(errors).map(([key, row]) => ({ key, ...row }))
 
+/** What `trigger` throws, or what its promise rejects with. */
+const failureOf = async (trigger: () => unknown): Promise<Error> => {
+  const outcome = await Promise.allSettled([(async () => trigger())()])
+  return thrownBy(() => {
+    if (outcome[0].status === 'rejected') throw outcome[0].reason
+  })
+}
+
 describe('the message of an error', () => {
-  it.for(cases)('is the key result-ts:$key while no text is set', ({ key, trigger, type, cause }) => {
-    const error = thrownBy(trigger)
+  it.for(cases)('is the key result-ts:$key while no text is set', async ({ key, trigger, type, cause }) => {
+    const error = await failureOf(trigger)
 
     expect(error.constructor).toBe(type)
     expect(error.message).toBe(`result-ts:${key}`)
     expect(error.cause).toBe(cause)
   })
 
-  it.for(cases)('is the English $key text once the /messages module is set', ({ trigger, type, cause, text }) => {
+  it.for(cases)('is the English $key text once the /messages module is set', async ({ trigger, type, cause, text }) => {
     setMessages(english)
-    const error = thrownBy(trigger)
+    const error = await failureOf(trigger)
 
     expect(error.constructor).toBe(type)
     expect(error.message).toBe(text)
@@ -240,6 +255,7 @@ describe('defineMessages', () => {
     matchTag: tag => `e ${tag}`,
     fromJSON: () => 'f',
     gen: () => 'g',
+    rollbackOnErr: () => 'r',
     nonError: () => 'h',
   }
   const refusal = (keys: string) => new TypeError(`defineMessages: no text for ${keys}`)
@@ -264,11 +280,11 @@ describe('defineMessages', () => {
   })
 
   it('names every key without a text, always in the same order', () => {
-    const all = 'unwrap, unwrapErr, assertOk, assertErr, matchTag, fromJSON, gen, nonError'
+    const all = 'unwrap, unwrapErr, assertOk, assertErr, matchTag, fromJSON, gen, rollbackOnErr, nonError'
 
     expect(() => defineMessages({} as Messages)).toThrow(refusal(all))
     expect(() => defineMessages({ nonError: '', matchTag: 'm', gen: 'g', unwrap: 'u' } as never)).toThrow(
-      refusal('unwrapErr, assertOk, assertErr, fromJSON, nonError'),
+      refusal('unwrapErr, assertOk, assertErr, fromJSON, rollbackOnErr, nonError'),
     )
   })
 

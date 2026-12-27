@@ -26,6 +26,7 @@ const keys = {
   matchTag: true,
   fromJSON: true,
   gen: true,
+  rollbackOnErr: true,
   nonError: true,
 } satisfies Record<keyof Messages, true>
 

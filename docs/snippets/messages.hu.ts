@@ -10,6 +10,7 @@ export default defineMessages({
   matchTag: tag => `matchTag: nincs kezelő ehhez: ${tag}`,
   fromJSON: 'Result.fromJSON: { ok: true, value } vagy { ok: false, error } kell',
   gen: 'Result.gen: yield* egy Err-en a finally blokkban; a blokk többi része kimaradt',
+  rollbackOnErr: 'Result.rollbackOnErr: a run a callback vége előtt teljesült; a tranzakció promise-át add vissza',
   nonError: 'A dobott érték nem Error',
 })
 // #endregion hu

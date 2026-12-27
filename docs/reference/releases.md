@@ -26,6 +26,12 @@ npm install @nandordudas/result-ts@latest
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
 
+## 1.7
+
+New:
+
+- `rollbackOnErr` rejects with `result-ts:rollbackOnErr` when `run` resolves before its callback has finished. It used to resolve to `undefined`. A translation made with `defineMessages` needs a text for this key.
+
 ## 1.6
 
 New:

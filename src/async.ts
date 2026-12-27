@@ -80,7 +80,8 @@ type MaybeAsync<R> = R | PromiseLike<R>
  * would keep the writes made before it. Here an Ok commits, and an Err rolls back and is returned as it is.
  *
  * `run` starts the transaction with the callback it receives; return its promise. Anything the driver or the
- * body throws is rethrown: wrap the call in `fromAsync` to get it as an Err.
+ * body throws is rethrown: wrap the call in `fromAsync` to get it as an Err. A `run` that resolves before the
+ * callback has a Result is a defect, and throws too.
  * @example
  * const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
  *   rollbackOnErr(callback => db.transaction().execute(callback), body)
@@ -89,11 +90,12 @@ export async function rollbackOnErr<Tx, R extends AnyResult>(
   run: (callback: (tx: Tx) => Promise<void>) => PromiseLike<unknown>,
   body: (tx: Tx) => MaybeAsync<R>,
 ): AsyncResult<OkOf<R>, ErrOf<R>> {
-  let result: AnyResult | undefined
+  let result = undefined as AnyResult | undefined // not an annotation: TypeScript would take it for undefined below
+  let outcome: unknown
   let signal: UnwrapError | undefined
   try {
     // A driver may call back again to retry: the last attempt counts.
-    await run(async tx => {
+    outcome = await run(async tx => {
       result = await body(tx)
       if (result.ok) return
       signal = new UnwrapError(textFor('unwrap'), { cause: result.error })
@@ -103,6 +105,7 @@ export async function rollbackOnErr<Tx, R extends AnyResult>(
     // Only our own signal means "rolled back because of the Err". A failed commit or rollback is something else.
     if (!signal || thrown !== signal) throw thrown
   }
+  if (!result) throw new Error(textFor('rollbackOnErr'), { cause: outcome })
   return result as Result<OkOf<R>, ErrOf<R>>
 }
 

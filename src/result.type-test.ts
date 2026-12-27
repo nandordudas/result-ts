@@ -744,6 +744,7 @@ expectType<
       readonly matchTag: string | ((tag: string) => string)
       readonly fromJSON: string | (() => string)
       readonly gen: string | (() => string)
+      readonly rollbackOnErr: string | (() => string)
       readonly nonError: string | (() => string)
     }
   >

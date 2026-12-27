@@ -49,7 +49,7 @@ describe('the package entries', () => {
     {
       entry: 'the /messages entry',
       module: messagesEntry,
-      names: 'assertErr assertOk defineMessages fromJSON gen matchTag nonError unwrap unwrapErr',
+      names: 'assertErr assertOk defineMessages fromJSON gen matchTag nonError rollbackOnErr unwrap unwrapErr',
     },
   ])('$entry exports exactly its public names', ({ module, names }) => {
     expect(Object.keys(module).toSorted()).toStrictEqual(names.split(' '))

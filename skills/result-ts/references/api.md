@@ -63,19 +63,19 @@ Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a pa
 
 ## `Result` namespace
 
-| Function                                                        | Notes                                                                                                              |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `Result.gen(function* () {…})`                                  | `yield*` unwraps Ok or returns the first Err; closes the generator (disposes `using`) on Err; exceptions propagate |
-| `Result.genAsync(async function* () {…})`                       | async version; `yield* await asyncResult`                                                                          |
-| `Result.rollbackOnErr(run, body)`                               | since 1.6; transaction that commits on Ok and rolls back on Err; driver errors reject                              |
-| `Result.all(tuple \| iterable \| record)`                       | first Err, or all values in the input's shape                                                                      |
-| `Result.try(f, onThrow?)`                                       | default error type `Error`                                                                                         |
-| `Result.fromAsync(f, onReject?)`                                | never rejects; catches sync throws too                                                                             |
-| `Result.wrap(fn, onThrow?)` / `Result.wrapAsync(fn, onReject?)` | lift a function, keep its parameters and `this` (wrapped methods work)                                             |
-| `Result.matchTag(e, handlers)`                                  | exhaustive over `e.type`; `TypeError` at runtime for a tag without an own handler                                  |
-| `Result.isTagged(value, tag)`                                   | type guard                                                                                                         |
-| `Result.is(x)`                                                  | Ok or Err (brand-based, works across package copies)                                                               |
-| `Result.isJSON(x)` / `Result.fromJSON(json)`                    | shape check / rebuild (`TypeError` if malformed)                                                                   |
+| Function                                                        | Notes                                                                                                                              |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `Result.gen(function* () {…})`                                  | `yield*` unwraps Ok or returns the first Err; closes the generator (disposes `using`) on Err; exceptions propagate                 |
+| `Result.genAsync(async function* () {…})`                       | async version; `yield* await asyncResult`                                                                                          |
+| `Result.rollbackOnErr(run, body)`                               | since 1.6; transaction that commits on Ok and rolls back on Err; driver errors reject; `run` must return the transaction's promise |
+| `Result.all(tuple \| iterable \| record)`                       | first Err, or all values in the input's shape                                                                                      |
+| `Result.try(f, onThrow?)`                                       | default error type `Error`                                                                                                         |
+| `Result.fromAsync(f, onReject?)`                                | never rejects; catches sync throws too                                                                                             |
+| `Result.wrap(fn, onThrow?)` / `Result.wrapAsync(fn, onReject?)` | lift a function, keep its parameters and `this` (wrapped methods work)                                                             |
+| `Result.matchTag(e, handlers)`                                  | exhaustive over `e.type`; `TypeError` at runtime for a tag without an own handler                                                  |
+| `Result.isTagged(value, tag)`                                   | type guard                                                                                                                         |
+| `Result.is(x)`                                                  | Ok or Err (brand-based, works across package copies)                                                                               |
+| `Result.isJSON(x)` / `Result.fromJSON(json)`                    | shape check / rebuild (`TypeError` if malformed)                                                                                   |
 
 ## Standalone exports
 
@@ -85,10 +85,10 @@ Also: `assertOk(r, msg?)`, `assertErr(r, msg?)` (assertion functions), `UnwrapEr
 
 ## Error messages
 
-The library's own errors show a key, with the payload in `cause`: `result-ts:unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `nonError`. Texts are opt-in and global: set them once in the application, never in a library.
+The library's own errors show a key, with the payload in `cause`: `result-ts:unwrap`, `unwrapErr`, `assertOk`, `assertErr`, `matchTag`, `fromJSON`, `gen`, `rollbackOnErr`, `nonError`. Texts are opt-in and global: set them once in the application, never in a library.
 
 - English: `setMessages(await import('@nandordudas/result-ts/messages'))`.
-- Your own or a translation: `setMessages(defineMessages({ unwrap: '…', … }))`. `defineMessages` requires all eight keys (compile error and `TypeError`) and rejects a misspelled one (compile error).
+- Your own or a translation: `setMessages(defineMessages({ unwrap: '…', … }))`. `defineMessages` requires a text for every key (compile error and `TypeError`) and rejects a misspelled one (compile error).
 - Some only: `setMessages({ unwrap: '…' })`; the rest show their key. Every call replaces the whole set; `setMessages({})` resets.
 - A text is a string or a function that returns one when the error is thrown. `matchTag` receives the tag, or `{tag}` in a string.
 
