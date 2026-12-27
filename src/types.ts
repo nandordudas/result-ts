@@ -74,11 +74,20 @@ export type TagHandlers<
   Key extends PropertyKey = 'type',
 > = { readonly [K in E[Key]]: (error: ByTag<E, K, Key>) => R }
 
+/** `K` if it is one known tag, `never` if it is a union or a wide type such as `string`: `{}` has all keys of a wide one. */
+type SingleTag<K, All = K> = K extends PropertyKey
+  ? [All] extends [K]
+    ? {} extends { [P in K]: unknown }
+      ? never
+      : K
+    : never
+  : never
+
 /**
  * The other members: what is left of the union once `K` has been handled.
- * A `K` that is a union removes none: the tag is one of them, and nobody knows which.
+ * A `K` that is a union, or as wide as `string`, removes none: the tag is one of them, and nobody knows which.
  */
-export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: K }
+export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: SingleTag<K> }
   ? [K] extends [E[Key]]
     ? never
     : E

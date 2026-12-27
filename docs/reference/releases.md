@@ -34,6 +34,7 @@ New:
 
 Fixed:
 
+- `catchTag` with a tag typed as a union, such as `'A' | 'B'`, or as `string`, also keeps an error whose own `type` is that same type. It was removed from the error type, though it can still occur.
 - A `matchTag` text that is a function is shown as it returns it, also when the tag contains `{tag}`.
 
 ## 1.6

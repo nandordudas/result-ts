@@ -624,6 +624,17 @@ expectType<Equal<WithoutTag<HttpError, 'Status'>, UrlError>>(true)
 // it stays when only one of its tags is handled, and so does an error without a tag
 expectType<Equal<WithoutTag<HttpError, 'Timeout'>, HttpError>>(true)
 expectType<Equal<WithoutTag<DomainError | Error, 'NotFound'>, Conflict | Error>>(true)
+// a union of tags removes nothing, not even a member with exactly those tags: it handles only one of them
+expectType<Equal<WithoutTag<UrlError, UrlError['type']>, UrlError>>(true)
+expectType<Equal<WithoutTag<DomainError, DomainError['type']>, DomainError>>(true)
+// nor does a tag typed as any string, any number or a pattern: the error may have another one
+expectType<Equal<WithoutTag<{ type: string }, string>, { type: string }>>(true)
+expectType<Equal<WithoutTag<{ type: number }, number>, { type: number }>>(true)
+expectType<Equal<WithoutTag<{ type: `E${number}` }, `E${number}`>, { type: `E${number}` }>>(true)
+// a number or a unique symbol is a single tag like any other
+declare const symbolTag: unique symbol
+expectType<Equal<WithoutTag<{ type: 404 } | Conflict, 404>, Conflict>>(true)
+expectType<Equal<WithoutTag<{ type: typeof symbolTag } | Conflict, typeof symbolTag>, Conflict>>(true)
 // a tag typed as any string is narrowed too
 declare const loose: { type: string; data: unknown }
 if (isTagged(loose, 'Ping')) expectType<Equal<typeof loose.type, 'Ping'>>(true)
