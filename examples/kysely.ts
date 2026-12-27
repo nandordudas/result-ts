@@ -34,17 +34,11 @@ export async function inTransaction<DB, T, E>(
   db: Kysely<DB>,
   body: (trx: Transaction<DB>) => AsyncResult<T, E>,
 ): AsyncResult<T, E | DatabaseError> {
-  let failed: Result<never, E> | undefined
-  const committed = await Result.fromAsync(
-    () =>
-      db.transaction().execute(async trx => {
-        const result = await body(trx)
-        if (!result.ok) failed = err(result.error)
-        return result.unwrap() // throws on Err, and a throw is what makes Kysely roll back
-      }),
+  const outcome = await Result.fromAsync(
+    () => Result.rollbackOnErr(callback => db.transaction().execute(callback), body),
     (cause): DatabaseError => ({ type: 'Database', cause }),
   )
-  return failed ?? committed
+  return outcome.andThen(result => result) // Result<Result<T, E>, Database> → Result<T, E | Database>
 }
 // #endregion bridge
 

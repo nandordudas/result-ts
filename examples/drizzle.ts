@@ -35,20 +35,11 @@ export async function inTransaction<T, E>(
   db: Db,
   body: (tx: Tx) => AsyncResult<T, E>,
 ): AsyncResult<T, E | ByTag<TransferError, 'Database'>> {
-  let failed: Result<never, E> | undefined
-  const committed = await Result.fromAsync(
-    () =>
-      db.transaction(async tx => {
-        const result = await body(tx)
-        if (!result.ok) {
-          failed = err(result.error)
-          tx.rollback() // throws Drizzle's TransactionRollbackError
-        }
-        return result.unwrap()
-      }),
+  const outcome = await Result.fromAsync(
+    () => Result.rollbackOnErr(callback => db.transaction(callback), body),
     cause => ({ type: 'Database', cause }),
   )
-  return failed ?? committed
+  return outcome.andThen(result => result) // Result<Result<T, E>, Database> → Result<T, E | Database>
 }
 // #endregion bridge
 

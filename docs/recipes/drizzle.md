@@ -10,7 +10,7 @@ description: 'Drizzle transactions that commit on Ok and roll back on Err, with 
 
 <<< @/../examples/drizzle.ts#bridge
 
-- The body returns an `AsyncResult`. On `Err`, the helper remembers it and calls `tx.rollback()` (which throws inside Drizzle), then returns the remembered `Err`.
+- The body returns an `AsyncResult`. On `Err`, [`rollbackOnErr`](/reference/api#rollbackonerr) throws inside Drizzle, which rolls back, and gives the caller that `Err`.
 - A real driver error (constraint violation, connection loss, bad SQL) also rolls back, and becomes `{ type: 'Database', cause }`.
 
 ## A transfer
@@ -20,7 +20,7 @@ description: 'Drizzle transactions that commit on Ok and roll back on Err, with 
 Every check inside the body is a typed failure. Writes made before an `Err` are rolled back by the database, not by hand.
 
 ::: tip Same pattern for other drivers
-The bridge only relies on "throw inside the callback → rollback". Prisma's `$transaction`, Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)) and `node-postgres` with `BEGIN` / `ROLLBACK` work the same way. For a hand-written transaction object, see the [`await using` recipe](./transaction).
+`rollbackOnErr` only relies on "throw inside the callback → rollback", as in Prisma's `$transaction` and Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)). For a hand-written transaction object, see the [`await using` recipe](./transaction).
 :::
 
 ## Source

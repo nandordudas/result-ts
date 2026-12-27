@@ -10,7 +10,7 @@ description: 'Kysely transactions that commit on Ok and roll back on Err, with t
 
 <<< @/../examples/kysely.ts#bridge
 
-- The body returns an `AsyncResult`. On `Err`, the helper remembers it, and `unwrap()` throws inside Kysely, which rolls back. The caller gets the remembered `Err`.
+- The body returns an `AsyncResult`. On `Err`, [`rollbackOnErr`](/reference/api#rollbackonerr) throws inside Kysely, which rolls back, and gives the caller that `Err`.
 - A real driver error (constraint violation, connection loss, bad SQL) also rolls back, and becomes `{ type: 'Database', cause }`.
 - It is generic over the database type, so one helper serves every table.
 
