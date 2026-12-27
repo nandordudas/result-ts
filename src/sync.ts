@@ -51,7 +51,7 @@ const unhandled = (tag: PropertyKey): string => textFor('matchTag', JSON.stringi
 /**
  * Calls the handler for `tag`.
  * Own handlers only: a tag the types did not foresee (untrusted data) must not reach
- * Object.prototype members such as `constructor` or `toString`.
+ * Object.prototype members such as `constructor` or `toString`, nor the `constructor` of a class of handlers.
  */
 function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
   if (!Object.hasOwn(handlers, tag)) throw new TypeError(unhandled(tag), { cause: error })
@@ -62,6 +62,7 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
  * Exhaustive match on a tagged union: one handler per `type`, each receiving the narrowed member.
  * A missing handler is a compile error (and a `TypeError` at runtime, for data that lied about its type);
  * the result is the union of the handlers' return types.
+ * Handlers must be own properties of the object: methods of a class are not found, though they compile.
  */
 export function matchTag<E extends { readonly type: PropertyKey }, H extends TagHandlers<E>>(
   error: E,
