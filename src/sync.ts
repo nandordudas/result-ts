@@ -195,6 +195,7 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  * `using` declaration in it is disposed (in reverse order) before `gen` returns.
  * Exceptions thrown by the body are not caught: they are defects, not Errs.
  * Do not `yield*` an Err inside `finally`: a cleanup cannot stop halfway, so `gen` throws there.
+ * If a `finally` block around it does the same, the generator stops there: `using` resources outside stay open.
  * After a `return` or a throw in the body it cannot tell, and that Err replaces the outcome.
  * @example
  * const total = gen(function* () {

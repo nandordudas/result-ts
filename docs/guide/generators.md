@@ -48,7 +48,7 @@ In `genAsync`, `yield*` awaits the value of an `Ok` that holds a promise or anot
 :::
 
 ::: danger Do not `yield*` inside `finally`
-When an `Err` ends the body, the driver closes the generator with `return()`, which runs its `finally` blocks. A `yield*` on another `Err` in there would stop the cleanup halfway, so `gen` throws at that line: the rest of the block is skipped, and the cleanup around it still runs, unless that does the same. After a `return` or a `throw` in the body, `gen` cannot tell: that `Err` silently becomes the result, as with a `return` inside `finally`. Put cleanup in [`using` declarations](./resources).
+When an `Err` ends the body, the driver closes the generator with `return()`, which runs its `finally` blocks. A `yield*` on another `Err` in there would stop the cleanup halfway, so `gen` throws at that line: the rest of the block is skipped, and the cleanup around it still runs, unless that does the same: then the generator stops there, and the `using` resources outside it are **not disposed**. After a `return` or a `throw` in the body, `gen` cannot tell: that `Err` silently becomes the result, as with a `return` inside `finally`. Put cleanup in [`using` declarations](./resources).
 :::
 
 ## When to use which
