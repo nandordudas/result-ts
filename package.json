@@ -59,7 +59,7 @@
     "test:watch": "vitest",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run build && pnpm run lint:pkg && pnpm run test",
     "build": "rslib build && node scripts/size.ts",
-    "bench": "vitest bench --run",
+    "bench": "rslib build && vitest bench --run --expect.requireAssertions=false",
     "charts": "node scripts/charts.ts",
     "release": "bumpp",
     "prepublishOnly": "pnpm run build",

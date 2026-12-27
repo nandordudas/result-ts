@@ -10,13 +10,16 @@ const sources: Record<string, string> = {
 export default defineConfig({
   plugins: [
     {
-      // Examples, benchmarks and docs import the package by name, as users do; run them against the source.
-      // Except test/: test/dist.test.ts must keep resolving the built package.
+      // Examples and docs import the package by name, as users do; run them against the source.
+      // Except test/, which checks the built package, and bench/: between source files, every access to an import
+      // goes through a getter of the module runner, and that would be measured too.
       name: 'package-name-to-source',
       enforce: 'pre',
       resolveId(id, importer) {
         const source = sources[id]
-        return source && !importer?.includes('/test/') ? fileURLToPath(new URL(source, import.meta.url)) : null
+        return source && !/\/(?:test|bench)\//.test(importer ?? '')
+          ? fileURLToPath(new URL(source, import.meta.url))
+          : null
       },
     },
   ],
