@@ -6,7 +6,7 @@ description: 'Benchmarks and bundle sizes of result-ts, and what a bundler keeps
 
 For the trade-off in a realistic handler, see [Cost vs. benefit](./cost-benefit).
 
-Measured with `pnpm bench` (vitest bench) on Node 26, Apple Silicon. Absolute numbers vary by machine; the ratios are what matter.
+Measured with `pnpm bench` (vitest bench, on the built package) on Node 26, Apple Silicon. Absolute numbers vary by machine; the ratios are what matter.
 
 ## Expected failures: return, don't throw
 
@@ -34,7 +34,7 @@ Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fa
 
 ## Narrowing
 
-`r.ok` and `r.isOk()` are the fastest checks; `instanceof Ok` is ~1.6× slower because it verifies the cross-copy brand.
+`r.ok` and `r.isOk()` are the fastest checks; `instanceof Ok` is ~6× slower because it verifies the cross-copy brand.
 
 ## Size
 

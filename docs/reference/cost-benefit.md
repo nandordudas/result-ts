@@ -33,7 +33,7 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 | `return err({ type })` vs `throw new Error()` + `catch` | **~40× faster**                  |
 | `err({ type })` vs `err(new Error())`                   | **~30× faster** (no stack trace) |
 | `ok(x).map(f).map(g)` vs plain code                     | ~2 % slower                      |
-| `r.ok` vs `instanceof Ok`                               | ~1.6× faster (brand check)       |
+| `r.ok` vs `instanceof Ok`                               | ~6× faster (brand check)         |
 
 The ~30× gap is the stack trace an `Error` captures on construction. Why leaving it out is right for expected failures, and what you lose, is in [Creating results](/guide/creating#no-stack-trace).
 
