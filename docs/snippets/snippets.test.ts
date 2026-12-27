@@ -19,6 +19,11 @@ describe('docs snippets', () => {
     expect(log.slice(created, created + 2)).toEqual(['create temp file', 'delete temp file'])
   })
 
+  it('generators: a bound body reads `this`', async () => {
+    const { planOfAda } = await import('./generators.ts')
+    expect(planOfAda.unwrap()).toBe('pro')
+  })
+
   it('messages: every step shows the text its comment promises', async () => {
     const { text, ...messages } = await import('./messages.ts')
     const { default: hungarian } = await import('./messages.hu.ts')

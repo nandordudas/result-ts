@@ -29,6 +29,14 @@ It is Rust's `?` operator, spelled `yield*`.
 
 Use `yield* await promiseOfResult` for async steps; synchronous results work with plain `yield*` in the same body.
 
+## `this` in a class method {#this}
+
+A generator is never an arrow function, so it has its own `this`: a plain `function* () {…}` that uses `this` does not compile (TS2683). Declare the type of `this` and bind it:
+
+<<< @/snippets/generators.ts#this{6,9}
+
+A constant works too: `const self = this` before the call, `self` in the body. It cannot reach `this` by mistake, and needs no `bind`.
+
 ## Rules
 
 ::: warning Exceptions are not caught

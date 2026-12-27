@@ -45,4 +45,20 @@ const planAsync = await Result.genAsync(async function* () {
 }) // Result<'free' | 'pro', LookupError>
 // #endregion genAsync
 
-export { plan, planAsync, planNested }
+// #region this
+class Teams {
+  readonly #fallback = 'free'
+
+  planOf(id: string) {
+    return Result.gen(
+      function* (this: Teams) {
+        const user = yield* findUser(id)
+        return ok(teams.get(user.teamId)?.plan ?? this.#fallback)
+      }.bind(this),
+    )
+  }
+}
+// #endregion this
+const planOfAda = new Teams().planOf('ada')
+
+export { plan, planAsync, planNested, planOfAda }

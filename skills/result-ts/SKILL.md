@@ -72,6 +72,7 @@ When reviewing code that uses the library, check each item:
 
 - `yield*` on an `Err` inside a `finally` block of a `gen` body makes `gen` throw (a cleanup cannot stop halfway) or, after a `return` or a `throw` in the body, silently replaces the outcome. Put cleanup in `using` declarations.
 - An overloaded function passed to `Result.wrap` / `wrapAsync` keeps only its last overload (`readFile` gives `string | Buffer`), and `JSON.parse` returns `any`. Wrap a typed arrow: `Result.wrap((text: string): unknown => JSON.parse(text))`.
+- A `gen` body in a class method has its own `this`: `Result.gen(function* (this: Service) {…}.bind(this))`.
 - An error whose message is a key, such as `result-ts:unwrap`, comes from the library: the key names the call, `cause` has the payload. Texts are opt-in ([references/api.md](references/api.md), Error messages).
 - Assertion functions narrow only when called by name (`assertOk(r)`); through an untyped object they are TS2775.
 - `matchTag`, `catchTag` and `isTagged` read the `type` field. For `_tag` / `kind` unions use `taggedBy('_tag')`.
