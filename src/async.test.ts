@@ -255,6 +255,14 @@ describe('genAsync', () => {
     })
   })
 
+  it('awaits the promise an Ok holds, as its type says', async () => {
+    const run = genAsync(async function* () {
+      const value: number = yield* ok(Promise.resolve(1))
+      return ok(value)
+    })
+    await expect(run).resolves.toStrictEqual(ok(1))
+  })
+
   it('keeps simultaneous runs of one body apart', async () => {
     const slow = Promise.withResolvers<Result<number, string>>()
     const steps = [slow.promise, Promise.resolve<Result<number, string>>(err('second'))]

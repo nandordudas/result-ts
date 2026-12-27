@@ -57,6 +57,7 @@ export function wrapAsync<A extends readonly unknown[], T, E>(
  * Async do-notation: like `gen`, but the body is an async generator, so it can
  * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
  * Async disposal finishes before the returned promise settles.
+ * As everywhere in an async generator, `yield*` awaits: the value of an Ok that holds a promise arrives resolved.
  */
 export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => AsyncGenerator<Y, R>,
