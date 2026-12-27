@@ -46,10 +46,7 @@ export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
 // ---------- tagged errors ----------
 
 /** The text for a tag without a handler. JSON.stringify quotes the tag: no log injection. */
-function unhandled(tag: PropertyKey): string {
-  const quoted = JSON.stringify(String(tag))
-  return textFor('matchTag', quoted).replaceAll('{tag}', () => quoted)
-}
+const unhandled = (tag: PropertyKey): string => textFor('matchTag', JSON.stringify(String(tag)))
 
 /**
  * Calls the handler for `tag`.

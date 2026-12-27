@@ -225,6 +225,7 @@ describe('the matchTag text', () => {
     { name: 'a newline, which cannot forge a log line', tag: 'a\nERROR b', quoted: String.raw`"a\nERROR b"` },
     { name: 'a quote', tag: 'say "hi"', quoted: String.raw`"say \"hi\""` },
     { name: 'a symbol', tag: Symbol('s'), quoted: '"Symbol(s)"' },
+    { name: 'the placeholder of a string text', tag: '{tag}', quoted: '"{tag}"' },
   ])('passes a function the quoted and escaped tag: $name', ({ tag, quoted }) => {
     const text = vi.fn((received: string) => `unhandled ${received}`)
     setMessages({ matchTag: text })

@@ -32,6 +32,10 @@ New:
 
 - `rollbackOnErr` rejects with `result-ts:rollbackOnErr` when `run` resolves before its callback has finished. It used to resolve to `undefined`. A translation made with `defineMessages` needs a text for this key.
 
+Fixed:
+
+- A `matchTag` text that is a function is shown as it returns it, also when the tag contains `{tag}`.
+
 ## 1.6
 
 New:

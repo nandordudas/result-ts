@@ -30,13 +30,17 @@ export function setMessages(messages: Partial<Messages>): void {
   globals[SHARED] = { ...messages }
 }
 
+/** `text` with the tag in it. What a function returns is final: a `{tag}` in it may come from the tag itself. */
+const filled = (text: Messages[keyof Messages] | undefined, tag: string): string | undefined =>
+  typeof text === 'function' ? text(tag) : text?.replaceAll('{tag}', () => tag)
+
 /**
  * The message of an error: the text set for `key`, or else the key, in the `namespace:key` form of i18n libraries.
- * Never empty. `tag` is what a `matchTag` text that is a function receives.
+ * Never empty. `tag` is for `matchTag`: a function receives it, and in a string it replaces `{tag}`. By default
+ * `{tag}` stands for itself, as it means nothing in the other texts.
  */
-export function textFor(key: keyof Messages, tag = ''): string {
-  const text = globals[SHARED]?.[key]
-  return (typeof text === 'function' ? text(tag) : text) || `result-ts:${key}`
+export function textFor(key: keyof Messages, tag = '{tag}'): string {
+  return filled(globals[SHARED]?.[key], tag) || `result-ts:${key}`
 }
 
 /**
