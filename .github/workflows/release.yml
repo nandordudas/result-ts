@@ -12,6 +12,7 @@ permissions: {}
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write # GitHub release with changelogithub notes
       id-token: write # npm trusted publishing + provenance
