@@ -20,9 +20,8 @@
   "eslint.enable": false,
   "prettier.enable": false,
 
-  // TypeScript 7 from the workspace (lib/getExePath.js locates the native tsgo binary).
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
-  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  // No "js/ts.tsdk.path": TypeScript 7 has no tsserver.js for it to point to. The editor uses the TypeScript that comes
+  // with VS Code; `pnpm typecheck` uses the workspace's.
   "js/ts.format.enabled": false, // oxfmt owns formatting
   "js/ts.preferences.preferTypeOnlyAutoImports": true, // matches verbatimModuleSyntax + consistent-type-imports
   "js/ts.preferences.importModuleSpecifierEnding": "auto", // keeps the real `.ts` extension
