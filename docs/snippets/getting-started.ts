@@ -32,6 +32,10 @@ export function parseUrl(raw: string): Result<URL, UrlError> {
     () => ({ type: 'InvalidUrl', raw }),
   )
 }
+
+// Without a wrapper: `URL.parse` returns null instead of throwing (Node 22.1, Chrome and Firefox 126, Safari 18).
+//   const url = URL.parse(raw)
+//   return url ? ok(url) : err({ type: 'InvalidUrl', raw })
 // #endregion wrap
 
 // #region combine

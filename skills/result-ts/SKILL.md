@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires @nandordudas/result-ts 1.5 or later and TypeScript 5.8 or later in strict mode. Runs on Node.js 22+ and ES2022 browsers.
 metadata:
   author: Nandor Dudas
-  version: '2026.12.26'
+  version: '2026.12.28'
 ---
 
 # result-ts
@@ -33,7 +33,7 @@ Reach for the references when the task needs them:
    - An async pipeline where each step uses the previous value → `ResultPromise.from(getUser(id)).andThen(u => getTeam(u.teamId)).map(t => t.name)`.
    - Independent results → `Result.all([…])` or `Result.all({ … })` (first `Err` wins).
    - Early return with a different success type → `if (!r.ok) return err(r.error)`. Returning the narrowed `r` itself does not typecheck.
-4. **Wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network', cause })`. Inside your own code, return `err` directly.
+4. **Prefer a platform function that does not throw** (`URL.parse(raw)` returns `null`: `url ? ok(url) : err(…)`). **Otherwise wrap throwing code once, at the edge**: `Result.try`, `Result.fromAsync`, `Result.wrap`, `Result.wrapAsync`, always with a mapper to a tagged error: `cause => ({ type: 'Network', cause })`. Inside your own code, return `err` directly.
 5. **Resources**: declare them with `using` / `await using` inside the `gen` body. An `Err` closes the generator, so they are disposed in reverse order before the `Err` is returned. For several acquisitions that can each fail, use `DisposableStack` plus `stack.move()` on success. For cleanup without a disposable object, `stack.defer(() => …)`.
 
 Done when: every expected failure is a tagged variant in the error type, no `throw` remains on an expected path, no `try` / `catch` wraps code that returns a Result, and the project's typecheck passes.

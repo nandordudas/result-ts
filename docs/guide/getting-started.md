@@ -48,6 +48,8 @@ The return type is the contract: callers see `ParseError` without reading the bo
 
 <<< @/snippets/getting-started.ts#wrap{4,5,6,7}
 
+If the platform has a variant that does not throw, such as `URL.parse`, prefer it: there is nothing to catch.
+
 For promises, use [`Result.fromAsync`](./interop#result-fromasync-promises).
 
 ## Combine steps
