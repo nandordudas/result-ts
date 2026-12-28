@@ -2,7 +2,7 @@ import type { Theme } from 'vitepress'
 import { useData } from 'vitepress'
 // Without Inter (loaded from Google Fonts); Figtree and Maple Mono are self-hosted below.
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { h } from 'vue'
+import { defineAsyncComponent, h, hydrateOnVisible } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
 import ChartImage from './ChartImage.vue'
@@ -10,8 +10,7 @@ import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
 import ExperimentalBanner from './ExperimentalBanner.vue'
 import HeroLogo from './HeroLogo.vue'
-import SlidevDeck from './walkthrough/SlidevDeck.vue'
-import WrapStory from './walkthrough/WrapStory.vue'
+import { animatePageChanges } from './transitions.ts'
 
 import '@fontsource-variable/figtree/wght.css'
 import '@fontsource-variable/figtree/wght-italic.css'
@@ -19,6 +18,13 @@ import '@fontsource/maple-mono/400.css'
 import '@fontsource/maple-mono/400-italic.css'
 import '@fontsource/maple-mono/700.css'
 import './custom.css'
+
+// One page each uses these: they are not part of what every page loads.
+const SlidevDeck = defineAsyncComponent(() => import('./walkthrough/SlidevDeck.vue'))
+const WrapStory = defineAsyncComponent({
+  loader: () => import('./walkthrough/WrapStory.vue'),
+  hydrate: hydrateOnVisible({ rootMargin: '200px' }),
+})
 
 export default {
   extends: DefaultTheme,
@@ -31,7 +37,8 @@ export default {
       'doc-before': () => (frontmatter.value.experimental ? h(ExperimentalBanner) : null),
     })
   },
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
+    animatePageChanges(router)
     app.component('ArchifyDiagram', ArchifyDiagram)
     app.component('ChartImage', ChartImage)
     app.component('ConsentButton', ConsentButton)

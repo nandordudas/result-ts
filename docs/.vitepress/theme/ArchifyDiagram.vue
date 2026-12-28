@@ -2,6 +2,11 @@
 import { useData, withBase } from 'vitepress'
 import { computed } from 'vue'
 
+import LazyFrame from './LazyFrame.vue'
+
+// Registered here and not only used in the template, or `oxlint --fix` deletes the import.
+defineOptions({ components: { LazyFrame } })
+
 // Embeds an interactive archify viewer (pan/zoom, focus, source links) from docs/public/diagrams.
 const props = withDefaults(defineProps<{ name: string; title: string; height?: number }>(), { height: 560 })
 
@@ -12,7 +17,9 @@ const src = computed(() => `${page.value}?embed=1&theme=${isDark.value ? 'dark' 
 
 <template>
   <figure class="archify">
-    <iframe :key="src" :src="src" :title="title" :style="{ height: `${height}px` }" loading="lazy" />
+    <div :style="{ height: `${height}px` }">
+      <LazyFrame :src="src" :title="title" />
+    </div>
     <figcaption>
       <span>{{ title }}</span>
       <a :href="page" target="_blank" rel="noopener">Open interactive view ↗</a>
@@ -27,12 +34,6 @@ const src = computed(() => `${page.value}?embed=1&theme=${isDark.value ? 'dark' 
   border-radius: 12px;
   overflow: hidden;
   background: var(--vp-c-bg-soft);
-}
-
-iframe {
-  display: block;
-  width: 100%;
-  border: 0;
 }
 
 figcaption {

@@ -42,6 +42,8 @@ When you upgrade: code that calls such a wrapped function on its own stops compi
 
 1.9.1 changes no code: the documentation moved to [result-ts.dev](https://result-ts.dev), and the README and the agent skill link there.
 
+1.9.2 changes no code either: pages of the documentation change with an animation and load less.
+
 ## 1.8
 
 New:

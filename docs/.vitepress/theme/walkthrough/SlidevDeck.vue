@@ -3,6 +3,11 @@
 import { withBase } from 'vitepress'
 import { computed } from 'vue'
 
+import LazyFrame from '../LazyFrame.vue'
+
+// Registered here and not only used in the template, or `oxlint --fix` deletes the import.
+defineOptions({ components: { LazyFrame } })
+
 const props = defineProps<{ name: string; title: string }>()
 
 const page = computed(() => withBase(`/slides/${props.name}/index.html`))
@@ -11,7 +16,7 @@ const page = computed(() => withBase(`/slides/${props.name}/index.html`))
 <template>
   <figure class="slidev-deck">
     <div class="frame">
-      <iframe :src="`${page}#/1?embedded=true`" :title="title" loading="lazy" allow="fullscreen" />
+      <LazyFrame :src="`${page}#/1?embedded=true`" :title="title" />
     </div>
     <figcaption>
       <span>{{ title }}</span>
@@ -31,13 +36,6 @@ const page = computed(() => withBase(`/slides/${props.name}/index.html`))
 
 .frame {
   aspect-ratio: 16 / 9;
-}
-
-iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
 }
 
 figcaption {
