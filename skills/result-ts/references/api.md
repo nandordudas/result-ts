@@ -94,7 +94,7 @@ The library's own errors show a key, with the payload in `cause`: `result-ts:unw
 
 ## `ResultPromise` (async chaining)
 
-`ResultPromise.from(resultOrPromise)` returns a `Promise<Result<T, E>>` subclass with `map`, `mapErr`, `andThen`, `orElse`, `catchTag`, `inspect`, `inspectErr` (callbacks may be async or return `Promise<Result>`) and `match`, `unwrap`, `unwrapOr`, `unwrapOrElse` (return plain promises). Assignable to `AsyncResult`; never catches a throwing callback.
+`ResultPromise.from(resultOrPromise)` returns a `Promise<Result<T, E>>` subclass with `map`, `mapErr`, `andThen`, `orElse`, `catchTag`, `inspect`, `inspectErr` (callbacks may be async or return `Promise<Result>`) and `match`, `unwrap`, `expect` (since 1.8), `unwrapOr`, `unwrapOrElse` (return plain promises). Assignable to `AsyncResult`; never catches a throwing callback.
 
 ## `taggedBy(key)`
 

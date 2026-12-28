@@ -124,10 +124,11 @@ const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T
 | `inspect(f)` / `inspectErr(f)`                  | `ResultPromise<T, E>`; waits for `f`, which may be async        |
 | `match({ ok, err })`                            | `Promise<A \| B>`                                               |
 | `unwrap()`                                      | `Promise<T>`; rejects with `UnwrapError` on `Err`               |
+| `expect(message)`                               | like `unwrap()`, with your own message. **Since 1.8**           |
 | `unwrapOr(x)` / `unwrapOrElse(f)`               | `Promise<T \| Awaited<U>>`                                      |
 | `then` / `catch` / `finally`                    | a plain `Promise` (the callbacks may return anything)           |
 
-Not on `ResultPromise`: `ok`, `isOk` / `isErr`, `expect`, `unwrapErr`, `toJSON` and `yield*`. `await` it first; the awaited value is a normal `Result`.
+Not on `ResultPromise`: `ok`, `isOk` / `isErr`, `unwrapErr`, `toJSON` and `yield*`. `await` it first; the awaited value is a normal `Result`.
 
 ## `taggedBy(key)`
 

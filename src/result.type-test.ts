@@ -602,6 +602,8 @@ void rp.match<string>({ ok: String, err: () => 0 })
 
 const rpUnwrapped = rp.unwrap()
 expectType<Equal<typeof rpUnwrapped, Promise<number>>>(true)
+const rpExpected = rp.expect('checked above')
+expectType<Equal<typeof rpExpected, Promise<number>>>(true)
 // a fallback that is a promise is awaited, so it does not show up in the value type
 const rpOr = rp.unwrapOr(Promise.resolve('none'))
 expectType<Equal<typeof rpOr, Promise<number | string>>>(true)

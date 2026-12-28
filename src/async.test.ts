@@ -391,7 +391,7 @@ describe('ResultPromise', () => {
 
   it('has the documented methods and no others', () => {
     expect(Object.getOwnPropertyNames(ResultPromise.prototype).toSorted().join(' ')).toBe(
-      'andThen catchTag constructor inspect inspectErr map mapErr match orElse unwrap unwrapOr unwrapOrElse',
+      'andThen catchTag constructor expect inspect inspectErr map mapErr match orElse unwrap unwrapOr unwrapOrElse',
     )
   })
 
@@ -538,6 +538,7 @@ describe('ResultPromise chains', () => {
   const ends = [
     ...steps,
     { method: 'unwrap', apply: (p: Source) => p.unwrap() },
+    { method: 'expect', apply: (p: Source) => p.expect('the source cannot fail') },
     { method: 'unwrapOr', apply: (p: Source) => p.unwrapOr(0) },
     { method: 'unwrapOrElse', apply: (p: Source, f: Callback) => p.unwrapOrElse(f) },
     { method: 'match', apply: (p: Source, f: Callback) => p.match({ ok: f, err: f }) },
@@ -551,16 +552,19 @@ describe('ResultPromise chains', () => {
   })
 })
 
-describe('ResultPromise unwrap, unwrapOr and unwrapOrElse', () => {
-  it('unwrap resolves to the value', async () => {
-    await expect(source(success).unwrap()).resolves.toBe(value)
+describe('ResultPromise unwrap, expect, unwrapOr and unwrapOrElse', () => {
+  const unwraps = [
+    { method: 'unwrap', apply: (p: Source) => p.unwrap(), message: 'result-ts:unwrap' },
+    { method: 'expect', apply: (p: Source) => p.expect('seeded at startup'), message: 'seeded at startup' },
+  ]
+
+  it.each(unwraps)('$method resolves to the value', async ({ apply }) => {
+    await expect(apply(source(success))).resolves.toBe(value)
   })
 
-  it('unwrap rejects with an UnwrapError that has the error as cause', async () => {
-    const thrown = (await source(failed)
-      .unwrap()
-      .catch((error: unknown) => error)) as Error
-    expect(thrown).toStrictEqual(new UnwrapError('result-ts:unwrap', { cause: failure }))
+  it.each(unwraps)('$method rejects with an UnwrapError that has the error as cause', async ({ apply, message }) => {
+    const thrown = (await apply(source(failed)).catch((error: unknown) => error)) as Error
+    expect(thrown).toStrictEqual(new UnwrapError(message, { cause: failure }))
     expect(thrown.cause).toBe(failure)
   })
 

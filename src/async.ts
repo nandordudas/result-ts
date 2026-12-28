@@ -189,6 +189,11 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return this.then(r => r.unwrap())
   }
 
+  /** Like `unwrap`, with your own message: state why an `Err` is impossible here. */
+  expect(message: string): Promise<T> {
+    return this.then(r => r.expect(message))
+  }
+
   /** Resolves to the value, or to `fallback` on an `Err`. */
   unwrapOr<U>(fallback: U): Promise<T | Awaited<U>> {
     return this.then(r => r.unwrapOr(fallback)) as Promise<T | Awaited<U>>

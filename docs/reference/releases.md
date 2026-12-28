@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                                   | Since |
 | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [`ResultPromise.expect`](./api#resultpromise)                                                                           | 1.8   |
 | [`rollbackOnErr`](./api#rollbackonerr)                                                                                  | 1.6   |
 | [`defineMessages`](/guide/messages#translate), texts as functions                                                       | 1.5   |
 | [`TagHandlers`](./types#taghandlers), [`WithoutTag`](./types#tagof-bytag), [`AnyResult`](./types#anyresult), `TaggedBy` | 1.5   |
@@ -25,6 +26,12 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
+
+## 1.8
+
+New:
+
+- `ResultPromise` has [`expect(message)`](./api#resultpromise), like `Result`: it rejects with your own message on an `Err`.
 
 ## 1.7
 
