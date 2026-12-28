@@ -42,7 +42,10 @@ function checkout(cartId: string): AsyncResult<Order, CheckoutError> {
   return Result.genAsync(async function* () {
     const cart = yield* await Result.fromAsync(
       () => carts.find(cartId),
-      (): CheckoutError => ({ type: 'CartNotFound', cartId }),
+      (e): CheckoutError => {
+        if (e instanceof NotFoundError) return { type: 'CartNotFound', cartId }
+        throw e // a lost connection is not a missing cart
+      },
     )
     if (!cart.items.length) return err({ type: 'EmptyCart' })
     return Result.fromAsync(
@@ -56,7 +59,7 @@ function checkout(cartId: string): AsyncResult<Order, CheckoutError> {
 }
 ```
 
-The mapper rethrows what it does not recognize, so defects (programming errors, unexpected driver failures) still surface as exceptions instead of being silently typed as expected failures.
+Both mappers rethrow what they do not recognize, so defects (programming errors, unexpected driver failures) still surface as exceptions instead of being silently typed as expected failures.
 
 ## Common mistakes
 
