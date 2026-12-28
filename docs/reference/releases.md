@@ -40,6 +40,8 @@ Fixed:
 
 When you upgrade: code that calls such a wrapped function on its own stops compiling (TS2684). It never worked; [call it on its object](/guide/troubleshooting#ts2684).
 
+1.9.1 changes no code: the documentation moved to [result-ts.dev](https://result-ts.dev), and the README and the agent skill link there.
+
 ## 1.8
 
 New:
