@@ -4,7 +4,7 @@ description: 'Close files, connections and transactions on every path: using, aw
 
 # Resource cleanup
 
-Explicit Resource Management (`using`, `await using`, `DisposableStack`) is standard JavaScript (ES2026) and supported by Node ≥ 24 and TypeScript ≥ 5.2. It combines naturally with `Result.gen`: an early `Err` **closes** the generator, which disposes every `using` declaration in reverse order before the `Err` is returned.
+Explicit Resource Management (`using`, `await using`, `DisposableStack`) is standard JavaScript (ES2027) and supported by Node ≥ 24 and TypeScript ≥ 5.2. It combines naturally with `Result.gen`: an early `Err` **closes** the generator, which disposes every `using` declaration in reverse order before the `Err` is returned.
 
 ## `using` inside `Result.gen`
 
