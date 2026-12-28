@@ -743,6 +743,10 @@ expectType<Equal<typeof fromTable, string>>(true)
 const mixedHandlers = { NotFound: (e: NotFound) => e.id, Conflict: () => 409 }
 const fromMixed = matchTag(domain, mixedHandlers)
 expectType<Equal<typeof fromMixed, string | number>>(true)
+// the result then includes what the extra handlers return: wider than needed, never wrong
+const sharedHandlers = { ...mixedHandlers, Gone: () => true }
+const fromSharedTable = matchTag(domain, sharedHandlers)
+expectType<Equal<typeof fromSharedTable, string | number | boolean>>(true)
 const partial = { NotFound: () => 404 }
 // @ts-expect-error: missing Conflict handler, also in a table
 matchTag(domain, partial)
