@@ -185,6 +185,7 @@ function navigation() {
             { text: 'Comparison', link: '/reference/comparison' },
             { text: 'Compatibility', link: '/reference/compatibility' },
             { text: 'Release history', link: '/reference/releases' },
+            { text: 'Built with', link: '/reference/built-with' },
           ],
         },
       ],
