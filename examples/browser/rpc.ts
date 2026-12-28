@@ -26,20 +26,34 @@ export interface Endpoint {
 }
 
 /** Failures of the channel itself, added to the handler's own errors. */
-export type RpcError = { type: 'Timeout'; ms: number } | { type: 'Protocol'; received: unknown } | { type: 'Closed' }
+export type RpcError = { type: 'Timeout'; ms: number } | { type: 'Protocol'; received: unknown } | { type: 'Closed' } | { type: 'Crashed' }
 
-/** What the worker posts back: the request id and the plain form of the Result. */
-type Envelope = { id: number; result: unknown }
+/** What the worker posts back: the request id and the plain form of the Result, or `crashed` after a defect. */
+type Envelope = { id: number; result?: unknown; crashed?: true }
 
 /** Worker side: run the handler and send back the plain form of its Result. */
 export function serve<Req, T, E>(endpoint: Endpoint, handler: (request: Req) => Result<T, E> | AsyncResult<T, E>) {
   const listener = async (event: MessageLike<{ id: number; request: Req }>) => {
-    const result = await handler(event.data.request)
-    endpoint.postMessage({ id: event.data.id, result: result.toJSON() } satisfies Envelope)
+    const { id, request } = event.data
+    try {
+      const result = await handler(request)
+      endpoint.postMessage({ id, result: result.toJSON() } satisfies Envelope)
+    } catch (defect) {
+      endpoint.postMessage({ id, crashed: true } satisfies Envelope) // no details: the client only needs to stop waiting
+      throw defect // still a bug: let the worker report it
+    }
   }
   endpoint.addEventListener('message', listener)
   endpoint.start?.()
   return () => endpoint.removeEventListener('message', listener)
+}
+
+/** Reads a reply. Only the shape is checked; the payload types are the worker's contract. */
+function readReply<T, E>({ result, crashed }: Envelope): Result<T, E | RpcError> {
+  if (crashed) return err({ type: 'Crashed' })
+  return Result.isJSON(result)
+    ? Result.fromJSON(result as ResultJSON<T, E>)
+    : err({ type: 'Protocol', received: result })
 }
 
 /** Client side: `call` posts a request and resolves with the matching reply. Owns the endpoint: dispose it with `using`. */
@@ -58,16 +72,13 @@ export class RpcClient<Req, T, E> implements Disposable {
   }
 
   readonly #onMessage = (event: MessageLike<Envelope>) => {
-    const { id, result } = event.data
+    const { id } = event.data
     const settle = this.#pending.get(id)
     this.#pending.delete(id)
-    // Shape checked here; the payload types are the worker's contract.
-    settle?.(
-      Result.isJSON(result) ? Result.fromJSON(result as ResultJSON<T, E>) : err({ type: 'Protocol', received: result }),
-    )
+    settle?.(readReply(event.data))
   }
 
-  /** Sends one request. Resolves to the handler's Result, or to an RpcError on timeout, bad reply or dispose. */
+  /** Sends one request. Resolves to the handler's Result, or to an RpcError on timeout, crash, bad reply or dispose. */
   call(request: Req): AsyncResult<T, E | RpcError> {
     if (this.#closed) return Promise.resolve(err({ type: 'Closed' }))
     const id = this.#nextId++

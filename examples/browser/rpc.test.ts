@@ -50,6 +50,26 @@ describe('RpcClient over a MessagePort', () => {
     worker.close?.()
   })
 
+  it('a handler that throws → Crashed for the client, and the defect still surfaces in the worker', async () => {
+    const boom = new Error('bug')
+    let deliver: (event: MessageLike) => unknown = () => {}
+    const postMessage = vi.fn()
+    serve({ postMessage, addEventListener: (_, listener) => (deliver = listener), removeEventListener: vi.fn() }, () => {
+      throw boom
+    })
+    await expect(deliver({ data: { id: 7, request: {} } })).rejects.toBe(boom)
+    expect(postMessage).toHaveBeenCalledExactlyOnceWith({ id: 7, crashed: true })
+
+    const { client, worker } = channel()
+    worker.addEventListener('message', (e: MessageLike<{ id: number }>) =>
+      worker.postMessage({ id: e.data.id, crashed: true }),
+    )
+    worker.start?.()
+    using rpc = new RpcClient<Req, number, never>(client)
+    expect((await rpc.call({ a: 1, b: 1 })).unwrapErr()).toStrictEqual({ type: 'Crashed' })
+    worker.close?.()
+  })
+
   it('dispose fails calls in flight with Closed', async () => {
     const { client, worker } = channel()
     const rpc = new RpcClient<Req, number, never>(client)

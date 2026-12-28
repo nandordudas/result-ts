@@ -19,6 +19,7 @@ thumb.match({
       UnsupportedFormat: e => toast(`Cannot read ${e.mime}`),
       Timeout: () => toast('That took too long'),
       Protocol: () => report('worker protocol mismatch'),
+      Crashed: () => toast('Something went wrong'),
       Closed: () => {},
     }),
 })
@@ -35,6 +36,7 @@ serve(globalThis, async (request: ResizeRequest) => resize(request)) // returns 
 
 - Works with anything that has the Worker message API: `Worker`, `MessagePort` (iframes, `MessageChannel`), the worker's own global scope (`globalThis`).
 - Results cross the boundary as `toJSON()` and come back as real `Ok` / `Err` instances, validated with `Result.isJSON`.
+- A handler that **throws** has a bug. The client gets `{ type: 'Crashed' }` at once instead of waiting for the timeout, and the exception is rethrown in the worker, where error reporting sees it.
 - Each call has a timeout; `using` the client terminates the worker and fails pending and later calls with `{ type: 'Closed' }`.
 
 ## Source
