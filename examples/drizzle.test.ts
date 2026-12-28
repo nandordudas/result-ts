@@ -8,10 +8,18 @@ import type { Db } from './drizzle.ts'
 
 let client: PGlite
 let db: Db
+const locked: unknown[] = [] // the ids of locked rows, in order
 
 beforeAll(async () => {
   client = new PGlite() // in-process Postgres (WASM): no server needed
-  db = drizzle({ client })
+  db = drizzle({
+    client,
+    logger: {
+      logQuery: (query, params) => {
+        if (query.endsWith('for update')) locked.push(...params)
+      },
+    },
+  })
   await client.exec('create table accounts (id text primary key, owner text not null, balance integer not null)')
 })
 
@@ -37,6 +45,19 @@ describe('transfer with Drizzle', () => {
       amount: 30,
     })
     expect(await balances()).toStrictEqual({ a: 70, b: 30 })
+  })
+
+  it('locks in the same order in both directions, and a self-transfer nets to zero', async () => {
+    for (const [from, to] of [
+      ['a', 'b'],
+      ['b', 'a'],
+      ['a', 'a'],
+    ] as const) {
+      locked.length = 0
+      expect((await transfer(db, { from, to, amount: 10 })).unwrap()).toStrictEqual({ from, to, amount: 10 })
+      expect(locked).toStrictEqual([from, to].toSorted())
+    }
+    expect(await balances()).toStrictEqual({ a: 100, b: 0 })
   })
 
   it('Err rolls the database transaction back', async () => {

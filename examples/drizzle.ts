@@ -51,13 +51,22 @@ const findAccount = async (tx: Tx, id: string): AsyncResult<typeof accounts.$inf
 }
 
 // #region transfer
+/** Locks both accounts, always in the order of their ids: opposite transfers (a → b, b → a) cannot deadlock. */
+function lockAccounts(tx: Tx, from: string, to: string) {
+  return Result.genAsync(async function* () {
+    const [low, high] = from < to ? [from, to] : [to, from]
+    const first = yield* await findAccount(tx, low)
+    const second = yield* await findAccount(tx, high)
+    return ok(from < to ? { source: first, target: second } : { source: second, target: first })
+  })
+}
+
 /** Moves `amount` between two accounts, all or nothing. */
 export function transfer(db: Db, { from, to, amount }: { from: string; to: string; amount: number }) {
   return inTransaction(db, tx =>
     Result.genAsync(async function* () {
       if (!Number.isInteger(amount) || amount <= 0) return err({ type: 'InvalidAmount', amount })
-      const source = yield* await findAccount(tx, from)
-      const target = yield* await findAccount(tx, to)
+      const { source, target } = yield* await lockAccounts(tx, from, to)
       if (source.balance < amount)
         return err({ type: 'InsufficientFunds', id: from, balance: source.balance, amount })
 

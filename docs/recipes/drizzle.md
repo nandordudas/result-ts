@@ -17,7 +17,7 @@ description: 'Drizzle transactions that commit on Ok and roll back on Err, with 
 
 <<< @/../examples/drizzle.ts#transfer
 
-Every check inside the body is a typed failure. Writes made before an `Err` are rolled back by the database, not by hand.
+Every check inside the body is a typed failure. Writes made before an `Err` are rolled back by the database, not by hand. `lockAccounts` takes the row locks in one fixed order. In the order of the caller, a transfer from A to B and one from B to A could each hold the row the other needs, and the database would abort one of them.
 
 ::: tip Same pattern for other drivers
 `rollbackOnErr` only relies on "throw inside the callback → rollback", as in Prisma's `$transaction` and Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)). For a hand-written transaction object, see the [`await using` recipe](./transaction).
