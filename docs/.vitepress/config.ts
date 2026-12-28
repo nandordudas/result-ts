@@ -5,6 +5,7 @@ import { defineConfig } from 'vitepress'
 
 import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
+import { pageHead, writePreviewImages } from './seo.ts'
 
 const repo = 'https://github.com/nandordudas/result-ts'
 
@@ -39,19 +40,15 @@ export default defineConfig({
   // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
   // server-side redirects, so its 404 page sends /hu/... to the English page.
   // Every other page names its canonical URL and gets its own link preview.
-  transformHead({ page, pageData, title, description }) {
-    if (page === '404.md') return [['script', {}, hungarianRedirect]]
-    const url = `${site}/${pageData.relativePath.replace(/(?:^index)?\.md$/, '')}`
-    return [
-      ['link', { rel: 'canonical', href: url }],
-      ['meta', { property: 'og:url', content: url }],
-      ['meta', { property: 'og:title', content: title }],
-      ['meta', { property: 'og:description', content: description }],
-    ]
+  transformHead(context) {
+    return context.page === '404.md' ? [['script', {}, hungarianRedirect]] : pageHead(context, site)
   },
   sitemap: { hostname: `${site}/` },
-  buildEnd({ outDir, srcDir, site: { title, description } }) {
+  async buildEnd(siteConfig) {
+    const { outDir, srcDir } = siteConfig
+    const { title, description } = siteConfig.site
     writeLlmsFiles(outDir, { title, description, url: site, srcDir, sidebar: navigation().sidebar })
+    await writePreviewImages(siteConfig, site)
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],

@@ -79,6 +79,7 @@
     "@electric-sql/pglite": "catalog:examples",
     "@fontsource-variable/figtree": "catalog:docs",
     "@fontsource/maple-mono": "catalog:docs",
+    "@nolebase/vitepress-plugin-og-image": "catalog:docs",
     "@rslib/core": "catalog:build",
     "@shikijs/magic-move": "catalog:docs",
     "@slidev/cli": "catalog:docs",

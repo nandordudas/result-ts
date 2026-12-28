@@ -1,5 +1,7 @@
 ---
 layout: home
+title: result-ts
+titleTemplate: Typed Result for TypeScript
 
 hero:
   name: result-ts

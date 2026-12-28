@@ -11,6 +11,7 @@ catalogs:
   docs:
     '@fontsource-variable/figtree': ^5.3.0
     '@fontsource/maple-mono': ^5.3.0
+    '@nolebase/vitepress-plugin-og-image': ^2.21.1
     '@shikijs/magic-move': ^4.6.0
     '@slidev/cli': ^53.2.1
     '@slidev/theme-default': ^0.25.0

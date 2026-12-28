@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs'
+
+import { describe, expect, it } from 'vitest'
+
+import { pageHead } from '../docs/.vitepress/seo.ts'
+
+const site = 'https://example.com'
+
+function headOf(relativePath: string, title = 'A page') {
+  const pageData = { relativePath, title, lastUpdated: Date.UTC(2_026, 0, 2) }
+  const head = pageHead({ pageData, title, description: 'About </script>' }, site)
+  const json = head.find(([tag]) => tag === 'script')![2]!
+  return { head, json, graph: JSON.parse(json)['@graph'] as Record<string, unknown>[] }
+}
+
+describe('page head', () => {
+  it.each([
+    ['index.md', `${site}/`],
+    ['guide/why.md', `${site}/guide/why`],
+  ])('%s has the canonical URL %s', (path, href) => {
+    expect(headOf(path).head).toContainEqual(['link', { rel: 'canonical', href }])
+  })
+
+  it('names the section of a page in its breadcrumbs', () => {
+    const { graph } = headOf('guide/why.md', 'Why Result?')
+    expect(graph[0]).toMatchObject({ headline: 'Why Result?', dateModified: '2026-01-02T00:00:00.000Z' })
+    expect(graph[1]!.itemListElement).toMatchObject([
+      { position: 1, item: `${site}/` },
+      { position: 2, name: 'Guide' },
+      { position: 3, item: `${site}/guide/why` },
+    ])
+  })
+
+  it('keeps a text from closing the script', () => {
+    const { json, graph } = headOf('guide/why.md')
+    expect(json).not.toContain('<')
+    expect(graph[0]!.description).toBe('About </script>')
+  })
+})
+
+it('robots.txt names the sitemap of the deployed site', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const [, deployed] = /^const site = '(.+)'$/m.exec(read('../docs/.vitepress/config.ts'))!
+  expect(read('../docs/public/robots.txt')).toContain(`Sitemap: ${deployed}/sitemap.xml`)
+})
