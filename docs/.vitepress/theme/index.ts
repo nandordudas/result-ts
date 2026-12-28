@@ -32,7 +32,7 @@ export default {
     const { frontmatter } = useData()
     return h(DefaultTheme.Layout, null, {
       'home-hero-image': () => h(HeroLogo),
-      'layout-bottom': () => h(ConsentBanner),
+      'layout-top': () => h(ConsentBanner),
       // Pages with `experimental: true` in their frontmatter get a warning banner.
       'doc-before': () => (frontmatter.value.experimental ? h(ExperimentalBanner) : null),
     })

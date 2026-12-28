@@ -24,7 +24,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section v-if="open" class="consent" aria-label="Analytics consent">
+  <section v-if="open" class="consent" tabindex="-1" aria-label="Analytics consent">
     <p>
       May this site use Google Analytics cookies to see which pages help and what is missing?
       <a href="/privacy">What is measured</a>
@@ -61,6 +61,25 @@ div {
   display: flex;
   gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+/* On a phone it is a low strip, so the buttons of the home page stay in reach. */
+@media (max-width: 640px) {
+  .consent {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    padding: 0.6rem 1rem;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  div {
+    margin-top: 0.5rem;
+  }
 }
 
 /* Both answers look the same: neither is the "right" one. */

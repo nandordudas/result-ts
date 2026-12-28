@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { nextTick } from 'vue'
+
 import { asking } from './analytics.ts'
 
-function askAgain() {
+/** Opens the banner and moves the focus there: it comes first on the page, far from this button. */
+async function askAgain() {
   asking.value = true
+  await nextTick()
+  document.querySelector<HTMLElement>('.consent')?.focus()
 }
 </script>
 
