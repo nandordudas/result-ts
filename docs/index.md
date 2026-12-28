@@ -4,7 +4,7 @@ layout: home
 hero:
   name: result-ts
   text: Errors you can see in the type
-  tagline: A typed Result&lt;T, E&gt; for TypeScript - generator do-notation, using / await using cleanup, exhaustive tagged errors. 1.7 kB, no dependencies.
+  tagline: A typed <code>Result&lt;T, E&gt;</code> for TypeScript - generator do-notation, <code>using</code> / <code>await using</code> cleanup, exhaustive tagged errors. 1.7 kB, no dependencies.
   image:
     src: /logo.svg
     alt: result-ts
