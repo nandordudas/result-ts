@@ -4,6 +4,9 @@ info: Walkthrough deck for @nandordudas/result-ts
 theme: default
 routerMode: hash
 colorSchema: dark
+# Slidev would load its fonts from Google, which the privacy page rules out.
+fonts:
+  provider: none
 transition: slide-left
 mdc: true
 ---
