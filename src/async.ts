@@ -34,19 +34,19 @@ export async function fromAsync<T, E>(
 }
 
 /** Async counterpart of `wrap`: the returned function never rejects. */
-export function wrapAsync<A extends readonly unknown[], T>(
-  f: (...args: A) => T | PromiseLike<T>,
-): (...args: A) => AsyncResult<Awaited<T>>
+export function wrapAsync<A extends readonly unknown[], T, This = unknown>(
+  f: (this: This, ...args: A) => T | PromiseLike<T>,
+): (this: This, ...args: A) => AsyncResult<Awaited<T>>
 /** Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error. */
-export function wrapAsync<A extends readonly unknown[], T, const E>(
-  f: (...args: A) => T | PromiseLike<T>,
+export function wrapAsync<A extends readonly unknown[], T, const E, This = unknown>(
+  f: (this: This, ...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
-): (...args: A) => AsyncResult<Awaited<T>, E>
-export function wrapAsync<A extends readonly unknown[], T, E>(
-  f: (...args: A) => T | PromiseLike<T>,
+): (this: This, ...args: A) => AsyncResult<Awaited<T>, E>
+export function wrapAsync<A extends readonly unknown[], T, E, This = unknown>(
+  f: (this: This, ...args: A) => T | PromiseLike<T>,
   onReject?: (thrown: unknown) => E,
-): (...args: A) => AsyncResult<Awaited<T>, E | Error> {
-  return function (this: unknown, ...args) {
+): (this: This, ...args: A) => AsyncResult<Awaited<T>, E | Error> {
+  return function (this: This, ...args) {
     return fromAsync(() => f.call(this, ...args), onReject!)
   }
 }

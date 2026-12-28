@@ -31,6 +31,19 @@ return Result.gen(this, function* () {
 
 More in [Generators](./generators#this).
 
+## TS2684: The `this` context of type `void` is not assignable {#ts2684}
+
+You call a function from `Result.wrap` or `Result.wrapAsync` on its own, and the original declares a `this`. It would fail at runtime, so keep the object (**checked since 1.9**):
+
+```ts
+const safeQuery = Result.wrapAsync(client.query) // query(this: Client, sql: string)
+safeQuery('select 1') // [!code error]
+
+const safeQuery = Result.wrapAsync((sql: string) => client.query(sql)) // ✓
+```
+
+More in [Wrapping throwing code](./interop).
+
 ## TS2322: `return r` does not compile after `if (!r.ok)` {#return-r}
 
 `r` is still an `Err` of the **old** value type, and your function returns another one. Return the error in a new `Err`:

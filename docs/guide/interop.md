@@ -42,7 +42,7 @@ A mapper that throws makes `Result.try` throw and `fromAsync` reject, so defects
 
 <<< @/snippets/interop.ts#wrap{2}
 
-The wrapped function keeps its parameter list and forwards `this`, so it is a drop-in replacement, also for methods: `client.safeQuery = Result.wrapAsync(client.query)` still calls `query` with `this === client`.
+The wrapped function keeps its parameter list and forwards `this`, so it is a drop-in replacement, also for methods: `client.safeQuery = Result.wrapAsync(client.query)` still calls `query` with `this === client`. **Since 1.9** the type keeps a declared `this` too: if `query` is declared as `query(this: Client, …)`, calling the wrapped function without a client does not compile.
 
 ::: warning Overloaded functions
 Only the last overload survives: `Result.wrapAsync(readFile)` returns `string | Buffer`, whatever you pass. Wrap an arrow to choose the signature: `(path: string) => readFile(path, 'utf8')`. The arrow around `JSON.parse` above does the same for its `any`, which becomes `unknown`. Generic functions stay generic.

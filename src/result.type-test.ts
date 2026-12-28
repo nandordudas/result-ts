@@ -504,6 +504,13 @@ class Service {
       return ok(yield* ok(this.missing))
     })
   }
+
+  readonly safeScale = wrap(function (this: Service, by: number) {
+    return this.#factor * by
+  })
+  readonly safeScaleAsync = wrapAsync(function (this: Service, by: number) {
+    return this.#factor * by
+  })
 }
 const service = new Service()
 const doubled = service.double()
@@ -512,6 +519,18 @@ const doubledAsync = service.doubleAsync()
 expectType<Equal<typeof doubledAsync, AsyncResult<number, 'timeout' | 'nan'>>>(true)
 const where = Service.where()
 expectType<Equal<typeof where, Result<string, never>>>(true)
+
+// a wrapped function that declares its `this` still needs it
+const scaled = service.safeScale(2)
+expectType<Equal<typeof scaled, Result<number>>>(true)
+const { safeScale, safeScaleAsync } = service
+// @ts-expect-error: called without its `this`
+safeScale(2)
+// @ts-expect-error: called without its `this`
+void safeScaleAsync(2)
+// one that does not declare it can be called anywhere, as before
+const free = wrap((n: number) => n)
+expectType<Equal<typeof free, (n: number) => Result<number>>>(true)
 const generatedAsync = genAsync(async function* () {
   const n = yield* await fetchNum()
   const s = yield* str

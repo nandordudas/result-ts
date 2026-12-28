@@ -34,6 +34,12 @@ New:
 
 - `Result.gen(this, function* () {…})` and `Result.genAsync(this, async function* () {…})` set the [`this` of the body](/guide/generators#this) and infer its type. No annotation and no `.bind(this)`; the old form still works.
 
+Fixed:
+
+- `wrap` and `wrapAsync` keep a declared `this` in the type of the wrapped function. Calling it without one compiled, and the `TypeError` came back as an `Err`.
+
+When you upgrade: code that calls such a wrapped function on its own stops compiling (TS2684). It never worked; [call it on its object](/guide/troubleshooting#ts2684).
+
 ## 1.8
 
 New:

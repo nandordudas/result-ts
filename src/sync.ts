@@ -130,21 +130,24 @@ export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Re
 
 /**
  * Lift a throwing function into one returning Result, keeping its parameter list and `this`.
+ * A function that declares its `this` still needs it: calling the wrapped one without does not compile.
  * A generic function stays generic. An overloaded one keeps only its last signature; wrap a typed arrow if that matters.
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
  */
-export function wrap<A extends readonly unknown[], T>(f: (...args: A) => T): (...args: A) => Result<T>
+export function wrap<A extends readonly unknown[], T, This = unknown>(
+  f: (this: This, ...args: A) => T,
+): (this: This, ...args: A) => Result<T>
 /** Like `wrap(f)`, with `onThrow` mapping the thrown value to the error. */
-export function wrap<A extends readonly unknown[], T, const E>(
-  f: (...args: A) => T,
+export function wrap<A extends readonly unknown[], T, const E, This = unknown>(
+  f: (this: This, ...args: A) => T,
   onThrow: (thrown: unknown) => E,
-): (...args: A) => Result<T, E>
-export function wrap<A extends readonly unknown[], T, E>(
-  f: (...args: A) => T,
+): (this: This, ...args: A) => Result<T, E>
+export function wrap<A extends readonly unknown[], T, E, This = unknown>(
+  f: (this: This, ...args: A) => T,
   onThrow?: (thrown: unknown) => E,
-): (...args: A) => Result<T, E | Error> {
+): (this: This, ...args: A) => Result<T, E | Error> {
   // A function expression, not an arrow: `this` is forwarded, so wrapped methods keep working.
-  return function (this: unknown, ...args) {
+  return function (this: This, ...args) {
     return tryCatch(() => f.call(this, ...args), onThrow!)
   }
 }
