@@ -24,6 +24,20 @@ Ideal for validating several fields into a typed object in one step. Keys become
 
 Works with arrays, sets, generators and iterator helpers. Iteration stops at the first `Err` - lazy iterators are not consumed further.
 
+## Running steps in parallel {#parallel}
+
+Independent async steps need not wait for each other. Start them together with `Promise.all`, then turn the results into one:
+
+<<< @/snippets/collections.ts#parallel{1,2}
+
+Keep the two steps apart. Written inline, TypeScript infers an array instead of a tuple, and each position loses its own type:
+
+```ts
+Result.all(await Promise.all([getUser(), getTeam()])) // Result<(User | Team)[], NotFound>
+```
+
+`Promise.all` waits for **every** step, even when one has already resolved to an `Err`: an `Err` is a value, not a rejection. When a later step should not start after a failure, run them one by one in [`Result.genAsync`](./generators#async-result-genasync).
+
 ## Collecting every error
 
 `Result.all` fails fast. Forms usually want **all** problems at once:

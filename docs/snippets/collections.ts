@@ -1,5 +1,5 @@
 import { err, ok, Result } from '@nandordudas/result-ts'
-import type { Result as R } from '@nandordudas/result-ts'
+import type { AsyncResult, Result as R } from '@nandordudas/result-ts'
 
 type FieldError = { type: 'Invalid'; field: string }
 const required = (field: string, v: string | undefined): R<string, FieldError> =>
@@ -21,10 +21,20 @@ const valid = Result.all({
 const ports = Result.all(['80', '443'].values().map(p => ok(Number(p)))) // Result<number[], never>
 // #endregion iterable
 
+type NotFound = { type: 'NotFound'; what: string }
+const getUser = async (): AsyncResult<{ name: string }, NotFound> => ok({ name: 'Ada' })
+const getTeam = async (): AsyncResult<{ title: string }, NotFound> => ok({ title: 'Core' })
+
+// #region parallel
+const results = await Promise.all([getUser(), getTeam()]) // both run at the same time
+const member = Result.all(results) // Result<[User, Team], NotFound>
+  .map(([user, team]) => `${user.name} (${team.title})`) // Ok('Ada (Core)')
+// #endregion parallel
+
 // #region collect
 // Result.all stops at the first Err. For forms, collect every error instead:
 const checks = [required('email', ''), required('name', '')]
 const errors = checks.flatMap(r => (r.isErr() ? [r.error] : [])) // both FieldErrors
 // #endregion collect
 
-export { errors, pair, ports, valid }
+export { errors, member, pair, ports, valid }

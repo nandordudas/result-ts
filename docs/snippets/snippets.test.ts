@@ -37,6 +37,11 @@ describe('docs snippets', () => {
     ])
   })
 
+  it('collections: parallel steps keep their positions', async () => {
+    const { member } = await import('./collections.ts')
+    expect(member.unwrap()).toBe('Ada (Core)')
+  })
+
   it('messages: every step shows the text its comment promises', async () => {
     const { text, ...messages } = await import('./messages.ts')
     const { default: hungarian } = await import('./messages.hu.ts')

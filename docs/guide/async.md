@@ -33,6 +33,8 @@ The same goes for `inspect`: on a plain `Result`, a rejection from an `async` ca
 
 `ResultPromise` extends `Promise<Result<T, E>>`, so it fits every `AsyncResult` annotation and works with `await`, `Promise.all` and `yield* await` inside `Result.genAsync`. `then`, `catch` and `finally` return plain promises.
 
+To run independent steps at the same time, combine `Promise.all` with `Result.all`: see [Running steps in parallel](./collections#parallel).
+
 ## Chain or generator?
 
 | Use                                                     | When                                                    |
