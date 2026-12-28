@@ -34,6 +34,29 @@ jobs:
       - run: pnpm run build
       - run: pnpm run lint:pkg
 
+  # Installs the packed package on the oldest supported Node, before it is released.
+  node-22:
+    name: Package on Node 22
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm pack --out result-ts.tgz
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/install-test.ts ./result-ts.tgz
+
   workflows:
     name: Lint workflows
     runs-on: ubuntu-latest
@@ -53,7 +76,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         # The library supports node >= 22; tests and examples use `using`, DisposableStack
-        # and iterator helpers, so they run on >= 24. install-test.yml covers Node 22.
+        # and iterator helpers, so they run on >= 24. The node-22 job covers Node 22.
         node: [24, 26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

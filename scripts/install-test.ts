@@ -3,16 +3,18 @@
 // TypeScript types under nodenext, and (npm) registry signatures + provenance.
 //
 // Usage: node scripts/install-test.ts [version]   (default: latest)
+//        node scripts/install-test.ts ./x.tgz     a packed, not yet published package (no provenance check)
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const name = '@nandordudas/result-ts'
 // Accepts a tag too (v0.1.0 → 0.1.0); empty means latest.
 const version = process.argv[2]?.replace(/^v/, '') || 'latest'
-const spec = `${name}@${version}`
+const tarball = version.endsWith('.tgz')
+const spec = tarball ? resolve(version) : `${name}@${version}`
 const isWindows = process.platform === 'win32'
 
 /** Runs a command in `cwd` and returns its output; throws on a non-zero exit code. */
@@ -71,6 +73,7 @@ const tsconfig = {
 
 /** Retries `attempt`, because a new version takes a while to reach the registry. */
 async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
+  if (tarball) return attempt()
   // A just-published version can take several minutes to appear on every registry edge
   // (v1.0.0 took ~4 min), so wait up to 10 minutes.
   for (let i = 1; ; i++) {
@@ -82,6 +85,17 @@ async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
       await sleep(30_000)
     }
   }
+}
+
+/** Verifies registry signatures and provenance attestations of everything installed. */
+function verifyProvenance(dir: string): void {
+  const audit = run(dir, 'npm', ['audit', 'signatures'])
+  if (!/verified attestation/.test(audit)) throw new Error(`no verified attestation:\n${audit}`)
+  const lines = audit
+    .trim()
+    .split('\n')
+    .filter(l => /verified/.test(l))
+  console.log(`  ${lines.join('; ')}`)
 }
 
 /** Installs the package with one package manager and verifies it. */
@@ -105,18 +119,7 @@ async function check(pm: 'npm' | 'pnpm'): Promise<void> {
     run(dir, pm, pm === 'npm' ? ['exec', '--', 'tsc', '-p', '.'] : ['exec', 'tsc', '-p', '.'])
     console.log('  types ok (strict, nodenext)')
 
-    if (pm === 'npm') {
-      // Verifies registry signatures and provenance attestations of everything installed.
-      const audit = run(dir, 'npm', ['audit', 'signatures'])
-      if (!/verified attestation/.test(audit)) throw new Error(`no verified attestation:\n${audit}`)
-      console.log(
-        `  ${audit
-          .trim()
-          .split('\n')
-          .filter(l => /verified/.test(l))
-          .join('; ')}`,
-      )
-    }
+    if (pm === 'npm' && !tarball) verifyProvenance(dir)
     console.log(`✓ ${pm}`)
   } finally {
     rmSync(dir, { recursive: true, force: true })
