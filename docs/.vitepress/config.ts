@@ -133,6 +133,7 @@ function navigation() {
             { text: 'Assertions & guards', link: '/guide/assertions' },
             { text: 'Error messages', link: '/guide/messages' },
             { text: 'Migrating from try / catch', link: '/guide/migration' },
+            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
           ],
         },
       ],
