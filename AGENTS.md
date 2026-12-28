@@ -36,7 +36,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
 - **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
-- **`examples/browser` is its own TypeScript project** (`examples/browser/tsconfig.json`, excluded from the root one): `@types/jquery` declares globals such as `$` and `Symbol` for every file in its project. Do not import jQuery anywhere else. `pnpm typecheck` checks both.
+- **`examples/browser` is its own TypeScript project** (`examples/browser/tsconfig.json`, excluded from the root one): `@types/jquery` declares globals such as `$` and `Symbol` for every file in its project. Do not import jQuery anywhere else. `docs/.vitepress` is one too, because Vite bundles it: under `nodenext` editors reject `import.meta` in `.vue` files. `pnpm typecheck` checks all three, but `tsc` skips the `.vue` files.
 
 ## Docs site (`docs/`, VitePress → GitHub Pages)
 

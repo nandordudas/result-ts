@@ -1,0 +1,11 @@
+{
+  // Vite bundles the site: under the root's `nodenext`, editors take `.vue` files for CommonJS and reject `import.meta`.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node", "vitepress/client"]
+  },
+  "include": ["*.ts", "theme/**/*.ts", "theme/**/*.vue"],
+  "exclude": ["dist", "cache"]
+}
