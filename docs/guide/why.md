@@ -82,4 +82,4 @@ If a caller could reasonably do something different because of it, it is an `Err
 
 ## Prior art
 
-[typescript-result](https://github.com/everweij/typescript-result), [neverthrow](https://github.com/supermacro/neverthrow) and [Effect](https://effect.website) explore the same space. result-ts focuses on explicit resource management (`using`, `DisposableStack`), exhaustive tagged errors, and a small, erasable-TypeScript source.
+[typescript-result](https://github.com/everweij/typescript-result), [neverthrow](https://github.com/supermacro/neverthrow) and [Effect](https://effect.website) explore the same space. result-ts focuses on explicit resource management (`using`, `DisposableStack`), exhaustive tagged errors, and a small, erasable-TypeScript source. The [comparison](/reference/comparison) shows them side by side and says when to choose one of them instead.

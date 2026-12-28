@@ -170,6 +170,7 @@ function navigation() {
             { text: 'Cost vs. benefit', link: '/reference/cost-benefit' },
             { text: 'Type utilities', link: '/reference/types' },
             { text: 'Performance', link: '/reference/performance' },
+            { text: 'Comparison', link: '/reference/comparison' },
             { text: 'Compatibility', link: '/reference/compatibility' },
             { text: 'Release history', link: '/reference/releases' },
           ],

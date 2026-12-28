@@ -118,7 +118,7 @@ More: [AI agent skill](https://nandordudas.github.io/result-ts/guide/agent-skill
 - [typescript-result](https://github.com/everweij/typescript-result): the same core idea (generators, `Result.wrap` / `Result.try`); its `match().when(ErrorClass, …)` handles errors that are `Error` subclasses.
 - [neverthrow](https://github.com/supermacro/neverthrow), [Effect](https://effect.website): Effect's tagged errors inspired `catchTag`.
 
-This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source.
+This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source. The [comparison](https://nandordudas.github.io/result-ts/reference/comparison) says when to choose one of the others.
 
 ## Contributing
 
