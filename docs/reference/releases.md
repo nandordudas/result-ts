@@ -46,6 +46,8 @@ When you upgrade: code that calls such a wrapped function on its own stops compi
 
 1.9.3 changes no code of the library: the migration sample of the agent skill no longer reports a lost connection as a missing cart, and the documentation is easier to read and to use with a keyboard.
 
+1.9.4 changes no code: the code on the documentation site has the Vitesse colors and plainer glyphs.
+
 ## 1.8
 
 New:
