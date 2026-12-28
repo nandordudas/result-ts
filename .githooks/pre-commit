@@ -1,0 +1,11 @@
+#!/bin/sh
+# Enabled by `pnpm install` (the `prepare` script). Takes about two seconds.
+pnpm run --silent lint >/dev/null || {
+  echo 'pre-commit: lint failed. Run `pnpm lint:fix`, then `pnpm lint`.' >&2
+  exit 1
+}
+git diff --cached --name-only --diff-filter=ACMR -z |
+  xargs -0 pnpm exec cspell --no-progress --no-summary --dot --no-must-find-files || {
+  echo 'pre-commit: correct the spelling, or add the word with `pnpm spell:add <word>`.' >&2
+  exit 1
+}

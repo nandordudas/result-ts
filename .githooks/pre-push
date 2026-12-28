@@ -1,0 +1,9 @@
+#!/bin/sh
+# The checks of CI, before a branch is pushed. Pushing a tag or deleting a branch changes no code.
+while read -r _ sha ref _; do
+  case "$ref $sha" in
+    refs/tags/* | *' 0000000000'*) ;;
+    *) code=1 ;;
+  esac
+done
+[ -z "$code" ] || pnpm run check

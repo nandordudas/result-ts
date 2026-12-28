@@ -61,7 +61,7 @@
     "build": "rslib build && node scripts/size.ts",
     "bench": "rslib build && vitest bench --run --expect.requireAssertions=false",
     "charts": "node scripts/charts.ts",
-    "release": "bumpp",
+    "release": "bumpp --sign --execute \"node scripts/release-check.ts\"",
     "prepublishOnly": "pnpm run build",
     "test:install": "node scripts/install-test.ts",
     "deps": "taze major",
@@ -71,7 +71,9 @@
     "slides:dev": "slidev docs/slides/wrapping.md",
     "docs:dev": "vitepress dev docs",
     "docs:build": "pnpm run slides:build && vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "docs:a11y": "node scripts/a11y.ts",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:build",
@@ -92,6 +94,7 @@
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
     "@vitest/coverage-v8": "catalog:test",
+    "axe-core": "catalog:docs",
     "bumpp": "catalog:build",
     "cspell": "catalog:lint",
     "drizzle-orm": "catalog:examples",

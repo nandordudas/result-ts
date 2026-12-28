@@ -4,6 +4,7 @@
   "useGitignore": true,
   "ignorePaths": [".git", "pnpm-lock.yaml", "docs/public", ".claude", "cspell.json", "*.svg"],
   "words": [
+    "ACMR",
     "antfu",
     "archify",
     "arethetypeswrong",
@@ -14,6 +15,7 @@
     "catchtag",
     "changelogithub",
     "combinators",
+    "contentinfo",
     "dbaeumer",
     "dompurify",
     "Dudas",
@@ -22,6 +24,7 @@
     "ENOENT",
     "ENOTDIR",
     "EPERM",
+    "esac",
     "esbenp",
     "Figtree",
     "Fontsource",
