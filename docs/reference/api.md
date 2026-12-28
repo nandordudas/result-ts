@@ -107,6 +107,7 @@ const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T
 
 - `run` starts the transaction with the callback it gets, and returns its promise. Write such a wrapper once per project; when you call `rollbackOnErr` directly, annotate the parameter of `body`.
 - Only an `Err` becomes the result. If the body throws, or the driver, the commit or the rollback fails, the promise rejects with that error. Wrap the call in `fromAsync` to get it as an `Err`, as the [Kysely](/recipes/kysely) and [Drizzle](/recipes/drizzle) recipes do.
+- The driver must rethrow the **same error object** that the callback threw. If it wraps the error in one of its own, the promise rejects with that wrapper instead of resolving to the `Err`; the transaction is rolled back either way.
 - When a driver runs the callback again to retry, the last attempt counts.
 - If `run` resolves before the callback has finished, the promise rejects with an `Error` (**since 1.7**): `run` did not return the transaction's promise, or a mock never called the callback.
 - Where a write must survive a failure, such as revoking a stolen token, use the driver's transaction directly and return the `Err` from it.

@@ -85,17 +85,19 @@ With i18next's defaults, a missing translation shows as `unwrap`, not as the key
 
 ## Keys
 
-| Key                       | When                                                                              | `cause`                       | English text                                                                                             |
-| ------------------------- | --------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `result-ts:unwrap`        | `unwrap()` on an `Err`                                                            | the error                     | `Called unwrap on Err`                                                                                   |
-| `result-ts:unwrapErr`     | `unwrapErr()` on an `Ok`                                                          | the value                     | `Called unwrapErr on Ok`                                                                                 |
-| `result-ts:assertOk`      | `assertOk(r)` on an `Err`                                                         | the error                     | `Expected Ok, got Err`                                                                                   |
-| `result-ts:assertErr`     | `assertErr(r)` on an `Ok`                                                         | the value                     | `Expected Err, got Ok`                                                                                   |
-| `result-ts:matchTag`      | `matchTag` has no handler for the tag                                             | the tagged error              | `matchTag: no handler for "…"`                                                                           |
-| `result-ts:fromJSON`      | `Result.fromJSON` got another shape                                               | the input                     | `Result.fromJSON: expected { ok: true, value } or { ok: false, error }`                                  |
-| `result-ts:gen`           | a `finally` block in a `gen` body uses `yield*` on an `Err` while the body closes | the error that ended the body | `Result.gen: yield* on an Err inside a finally block; the rest of that block was skipped`                |
-| `result-ts:rollbackOnErr` | `run` resolved before the callback of `rollbackOnErr` finished                    | what `run` resolved to        | `Result.rollbackOnErr: run resolved before its callback finished; return the promise of the transaction` |
-| `result-ts:nonError`      | `Result.try` or `fromAsync` caught a value that is no `Error` and has no text     | the thrown value              | `Non-Error value thrown`                                                                                 |
+| Key                       | When                                                                                | `cause`                       | English text                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `result-ts:unwrap`        | `unwrap()` on an `Err`; also thrown inside the driver by `rollbackOnErr`, see below | the error                     | `Called unwrap on Err`                                                                                   |
+| `result-ts:unwrapErr`     | `unwrapErr()` on an `Ok`                                                            | the value                     | `Called unwrapErr on Ok`                                                                                 |
+| `result-ts:assertOk`      | `assertOk(r)` on an `Err`                                                           | the error                     | `Expected Ok, got Err`                                                                                   |
+| `result-ts:assertErr`     | `assertErr(r)` on an `Ok`                                                           | the value                     | `Expected Err, got Ok`                                                                                   |
+| `result-ts:matchTag`      | `matchTag` has no handler for the tag                                               | the tagged error              | `matchTag: no handler for "…"`                                                                           |
+| `result-ts:fromJSON`      | `Result.fromJSON` got another shape                                                 | the input                     | `Result.fromJSON: expected { ok: true, value } or { ok: false, error }`                                  |
+| `result-ts:gen`           | a `finally` block in a `gen` body uses `yield*` on an `Err` while the body closes   | the error that ended the body | `Result.gen: yield* on an Err inside a finally block; the rest of that block was skipped`                |
+| `result-ts:rollbackOnErr` | `run` resolved before the callback of `rollbackOnErr` finished                      | what `run` resolved to        | `Result.rollbackOnErr: run resolved before its callback finished; return the promise of the transaction` |
+| `result-ts:nonError`      | `Result.try` or `fromAsync` caught a value that is no `Error` and has no text       | the thrown value              | `Non-Error value thrown`                                                                                 |
+
+`rollbackOnErr` throws an `UnwrapError` with the key `result-ts:unwrap` inside the driver to trigger the rollback, and catches it again. It can show up in the driver's logs although nobody called `unwrap()`; `cause` is the error that rolled the transaction back.
 
 A message you pass yourself, to `expect`, `assertOk` or `assertErr`, is shown as it is.
 
