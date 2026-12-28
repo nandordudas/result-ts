@@ -4,7 +4,7 @@
 
 ## Done means
 
-`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Run `pnpm lint:fix` before checking. Every change to the library needs tests that keep coverage at 100%:
+`pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Run `pnpm lint:fix` before checking. `.githooks/` runs lint and spell check before a commit, checks its message, and runs `pnpm check` before a push; `pnpm install` enables them. Every change to the library needs tests that keep coverage at 100%:
 
 - Runtime: the test file next to the source file (`src/core.test.ts`, `sync`, `async`, `messages`). `src/result.test.ts` is about the package as a whole: its exports, a second copy of it, older runtimes.
 - Laws: `src/result.property.test.ts` (fast-check). A new combinator gets one.
@@ -22,6 +22,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - **Browser-safe output**: no Node built-ins or globals in the library files. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
 - **`Symbol.for('result-ts.Result@1')` joins the copies of the package**: it is the brand that makes `instanceof` work across duplicate installs, and the key on `globalThis` under which they share the error texts. Bump the `@1` only together with a breaking major version.
 - **Every `Result` namespace member is also a standalone export** (bundlers cannot drop unused members of an object). A new helper gets both.
+- **Every export has `@since x.y`**, on each overload, and so does a member that is younger than its class. The API reference repeats every version after 1.0 (`test/since.test.ts`). For the whole order of work, deprecating included, follow the `public-api` skill.
 - **Errors show a key, texts are opt-in.** Throw with `textFor('key')` and the unexpected payload in `cause`, never with a text inline. The English texts are in `src/texts.ts`, one named export per key, and only the `/messages` entry may import them: `test/dist.test.ts` checks that `dist/result.js` has none. A new error needs its text there, its key in `messages.ts` (the types insist) and a row in `docs/guide/messages.md` (`test/docs-messages.test.ts` insists). `dist/messages.js` is a separate build. The one inline text is in `defineMessages`: it reports that texts are missing, so it cannot rely on one.
 - **Size budget** in `scripts/size.ts` (gzip). Raising it needs a stated reason.
 
@@ -31,7 +32,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
   Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
 - **Complexity is at most 5** per function (`complexity`), in every linted file. Split a function rather than disabling the rule.
-- **`typescript-5.8`** is a second TypeScript, for `test/consumer.test.ts` only. It is the oldest version the docs promise; raise it together with them.
+- **`typescript-5.8`** is a second TypeScript, for `test/consumer.test.ts`, and for `test/since.test.ts`, which needs a compiler API. It is the oldest version the docs promise; raise it together with them.
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose. `toThrow(new UnwrapError(…, { cause }))` compares class, message and cause, but not a cause that the expected error lacks.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
@@ -48,6 +49,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - Every page has a `description` in its frontmatter (one line; oxfmt puts it in single quotes): it is the link preview and the page's line in `llms.txt`.
 - **`llms.txt`, `llms-full.txt` and one `.md` per page** are generated at the end of the docs build by `docs/.vitepress/llms.ts` from the sidebar: a page missing there is missing for LLMs too. New VitePress-only syntax in a page needs handling there (`test/llms.test.ts` guards it).
 - **SEO** lives in `docs/.vitepress/seo.ts`: canonical URL, structured data and a preview image per page, drawn by `@nolebase/vitepress-plugin-og-image` from `docs/.vitepress/og-template.svg` and the sidebar's titles. The plugin rewrites the built HTML: after updating it, open a built page and check the console for hydration errors. The sitemap is VitePress's own; `docs/public/robots.txt` names it (`test/seo.test.ts` guards the address).
+- **Accessibility**: `pnpm docs:a11y [filter]` scans the built site with axe-core in both color modes (needs Chrome, not in CI). Run it after changing colors, the theme or a component.
 - **Motion and loading**: `theme/transitions.ts` animates page changes (View Transitions API), `LazyFrame.vue` loads embedded pages when the reader comes near them, and the walkthrough is an async component. Every animation is off under `prefers-reduced-motion`, and nothing stays hidden when a browser lacks the API.
 - **Analytics** is `theme/analytics.ts`: `track` records an event, and Google Tag Manager loads only after the visitor allows it in `ConsentBanner.vue`. A new event goes into the `Events` type, the trigger in `gtm-container.json` (import it into Tag Manager again) and the table in `docs/privacy.md`; `test/analytics.test.ts` compares the last two.
 - `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
@@ -56,11 +58,16 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 
 - Ships in the npm package (`files`) and is linked into `.claude/skills/` for this repo. Keep `SKILL.md` and `references/` in sync with API changes, and typecheck any changed code sample against the library before committing.
 
+## For maintainers' agents (`.claude/`)
+
+- `skills/public-api`: the order of work for a change of the public API. `skills/release`: how to release. `agents/api-reviewer`: reads such a change for what the tests cannot see.
+- They are for this repository only and do not ship. Keep a rule in one place: what a test can check goes into a test, what always applies goes here, and a sequence of steps goes into a skill.
+
 ## Commits and releases
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.
 - A change users can notice gets a line in `docs/reference/releases.md`, and new API a **Since x.y** in `docs/reference/api.md`. The site takes its version from `package.json`.
-- Release by running `pnpm release` (bumpp). The pushed `v*` tag triggers `.github/workflows/release.yml`: `verify.yml` checks the tag and packs the tarball, and a job that installs none of our dependencies publishes that tarball to npm via trusted publishing. Keep it so: no job may have `id-token: write` and run `pnpm install`. Never publish from a local machine.
+- Release by following the `release` skill: `pnpm release` (bumpp) raises the version, and `scripts/release-check.ts` stops it if a `@since` is newer than the version or the release history does not describe it. The pushed `v*` tag triggers `.github/workflows/release.yml`: `verify.yml` checks the tag and packs the tarball, and a job that installs none of our dependencies publishes that tarball to npm via trusted publishing. Keep it so: no job may have `id-token: write` and run `pnpm install`. Never publish from a local machine.
 - `jsr.yml` publishes the same tag's TypeScript source to JSR after the same `verify.yml`, once the repository variable `JSR_PUBLISH` is `true`. JSR needs explicit types on every export, and its score counts doc comments on every exported declaration, each overload included; check with `pnpm dlx jsr publish --dry-run --allow-dirty`. bumpp keeps the version in `jsr.json` in step.
 - `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
 - Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). After editing workflows, run `actionlint` and `zizmor .github/workflows` (`mise install` gets both; CI runs them too).

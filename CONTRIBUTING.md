@@ -40,11 +40,13 @@ Every third-party action is pinned to a commit SHA (Dependabot keeps them curren
 Repository rulesets: `main` cannot be force-pushed or deleted; only admins can create, move or delete `v*` tags, so only they can trigger a publish.
 
 ```sh
-pnpm release   # bumpp: choose the version, commit, tag v<version> and push → release.yml publishes
+pnpm release   # bumpp: choose the version, check it, commit, tag v<version> and push → release.yml publishes
 ```
 
 ## Pull requests
 
+- `pnpm install` enables the git hooks in `.githooks/`: lint, spelling and the commit message before a commit, `pnpm check` before a push.
+- A new export, overload or method has `@since` with the next minor version, and the API reference repeats it.
 - `pnpm check` passes, with 100% coverage of the library files in `src/` (runtime tests and compile-time tests in `src/result.type-test.ts`).
 - Conventional commit messages (`feat:`, `fix:`, `docs:` …): release notes are generated from them.
 - API changes update the docs (`docs/`), the agent skill (`skills/result-ts`) and, where it applies, an example in `examples/`.
