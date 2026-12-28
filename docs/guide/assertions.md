@@ -41,6 +41,8 @@ For hot paths, `r.ok` is the fastest check - see [Performance](/reference/perfor
 
 `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr` all throw `UnwrapError`; the unexpected payload is in `cause`, which loggers and Node's inspector print.
 
+Unlike `Ok` and `Err`, `UnwrapError` has no shared brand: `instanceof UnwrapError` is `false` for an error thrown by a **second copy** of the package. Where copies can meet, check `error.name === 'UnwrapError'` instead.
+
 ## Error messages {#messages}
 
 The library's own errors show a key, such as `result-ts:unwrap`. [Error messages](./messages) lists the keys and shows how to turn on the texts, in English or your own.

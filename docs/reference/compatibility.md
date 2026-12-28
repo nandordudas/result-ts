@@ -24,7 +24,7 @@ description: 'Supported runtimes, browsers and TypeScript versions, the package 
 
 - ESM only, one file, `sideEffects: false`, no dependencies. The [error texts](/guide/messages) are an entry of their own, `@nandordudas/result-ts/messages`, which the main file never loads.
 - Published from GitHub Actions with npm trusted publishing and provenance: `npm audit signatures` verifies it.
-- Copies of the package work together: `instanceof` and `Result.is` recognize each other's results, and `setMessages` reaches all copies that are 1.5 or newer. They meet under `Symbol.for('result-ts.Result@1')`, which changes only with a breaking major.
+- Copies of the package work together: `instanceof Ok` / `Err` and `Result.is` recognize each other's results, and `setMessages` reaches all copies that are 1.5 or newer. They meet under `Symbol.for('result-ts.Result@1')`, which changes only with a breaking major. `instanceof UnwrapError` does not work across copies: check [`error.name === 'UnwrapError'`](/guide/assertions#unwraperror).
 
 ## Versioning
 
