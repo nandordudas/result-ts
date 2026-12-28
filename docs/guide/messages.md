@@ -78,6 +78,14 @@ The keys have the `namespace:key` form that [i18next](https://www.i18next.com/pr
 
 With i18next's defaults, a missing translation shows as `unwrap`, not as the key, and the quoted tag that the function above receives is HTML-escaped: see `appendNamespaceToMissingKey` and `interpolation.escapeValue`.
 
+### Untrusted tags {#untrusted}
+
+With the texts on, a `matchTag` message contains the whole tag, however long it is. If tags can come from unvalidated data, shorten it:
+
+```ts
+setMessages({ ...english, matchTag: tag => `matchTag: no handler for ${tag.slice(0, 100)}` })
+```
+
 ## Where they apply {#scope}
 
 - To every copy of the package on the page or in the process (from 1.5 on), however often it is bundled or installed. Set them in the application, never in a library.
