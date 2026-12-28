@@ -46,17 +46,19 @@ import { err, ok, Result } from '@nandordudas/result-ts'
 type TransferError =
   | { type: 'AccountNotFound'; id: string }
   | { type: 'InsufficientFunds'; id: string; balance: number; amount: number }
+  | { type: 'InvalidAmount'; amount: number }
 
 function transfer(db: Db, { from, to, amount }: TransferRequest) {
   return Result.genAsync(async function* () {
+    const valid = yield* validateAmount(amount) // Err → stop here, no transaction opened
     await using tx = await db.begin() // rolls back on any exit unless committed
     const src = yield* await tx.getAccount(from) // Err → stop here, tx disposed
-    const dst = yield* await tx.getAccount(to)
-    const remaining = yield* debit(src, amount)
+    const remaining = yield* debit(src, valid)
     await tx.setBalance(src.id, remaining)
-    await tx.setBalance(dst.id, dst.balance + amount)
+    const dst = yield* await tx.getAccount(to) // after the debit: a self-transfer nets to zero
+    await tx.setBalance(dst.id, dst.balance + valid)
     await tx.commit()
-    return ok({ from, to, amount })
+    return ok({ from, to, amount: valid })
   })
 }
 // inferred: AsyncResult<{ from; to; amount }, TransferError>
@@ -68,6 +70,7 @@ const message = r.match({
     Result.matchTag(e, {
       AccountNotFound: e => `no account ${e.id}`,
       InsufficientFunds: e => `balance ${e.balance} < ${e.amount}`,
+      InvalidAmount: e => `invalid amount ${e.amount}`,
     }),
 })
 ```
