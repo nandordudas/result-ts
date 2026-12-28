@@ -47,10 +47,17 @@ export async function writePreviewImages(config: SiteConfig, site: string): Prom
       byCustomGetter: ({ link = '' }) => sections[link.split('/')[1]!]?.name ?? 'Typed errors for TypeScript',
     },
   })
-  // The plugin draws the pages of the sidebar only, and the home page is not in it.
+  // The plugin draws the pages of the sidebar only, and these two are not in it.
   const { themeConfig } = config.site
-  const home = [{ items: [{ text: 'Errors you can see in the type', link: '/' }] }]
-  const sidebar = { ...themeConfig.sidebar, '/': home }
+  const others = [
+    {
+      items: [
+        { text: 'Errors you can see in the type', link: '/' },
+        { text: 'Privacy', link: '/privacy' },
+      ],
+    },
+  ]
+  const sidebar = { ...themeConfig.sidebar, '/': others }
   await generate({ ...config, site: { ...config.site, themeConfig: { ...themeConfig, sidebar } } })
 }
 
