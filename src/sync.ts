@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { caught, Err, hasTag, Ok, textFor, UnwrapError } from './core.ts'
+import { caught, Err, hasTag, Ok, start, textFor, UnwrapError } from './core.ts'
 import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagHandlers, TagOf, WithoutTag } from './types.ts'
 
 // ---------- assertions & guards ----------
@@ -214,8 +214,20 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,
+): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+/**
+ * Like `gen(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
+ * @example return gen(this, function* () { return ok(yield* this.load(id)) })
+ */
+export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
+  self: This,
+  body: (this: This) => Generator<Y, R>,
+): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
+  self: unknown,
+  body?: unknown,
 ): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>> {
-  const it = body()
+  const it = start<Generator<Y, R>>(self, body)
   const step = it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
   if (it.return(undefined as never).done) return step.value as Err<OkOf<R>, ErrOf<Y>>

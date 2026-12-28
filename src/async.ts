@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { caught, Err, Ok, textFor, UnwrapError } from './core.ts'
+import { caught, Err, Ok, start, textFor, UnwrapError } from './core.ts'
 import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, WithoutTag } from './types.ts'
 
 // ---------- interop with throwing code ----------
@@ -59,10 +59,22 @@ export function wrapAsync<A extends readonly unknown[], T, E>(
  * Async disposal finishes before the returned promise settles.
  * As everywhere in an async generator, `yield*` awaits: the value of an Ok that holds a promise arrives resolved.
  */
-export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
+export function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => AsyncGenerator<Y, R>,
+): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+/**
+ * Like `genAsync(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
+ * @example return genAsync(this, async function* () { return ok(yield* await this.load(id)) })
+ */
+export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResult>(
+  self: This,
+  body: (this: This) => AsyncGenerator<Y, R>,
+): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
+  self: unknown,
+  body?: unknown,
 ): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>> {
-  const it = body()
+  const it = start<AsyncGenerator<Y, R>>(self, body)
   const step = await it.next()
   if (step.done) return step.value as Result<OkOf<R>, ErrOf<R>>
   if ((await it.return(undefined as never)).done) return step.value as Err<OkOf<R>, ErrOf<Y>>

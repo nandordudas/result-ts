@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                                   | Since |
 | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [`gen(this, body)`](/guide/generators#this), also for `genAsync`                                                        | 1.9   |
 | [`ResultPromise.expect`](./api#resultpromise)                                                                           | 1.8   |
 | [`rollbackOnErr`](./api#rollbackonerr)                                                                                  | 1.6   |
 | [`defineMessages`](/guide/messages#translate), texts as functions                                                       | 1.5   |
@@ -26,6 +27,12 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
+
+## 1.9
+
+New:
+
+- `Result.gen(this, function* () {…})` and `Result.genAsync(this, async function* () {…})` set the [`this` of the body](/guide/generators#this) and infer its type. No annotation and no `.bind(this)`; the old form still works.
 
 ## 1.8
 

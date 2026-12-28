@@ -125,6 +125,15 @@ describe('a mapper that is not a function, such as the index Array#map passes', 
 })
 
 describe('genAsync', () => {
+  it('runs the body with the value given first as its `this`', async () => {
+    const self = { load: async () => ok('loaded') }
+    const seen = await genAsync(self, async function* () {
+      return ok([this, yield* await this.load()] as const)
+    })
+    expect(seen.unwrap()[0]).toBe(self)
+    expect(seen.unwrap()[1]).toBe('loaded')
+  })
+
   it.each([
     { title: 'Ok', returned: ok(1) },
     { title: 'Err', returned: err('no') },

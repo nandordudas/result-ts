@@ -31,11 +31,13 @@ Use `yield* await promiseOfResult` for async steps; synchronous results work wit
 
 ## `this` in a class method {#this}
 
-A generator is never an arrow function, so it has its own `this`: a plain `function* () {…}` that uses `this` does not compile (TS2683). Declare the type of `this` and bind it:
+A generator is never an arrow function, so it has its own `this`: a plain `function* () {…}` that uses `this` does not compile (TS2683). Pass `this` as the first argument (**since 1.9**):
 
-<<< @/snippets/generators.ts#this{6,9}
+<<< @/snippets/generators.ts#this{5,7}
 
-A constant works too: `const self = this` before the call, `self` in the body. It cannot reach `this` by mistake, and needs no `bind`.
+TypeScript infers its type, private fields included. `Result.genAsync(this, async function* () {…})` does the same.
+
+Before 1.9, declare and bind it: `Result.gen(function* (this: Teams) {…}.bind(this))`. That still works.
 
 ## Rules
 

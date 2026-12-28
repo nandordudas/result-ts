@@ -21,12 +21,11 @@ More in [Assertions & guards](./assertions#assertok-asserterr).
 
 ## TS2683: `this` implicitly has type `any` {#ts2683}
 
-A `function* () {…}` has its own `this`, also inside a class method. Declare its type and bind it, or use a constant:
+A `function* () {…}` has its own `this`, also inside a class method. Pass yours as the first argument (**since 1.9**):
 
 ```ts
-const self = this
-return Result.gen(function* () {
-  return ok(yield* self.find(id))
+return Result.gen(this, function* () {
+  return ok(yield* this.find(id))
 })
 ```
 

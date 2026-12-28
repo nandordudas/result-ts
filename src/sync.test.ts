@@ -356,6 +356,24 @@ describe('all', () => {
 })
 
 describe('gen', () => {
+  it.each([
+    { kind: 'an object', self: { name: 'self' } },
+    { kind: 'a function, such as a class in a static method', self: class self {} },
+  ])('runs the body with $kind given first as its `this`', ({ self }) => {
+    const seen = gen(self, function* () {
+      return ok([this, yield* ok(this.name)] as const)
+    })
+    expect(seen.unwrap()[0]).toBe(self)
+    expect(seen.unwrap()[1]).toBe('self')
+  })
+
+  it('takes a second argument that is not a function for no body, such as the index Array#map passes', () => {
+    const body = function* () {
+      return ok(yield* ok(1))
+    }
+    expect([body].map(gen as (body: unknown) => Result<unknown, unknown>)).toStrictEqual([ok(1)])
+  })
+
   const resource = (name: string, log: string[]): Disposable => ({
     [Symbol.dispose]: () => log.push(`dispose ${name}`),
   })

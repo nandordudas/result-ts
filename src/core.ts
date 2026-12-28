@@ -371,5 +371,12 @@ const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), 
 export const caught = <E>(thrown: unknown, mapper: ((thrown: unknown) => E) | undefined): Err<never, E | Error> =>
   new Err(typeof mapper === 'function' ? mapper(thrown) : toError(thrown))
 
+/**
+ * Starts the body of `gen` or `genAsync`: called as `(body)` or as `(self, body)`.
+ * The type is checked, not the number of arguments: `bodies.map(gen)` passes an index too.
+ */
+export const start = <G>(self: unknown, body: unknown): G =>
+  typeof body === 'function' ? body.call(self) : (self as () => G)()
+
 /** Ok or Err (brand-based, so it also recognizes instances from another copy of this module). */
 export const isResult = (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err

@@ -471,6 +471,47 @@ gen(function* () {
 })
 
 declare const fetchNum: () => AsyncResult<number, 'timeout'>
+// `this` of the body is the first argument: private fields, static members, no annotation
+class Service {
+  static readonly region = 'eu'
+  readonly #factor = 2
+
+  parse(): Result<number, 'nan'> {
+    return num
+  }
+
+  double() {
+    return gen(this, function* () {
+      return ok((yield* this.parse()) * this.#factor)
+    })
+  }
+
+  doubleAsync() {
+    return genAsync(this, async function* () {
+      return ok((yield* await fetchNum()) * (yield* this.parse()) * this.#factor)
+    })
+  }
+
+  static where() {
+    return gen(this, function* () {
+      return ok(yield* ok(this.region))
+    })
+  }
+
+  misspelled() {
+    return gen(this, function* () {
+      // @ts-expect-error: no such member
+      return ok(yield* ok(this.missing))
+    })
+  }
+}
+const service = new Service()
+const doubled = service.double()
+expectType<Equal<typeof doubled, Result<number, 'nan'>>>(true)
+const doubledAsync = service.doubleAsync()
+expectType<Equal<typeof doubledAsync, AsyncResult<number, 'timeout' | 'nan'>>>(true)
+const where = Service.where()
+expectType<Equal<typeof where, Result<string, never>>>(true)
 const generatedAsync = genAsync(async function* () {
   const n = yield* await fetchNum()
   const s = yield* str

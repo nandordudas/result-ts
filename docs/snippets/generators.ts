@@ -50,12 +50,10 @@ class Teams {
   readonly #fallback = 'free'
 
   planOf(id: string) {
-    return Result.gen(
-      function* (this: Teams) {
-        const user = yield* findUser(id)
-        return ok(teams.get(user.teamId)?.plan ?? this.#fallback)
-      }.bind(this),
-    )
+    return Result.gen(this, function* () {
+      const user = yield* findUser(id)
+      return ok(teams.get(user.teamId)?.plan ?? this.#fallback)
+    })
   }
 }
 // #endregion this
