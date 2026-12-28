@@ -12,8 +12,14 @@ on:
 permissions: {}
 
 jobs:
-  publish:
+  verify:
     if: vars.JSR_PUBLISH == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify.yml # zizmor: ignore[self-repository] -- only a release can test the new syntax
+
+  publish:
+    needs: verify # skipped together with it
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
