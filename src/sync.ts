@@ -8,12 +8,18 @@ import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagHandlers, Ta
 
 // ---------- assertions & guards ----------
 
-/** Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed. */
+/**
+ * Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed.
+ * @since 1.0
+ */
 export function assertOk<T, E>(r: Result<T, E>, message?: string): asserts r is Ok<T, E> {
   if (r.isErr()) throw new UnwrapError(message ?? textFor('assertOk'), { cause: r.error })
 }
 
-/** Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed. */
+/**
+ * Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed.
+ * @since 1.0
+ */
 export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is Err<T, E> {
   if (r.isOk()) throw new UnwrapError(message ?? textFor('assertErr'), { cause: r.value })
 }
@@ -26,6 +32,7 @@ const requiredKey = (json: object, key: 'value' | 'error'): string =>
  * Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E.
  * Own properties only, so a polluted prototype cannot supply `ok`, `value` or `error`.
  * A lone `{ ok }` passes too: the JSON form of an undefined payload.
+ * @since 1.0
  */
 export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
   if (typeof value !== 'object' || !value) return false
@@ -37,6 +44,7 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
 /**
  * Rebuild a Result from its plain form. The shape is validated (TypeError if malformed);
  * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
+ * @since 1.2 (`Result.fromJSON` since 1.0)
  */
 export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
   if (!isResultJSON(json)) throw new TypeError(textFor('fromJSON'), { cause: json })
@@ -64,11 +72,15 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
  * so is a handler for a tag the error cannot have, such as one left over from a removed variant.
  * The result is the union of the handlers' return types.
  * Handlers must be own properties of the object: methods of a class are not found, though they compile.
+ * @since 1.0
  */
 export const matchTag: TaggedBy<'type'>['matchTag'] = (error: { readonly type: PropertyKey }, handlers: object) =>
   dispatch(error, error.type, handlers)
 
-/** What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`. */
+/**
+ * What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`.
+ * @since 1.5
+ */
 export interface TaggedBy<Key extends PropertyKey> {
   /** Like `isTagged`, reading `key` instead of `type`. */
   readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
@@ -98,6 +110,7 @@ export interface TaggedBy<Key extends PropertyKey> {
 /**
  * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
  * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
+ * @since 1.2
  */
 export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
   // Parameter types come from TaggedBy: repeating its generics here would not be assignable to it.
@@ -113,11 +126,13 @@ export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
 /**
  * Runs `f` and turns a throw into an Err. Also available as `Result.try`.
  * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ * @since 1.2 (`Result.try` since 1.0)
  */
 export function tryCatch<T>(f: () => T): Result<T>
 /**
  * Runs `f` and turns a throw into an Err holding what `onThrow` returns.
  * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' }))
+ * @since 1.2 (`Result.try` since 1.0)
  */
 export function tryCatch<T, const E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
 export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Result<T, E | Error> {
@@ -133,11 +148,15 @@ export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Re
  * A function that declares its `this` still needs it: calling the wrapped one without does not compile.
  * A generic function stays generic. An overloaded one keeps only its last signature; wrap a typed arrow if that matters.
  * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
+ * @since 1.2 (`Result.wrap` since 1.0)
  */
 export function wrap<A extends readonly unknown[], T, This = unknown>(
   f: (this: This, ...args: A) => T,
 ): (this: This, ...args: A) => Result<T>
-/** Like `wrap(f)`, with `onThrow` mapping the thrown value to the error. */
+/**
+ * Like `wrap(f)`, with `onThrow` mapping the thrown value to the error.
+ * @since 1.2 (`Result.wrap` since 1.0)
+ */
 export function wrap<A extends readonly unknown[], T, const E, This = unknown>(
   f: (this: This, ...args: A) => T,
   onThrow: (thrown: unknown) => E,
@@ -157,6 +176,7 @@ export function wrap<A extends readonly unknown[], T, E, This = unknown>(
 /**
  * First Err wins; otherwise Ok of all values, in the input's shape:
  * tuple → tuple, iterable → array, record → record.
+ * @since 1.2 (`Result.all` since 1.0)
  */
 // Not `AnyResult[]`: as the context of an inline `ok(1)` or `err(e)`, it infers their other type as `unknown`.
 export function all<const R extends readonly { isOk(): boolean; readonly ok: boolean }[]>(
@@ -165,11 +185,13 @@ export function all<const R extends readonly { isOk(): boolean; readonly ok: boo
 /**
  * Any iterable of Results → a Result of an array. Stops at the first Err.
  * A Result is iterable itself; `isOk?: never` rejects `all(r)`, a mistake for `all([r])`.
+ * @since 1.2 (`Result.all` since 1.0)
  */
 export function all<T, E>(results: Iterable<Result<T, E>> & { readonly isOk?: never }): Result<T[], E>
 /**
  * A record of Results → a Result of a record with the same keys. Symbol keys are ignored, as by `Object.entries`.
  * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
+ * @since 1.2 (`Result.all` since 1.0)
  */
 export function all<R extends Readonly<Record<string, AnyResult>>>(
   results: R,
@@ -214,6 +236,7 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  *   const quantity = yield* parseQuantity(input)
  *   return ok(price * quantity)
  * })
+ * @since 1.2 (`Result.gen` since 1.0)
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,
@@ -221,6 +244,7 @@ export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
 /**
  * Like `gen(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
  * @example return gen(this, function* () { return ok(yield* this.load(id)) })
+ * @since 1.9
  */
 export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
   self: This,

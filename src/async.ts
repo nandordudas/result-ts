@@ -11,11 +11,13 @@ import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, Without
 /**
  * Runs `f` and turns a throw or rejection into an Err; the returned promise does not reject.
  * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ * @since 1.2 (`Result.fromAsync` since 1.0)
  */
 export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
 /**
  * Runs `f` and turns a throw or rejection into an Err holding what `onReject` returns.
  * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network', cause }))
+ * @since 1.2 (`Result.fromAsync` since 1.0)
  */
 export function fromAsync<T, const E>(
   f: () => T | PromiseLike<T>,
@@ -33,11 +35,17 @@ export async function fromAsync<T, E>(
   }
 }
 
-/** Async counterpart of `wrap`: the returned function never rejects. */
+/**
+ * Async counterpart of `wrap`: the returned function never rejects.
+ * @since 1.2 (`Result.wrapAsync` since 1.0)
+ */
 export function wrapAsync<A extends readonly unknown[], T, This = unknown>(
   f: (this: This, ...args: A) => T | PromiseLike<T>,
 ): (this: This, ...args: A) => AsyncResult<Awaited<T>>
-/** Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error. */
+/**
+ * Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error.
+ * @since 1.2 (`Result.wrapAsync` since 1.0)
+ */
 export function wrapAsync<A extends readonly unknown[], T, const E, This = unknown>(
   f: (this: This, ...args: A) => T | PromiseLike<T>,
   onReject: (thrown: unknown) => E,
@@ -58,6 +66,7 @@ export function wrapAsync<A extends readonly unknown[], T, E, This = unknown>(
  * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
  * Async disposal finishes before the returned promise settles.
  * As everywhere in an async generator, `yield*` awaits: the value of an Ok that holds a promise arrives resolved.
+ * @since 1.2 (`Result.genAsync` since 1.0)
  */
 export function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => AsyncGenerator<Y, R>,
@@ -65,6 +74,7 @@ export function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
 /**
  * Like `genAsync(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
  * @example return genAsync(this, async function* () { return ok(yield* await this.load(id)) })
+ * @since 1.9
  */
 export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResult>(
   self: This,
@@ -98,6 +108,7 @@ type MaybeAsync<R> = R | PromiseLike<R>
  * @example
  * const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
  *   rollbackOnErr(callback => db.transaction().execute(callback), body)
+ * @since 1.6
  */
 export async function rollbackOnErr<Tx, R extends AnyResult>(
   run: (callback: (tx: Tx) => Promise<void>) => PromiseLike<unknown>,
@@ -130,6 +141,7 @@ export async function rollbackOnErr<Tx, R extends AnyResult>(
  * `await` it, or return it where an `AsyncResult` is expected.
  * Like the sync methods, it never catches: a callback that throws rejects the promise.
  * @example const name = await ResultPromise.from(getUser(id)).map(user => user.name).unwrapOr('guest')
+ * @since 1.2
  */
 export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   // `then` / `catch` / `finally` return plain Promises: their callbacks may resolve to anything.
@@ -201,8 +213,11 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return this.then(r => r.unwrap())
   }
 
-  /** Like `unwrap`, with your own message: state why an `Err` is impossible here. */
-  expect(message: string): Promise<T> {
+  /**
+   * Like `unwrap`, with your own message: state why an `Err` is impossible here.
+   * @since 1.8
+   */
+  async expect(message: string): Promise<T> {
     return this.then(r => r.expect(message))
   }
 

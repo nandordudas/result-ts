@@ -14,7 +14,10 @@ export * from './texts.ts'
  */
 type Text<English> = string | (English extends string ? () => string : English)
 
-/** A text for every key: the names of the English texts. */
+/**
+ * A text for every key: the names of the English texts.
+ * @since 1.4
+ */
 export type Messages = { readonly [K in keyof typeof texts]: Text<(typeof texts)[K]> }
 
 /** Every key once. Not read from the English texts: a bundle with a translation would then keep both. */
@@ -47,6 +50,7 @@ const isWritten = (text: unknown): boolean => typeof text === 'function' || (typ
  * empty is a compile error, and so is a misspelled key. At runtime a `TypeError` names all the texts that are missing or
  * empty, for what types do not see: JavaScript, JSON.
  * @example export default defineMessages({ unwrap: 'Unexpected failure', … }) // setMessages takes this default export
+ * @since 1.5
  */
 export function defineMessages<const T extends Messages>(messages: T & Written<T>): Messages {
   const own: Messages = { ...messages } // what setMessages keeps: an inherited text would pass here and be lost there

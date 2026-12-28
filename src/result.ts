@@ -22,12 +22,16 @@ export type { TaggedBy } from './sync.ts'
 export { all, assertErr, assertOk, fromJSON, gen, isResultJSON, matchTag, taggedBy, tryCatch, wrap } from './sync.ts'
 export type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagHandlers, TagOf, WithoutTag } from './types.ts'
 
-/** A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly. */
+/**
+ * A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly.
+ * @since 1.0
+ */
 export type Result<T, E = Error> = Ok<T, E> | Err<T, E>
 
 /**
  * Same name as the `Result` type: usable as a type and as a value namespace.
  * Every member is also a standalone export; import those to let bundlers drop the rest.
+ * @since 1.0
  */
 export const Result = {
   ok,

@@ -25,6 +25,7 @@ const globals = globalThis as { [SHARED]?: Partial<Messages> }
  * They apply to the whole process or page: set them in the application, not in a library.
  * @example setMessages(await import('@nandordudas/result-ts/messages')) // the English texts
  * @example setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag}` })
+ * @since 1.4
  */
 export function setMessages(messages: Partial<Messages>): void {
   globals[SHARED] = { ...messages }
@@ -46,6 +47,7 @@ export function textFor(key: keyof Messages, tag = '{tag}'): string {
 /**
  * Thrown when a Result is not the expected case: by `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr`.
  * The unexpected payload is in `cause`.
+ * @since 1.0
  */
 export class UnwrapError extends Error {}
 // On the prototype like the built-in errors: not an own enumerable key that loggers print as an extra field.
@@ -55,7 +57,10 @@ UnwrapError.prototype.name = 'UnwrapError'
 export const hasTag = (key: PropertyKey, value: unknown, tag: unknown): boolean =>
   typeof value === 'object' && value !== null && (value as Record<PropertyKey, unknown>)[key] === tag
 
-/** Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member. */
+/**
+ * Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member.
+ * @since 1.0
+ */
 export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTag<E, K> {
   return hasTag('type', value, tag)
 }
@@ -130,7 +135,10 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   toJSON(): ResultJSON<T, E>
 }
 
-/** The success case of a `Result`, holding `value`. Usually created with `ok(value)`. */
+/**
+ * The success case of a `Result`, holding `value`. Usually created with `ok(value)`.
+ * @since 1.0
+ */
 export class Ok<T, E = never> implements ResultApi<T, E> {
   /** Brand-based, so `instanceof Ok` also recognizes instances from another copy of this module. */
   static [Symbol.hasInstance](value: unknown): value is Ok<unknown, unknown> {
@@ -219,7 +227,10 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   }
 }
 
-/** The failure case of a `Result`, holding `error`. Usually created with `err(error)`. */
+/**
+ * The failure case of a `Result`, holding `error`. Usually created with `err(error)`.
+ * @since 1.0
+ */
 export class Err<T, E> implements ResultApi<T, E> {
   /** Brand-based, so `instanceof Err` also recognizes instances from another copy of this module. */
   static [Symbol.hasInstance](value: unknown): value is Err<unknown, unknown> {
@@ -321,11 +332,15 @@ for (const C of [Ok, Err]) {
 
 // ---------- constructors ----------
 
-/** A successful Result without a value, for functions that return nothing. */
+/**
+ * A successful Result without a value, for functions that return nothing.
+ * @since 1.0
+ */
 export function ok<E = never>(): Result<void, E>
 /**
  * A successful Result holding `value`.
  * @example const user = ok({ id: 1, name: 'Ada' })
+ * @since 1.0
  */
 export function ok<T, E = never>(value: T): Result<T, E>
 export function ok<T, E>(value?: T): Result<T | undefined, E> {
@@ -335,6 +350,7 @@ export function ok<T, E>(value?: T): Result<T | undefined, E> {
 /**
  * A failed Result holding `error`. Literal types are kept without `as const`.
  * @example err({ type: 'NotFound' }) // the error type keeps 'NotFound', not string
+ * @since 1.0
  */
 export function err<const E, T = never>(error: E): Result<T, E> {
   return new Err(error)
@@ -378,5 +394,8 @@ export const caught = <E>(thrown: unknown, mapper: ((thrown: unknown) => E) | un
 export const start = <G>(self: unknown, body: unknown): G =>
   typeof body === 'function' ? body.call(self) : (self as () => G)()
 
-/** Ok or Err (brand-based, so it also recognizes instances from another copy of this module). */
+/**
+ * Ok or Err (brand-based, so it also recognizes instances from another copy of this module).
+ * @since 1.2 (`Result.is` since 1.0)
+ */
 export const isResult = (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err

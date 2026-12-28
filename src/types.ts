@@ -10,18 +10,28 @@ import type { Result } from './result.ts'
 // inside one file. The import is type-only, so there is no cycle at runtime.
 export type { Result }
 
-/** Any Result, whatever its payloads: the constraint for generic code, e.g. `<R extends AnyResult>`. */
+/**
+ * Any Result, whatever its payloads: the constraint for generic code, e.g. `<R extends AnyResult>`.
+ * @since 1.5
+ */
 export type AnyResult = Result<unknown, unknown>
 
-/** A Promise of a Result: the return type of async functions that can fail. Wrap in `ResultPromise` to chain. */
+/**
+ * A Promise of a Result: the return type of async functions that can fail. Wrap in `ResultPromise` to chain.
+ * @since 1.0
+ */
 export type AsyncResult<T, E = Error> = Promise<Result<T, E>>
 
-/** Plain-object form for JSON / structuredClone / postMessage boundaries (class instances lose their methods there). */
+/**
+ * Plain-object form for JSON / structuredClone / postMessage boundaries (class instances lose their methods there).
+ * @since 1.0
+ */
 export type ResultJSON<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E }
 
 /**
  * Success type of a Result, a Promise of one, or a function returning either.
  * @example type Receipt = OkOf<typeof transfer>
+ * @since 1.0
  */
 export type OkOf<R> = R extends (...args: any) => infer X
   ? OkOf<X>
@@ -34,6 +44,7 @@ export type OkOf<R> = R extends (...args: any) => infer X
 /**
  * Error type of a Result, a Promise of one, or a function returning either.
  * @example type TransferError = ErrOf<typeof transfer>
+ * @since 1.0
  */
 export type ErrOf<R> = R extends (...args: any) => infer X
   ? ErrOf<X>
@@ -46,6 +57,7 @@ export type ErrOf<R> = R extends (...args: any) => infer X
 /**
  * Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors.
  * `Key` selects another field.
+ * @since 1.0
  */
 export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
   ? K
@@ -54,6 +66,7 @@ export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P
 /**
  * The member(s) of a tagged union with discriminant `K`. `Key` selects another field.
  * A member with several tags (`type: 'A' | 'B'`) is kept too, with its tag narrowed to `K`.
+ * @since 1.0
  */
 export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer Tag }
   ? Tag extends K
@@ -67,6 +80,7 @@ export type ByTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly
  * One handler per tag of a union, as `matchTag` takes them: a missing or misspelled tag does not compile.
  * `R` is what every handler returns.
  * @example const texts: TagHandlers<SignupError, string> = { EmailTaken: e => `${e.email} is taken`, TooYoung: () => '16+' }
+ * @since 1.5
  */
 export type TagHandlers<
   E extends { readonly [P in Key]: PropertyKey },
@@ -86,6 +100,7 @@ type SingleTag<K, All = K> = K extends PropertyKey
 /**
  * The other members: what is left of the union once `K` has been handled.
  * A `K` that is a union, or as wide as `string`, removes none: the tag is one of them, and nobody knows which.
+ * @since 1.5
  */
 export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: SingleTag<K> }
   ? [K] extends [E[Key]]

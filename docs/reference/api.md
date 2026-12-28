@@ -78,7 +78,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | ----------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Result.ok` / `Result.err`                | `ok` / `err`    | the constructors                                                                                                                                 |
 | `Result.gen(function* () {…})`            | `gen`           | do-notation; see [Generators](/guide/generators). **Since 1.9** `gen(this, body)` sets the [`this`](/guide/generators#this) of the body          |
-| `Result.genAsync(async function* () {…})` | `genAsync`      | async do-notation; also `genAsync(this, body)`                                                                                                   |
+| `Result.genAsync(async function* () {…})` | `genAsync`      | async do-notation. **Since 1.9** also `genAsync(this, body)`                                                                                     |
 | `Result.all(tuple \| iterable \| record)` | `all`           | first `Err`, or all values in the input's shape                                                                                                  |
 | `Result.try(f, onThrow?)`                 | `tryCatch`      | run a throwing function                                                                                                                          |
 | `Result.rollbackOnErr(run, body)`         | `rollbackOnErr` | [run a transaction](#rollbackonerr) that an `Err` rolls back. **Since 1.6**                                                                      |
@@ -92,7 +92,7 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 | `Result.fromJSON(json)`                   | `fromJSON`      | rebuild a `Result`; `TypeError` if malformed                                                                                                     |
 | `Result.setMessages(messages)`            | `setMessages`   | set the [texts of the library's errors](#error-messages). **Since 1.4**                                                                          |
 
-The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0), `setMessages` (1.4) and `rollbackOnErr` (1.6).
+The standalone forms `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult` and `fromJSON` are **since 1.2**; before that, use the namespace. The others are as old as their namespace form. Your editor shows the version of every export too (`@since`).
 
 `gen` / `genAsync` throw an `Error` (not an `Err`) when a `finally` block uses `yield*` on an `Err` while the body is being closed: a bug in the calling code. The error that ended the body is in `cause`.
 
