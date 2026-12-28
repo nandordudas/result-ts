@@ -61,25 +61,32 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
 /**
  * Exhaustive match on a tagged union: one handler per `type`, each receiving the narrowed member.
  * A missing handler is a compile error (and a `TypeError` at runtime, for data that lied about its type);
- * the result is the union of the handlers' return types.
+ * so is a handler for a tag the error cannot have, such as one left over from a removed variant.
+ * The result is the union of the handlers' return types.
  * Handlers must be own properties of the object: methods of a class are not found, though they compile.
  */
-export function matchTag<E extends { readonly type: PropertyKey }, H extends TagHandlers<E>>(
-  error: E,
-  handlers: H,
-): ReturnType<H[E['type']]> {
-  return dispatch(error, error.type, handlers)
-}
+export const matchTag: TaggedBy<'type'>['matchTag'] = (error: { readonly type: PropertyKey }, handlers: object) =>
+  dispatch(error, error.type, handlers)
 
 /** What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`. */
 export interface TaggedBy<Key extends PropertyKey> {
   /** Like `isTagged`, reading `key` instead of `type`. */
   readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
   /** Like `matchTag`, reading `key` instead of `type`. */
-  readonly matchTag: <E extends { readonly [P in Key]: PropertyKey }, H extends TagHandlers<E, unknown, Key>>(
-    error: E,
-    handlers: H,
-  ) => ReturnType<H[E[Key]]>
+  readonly matchTag: {
+    /** Handlers written in the call: one per tag, and none for a tag the error cannot have. */
+    <E extends { readonly [P in Key]: PropertyKey }, H extends TagHandlers<E, unknown, Key>>(
+      error: E,
+      handlers: H & { readonly [K in Exclude<keyof H, E[Key]>]: never },
+    ): ReturnType<H[E[Key]]>
+    /** A table declared before the call: it may have more handlers, as when several error unions share it. */
+    <E extends { readonly [P in Key]: PropertyKey }, K extends E[Key], F extends (error: never) => unknown>(
+      error: E,
+      handlers: TagHandlers<E, unknown, Key> & Readonly<Record<K, F>>,
+    ): ReturnType<F>
+    /** A table of a generic function: `E` is not known yet, so the two signatures above cannot check it. */
+    <E extends { readonly [P in Key]: PropertyKey }, R>(error: E, handlers: TagHandlers<E, R, Key>): R
+  }
   /** Function form of the `catchTag` method, reading `key` instead of `type`. */
   readonly catchTag: <T, E, K extends TagOf<E, Key>, U, F = never>(
     r: Result<T, E>,
@@ -96,7 +103,7 @@ export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
   // Parameter types come from TaggedBy: repeating its generics here would not be assignable to it.
   return {
     isTagged: ((value, tag) => hasTag(key, value, tag)) as TaggedBy<Key>['isTagged'],
-    matchTag: (error, handlers) => dispatch(error, error[key], handlers),
+    matchTag: (error: { readonly [P in Key]: PropertyKey }, handlers: object) => dispatch(error, error[key], handlers),
     catchTag: (r, tag, f) => (!r.ok && hasTag(key, r.error, tag) ? f(r.error as never) : (r as never)),
   }
 }

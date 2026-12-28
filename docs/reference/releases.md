@@ -32,6 +32,12 @@ npm install @nandordudas/result-ts@latest
 New:
 
 - `ResultPromise` has [`expect(message)`](./api#resultpromise), like `Result`: it rejects with your own message on an `Err`.
+- `matchTag`, also the one of `taggedBy`, no longer compiles with a handler for a tag the error cannot have, such as one left over from a removed variant.
+
+When you upgrade:
+
+- Code with such a dead handler stops compiling. Delete the handler: it could never run. A table declared before the call may still have more handlers than the error needs.
+- A `matchTag` compile error now starts with "No overload matches this call" (TS2769). [Its last lines](/guide/troubleshooting#ts2769) name the handler.
 
 ## 1.7
 

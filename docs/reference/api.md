@@ -74,23 +74,23 @@ Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: no
 
 ## `Result` namespace
 
-| Namespace                                 | Standalone      | Description                                                                  |
-| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------- |
-| `Result.ok` / `Result.err`                | `ok` / `err`    | the constructors                                                             |
-| `Result.gen(function* () {…})`            | `gen`           | do-notation; see [Generators](/guide/generators)                             |
-| `Result.genAsync(async function* () {…})` | `genAsync`      | async do-notation                                                            |
-| `Result.all(tuple \| iterable \| record)` | `all`           | first `Err`, or all values in the input's shape                              |
-| `Result.try(f, onThrow?)`                 | `tryCatch`      | run a throwing function                                                      |
-| `Result.rollbackOnErr(run, body)`         | `rollbackOnErr` | [run a transaction](#rollbackonerr) that an `Err` rolls back. **Since 1.6**  |
-| `Result.fromAsync(f, onReject?)`          | `fromAsync`     | run an async function; never rejects                                         |
-| `Result.wrap(fn, onThrow?)`               | `wrap`          | lift a throwing function; keeps parameters and `this`                        |
-| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`     | lift an async function                                                       |
-| `Result.matchTag(error, handlers)`        | `matchTag`      | exhaustive match; `TypeError` if a tag has no own handler at runtime         |
-| `Result.isTagged(value, tag)`             | `isTagged`      | type guard for one tag                                                       |
-| `Result.is(value)`                        | `isResult`      | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate) |
-| `Result.isJSON(value)`                    | `isResultJSON`  | `value` has the `ResultJSON` shape                                           |
-| `Result.fromJSON(json)`                   | `fromJSON`      | rebuild a `Result`; `TypeError` if malformed                                 |
-| `Result.setMessages(messages)`            | `setMessages`   | set the [texts of the library's errors](#error-messages). **Since 1.4**      |
+| Namespace                                 | Standalone      | Description                                                                                                                                      |
+| ----------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Result.ok` / `Result.err`                | `ok` / `err`    | the constructors                                                                                                                                 |
+| `Result.gen(function* () {…})`            | `gen`           | do-notation; see [Generators](/guide/generators)                                                                                                 |
+| `Result.genAsync(async function* () {…})` | `genAsync`      | async do-notation                                                                                                                                |
+| `Result.all(tuple \| iterable \| record)` | `all`           | first `Err`, or all values in the input's shape                                                                                                  |
+| `Result.try(f, onThrow?)`                 | `tryCatch`      | run a throwing function                                                                                                                          |
+| `Result.rollbackOnErr(run, body)`         | `rollbackOnErr` | [run a transaction](#rollbackonerr) that an `Err` rolls back. **Since 1.6**                                                                      |
+| `Result.fromAsync(f, onReject?)`          | `fromAsync`     | run an async function; never rejects                                                                                                             |
+| `Result.wrap(fn, onThrow?)`               | `wrap`          | lift a throwing function; keeps parameters and `this`                                                                                            |
+| `Result.wrapAsync(fn, onReject?)`         | `wrapAsync`     | lift an async function                                                                                                                           |
+| `Result.matchTag(error, handlers)`        | `matchTag`      | exhaustive match; `TypeError` if a tag has no own handler at runtime. **Since 1.8** a handler for a tag the error cannot have is a compile error |
+| `Result.isTagged(value, tag)`             | `isTagged`      | type guard for one tag                                                                                                                           |
+| `Result.is(value)`                        | `isResult`      | `value` is an `Ok` or `Err` (brand-based; identifies, does not authenticate)                                                                     |
+| `Result.isJSON(value)`                    | `isResultJSON`  | `value` has the `ResultJSON` shape                                                                                                               |
+| `Result.fromJSON(json)`                   | `fromJSON`      | rebuild a `Result`; `TypeError` if malformed                                                                                                     |
+| `Result.setMessages(messages)`            | `setMessages`   | set the [texts of the library's errors](#error-messages). **Since 1.4**                                                                          |
 
 The standalone forms are **since 1.2**, except `ok`, `err`, `matchTag`, `isTagged` and `isResultJSON` (1.0), `setMessages` (1.4) and `rollbackOnErr` (1.6).
 

@@ -674,6 +674,22 @@ const httpText = matchTag(http, { Network: e => e.url, Timeout: e => e.type, Sta
 expectType<Equal<typeof httpText, string | number>>(true)
 // @ts-expect-error: missing Conflict handler
 matchTag(domain, { NotFound: e => e.id })
+// @ts-expect-error: a handler for a tag the error cannot have
+matchTag(domain, { NotFound: e => e.id, Conflict: e => e.version, Gone: () => 0 })
+// a table declared before the call may have more handlers than this error needs
+declare const onlyNotFound: NotFound
+const fromTable = matchTag(onlyNotFound, handlers)
+expectType<Equal<typeof fromTable, string>>(true)
+const mixedHandlers = { NotFound: (e: NotFound) => e.id, Conflict: () => 409 }
+const fromMixed = matchTag(domain, mixedHandlers)
+expectType<Equal<typeof fromMixed, string | number>>(true)
+const partial = { NotFound: () => 404 }
+// @ts-expect-error: missing Conflict handler, also in a table
+matchTag(domain, partial)
+// and a generic function can pass its table on
+const describe = <E extends { readonly type: string }>(e: E, texts: TagHandlers<E, string>) => matchTag(e, texts)
+const describedDomain = describe(domain, handlers)
+expectType<Equal<typeof describedDomain, string>>(true)
 // @ts-expect-error: an untagged error cannot be matched
 matchTag(new Error('boom'), {})
 
@@ -696,6 +712,15 @@ const kindMember = byKind.matchTag(kindError, { Timeout: e => e, Offline: e => e
 expectType<Equal<typeof kindMember, KindError>>(true)
 // @ts-expect-error: missing Offline handler
 byKind.matchTag(kindError, { Timeout: e => e.ms })
+// @ts-expect-error: a handler for a tag the error cannot have
+byKind.matchTag(kindError, { Timeout: e => e.ms, Offline: () => 0, Gone: () => 0 })
+const countKind = <E extends { readonly kind: string }>(e: E, counts: TagHandlers<E, number, 'kind'>) =>
+  byKind.matchTag(e, counts)
+const kindCount = countKind(kindError, kindHandlers)
+expectType<Equal<typeof kindCount, number>>(true)
+declare const timeout: Extract<KindError, { kind: 'Timeout' }>
+const kindFromTable = byKind.matchTag(timeout, kindHandlers)
+expectType<Equal<typeof kindFromTable, number>>(true)
 // @ts-expect-error: tagged by `type`, not by `kind`
 byKind.matchTag(domain, {})
 

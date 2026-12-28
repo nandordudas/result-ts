@@ -21,7 +21,9 @@ Result.matchTag(e, { CardDeclined: () => 402, InsufficientFunds: () => 402 }) //
 // ✗ Property 'ProviderDown' is missing in type '{ CardDeclined: …; InsufficientFunds: … }'
 ```
 
-- **Safe at runtime too**: data that lied about its type (an unvalidated payload with an unknown `type`) throws a `TypeError` with the error in `cause`. Only the handlers object's own keys are used, so a tag like `constructor` or `toString` never reaches `Object.prototype`. Pass a plain object: methods of a class instance are inherited, so they compile but are not found.
+- **No leftovers** (**since 1.8**): remove a variant from `PaymentError`, and its old handler is a compile error too. A table declared before the call may have more handlers than the error needs, so several unions can share one.
+
+- **Safe at runtime too**: data that lied about its type (an unvalidated payload with an unknown `type`) throws a `TypeError` with the error in `cause`. Only the handlers object's own keys are used, so a tag like `constructor` or `toString` never reaches `Object.prototype`. Pass a plain object: methods of a class instance are inherited, so they compile but are not found. The tag of unvalidated data is looked up as a property name, so `{ type: ['A'] }` calls the handler `A`: validate the payload first.
 
 ## `catchTag` - recover one variant {#catchtag}
 
