@@ -47,9 +47,9 @@ Ask your agent as usual. The skill triggers on Result-related work, for example:
 
 For tools that take a documentation URL instead of a skill, the site publishes its pages as plain Markdown, following the [llms.txt](https://llmstxt.org/) convention:
 
-- [`llms.txt`](https://nandordudas.github.io/result-ts/llms.txt): an index with a link to the Markdown version of each page.
-- [`llms-full.txt`](https://nandordudas.github.io/result-ts/llms-full.txt): every page in one file, code samples included.
+- [`llms.txt`](https://result-ts.dev/llms.txt): an index with a link to the Markdown version of each page.
+- [`llms-full.txt`](https://result-ts.dev/llms-full.txt): every page in one file, code samples included.
 
 ```txt
-Use @nandordudas/result-ts for error handling. Documentation: https://nandordudas.github.io/result-ts/llms-full.txt
+Use @nandordudas/result-ts for error handling. Documentation: https://result-ts.dev/llms-full.txt
 ```

@@ -104,4 +104,4 @@ The library's own errors show a key, with the payload in `cause`: `result-ts:unw
 
 `Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E, Key = 'type'>`, `ByTag<E, K, Key = 'type'>`, `WithoutTag<E, K, Key = 'type'>` (what `catchTag` leaves), `TagHandlers<E, R = unknown, Key = 'type'>` (one handler per tag, for a table outside the `matchTag` call), `AnyResult` (`Result<unknown, unknown>`, a constraint), `TaggedBy<Key>` (what `taggedBy(key)` returns).
 
-Full docs: https://nandordudas.github.io/result-ts/
+Full docs: https://result-ts.dev/

@@ -9,12 +9,8 @@ for (const { entry, name } of decks) {
   const out = `docs/public/slides/${name}`
   rmSync(out, { recursive: true, force: true })
   // --out is resolved against the deck's folder (docs/slides).
-  execFileSync(
-    'slidev',
-    ['build', entry, '--base', `/result-ts/slides/${name}/`, '--out', `../public/slides/${name}`],
-    {
-      stdio: 'inherit',
-      shell: process.platform === 'win32',
-    },
-  )
+  execFileSync('slidev', ['build', entry, '--base', `/slides/${name}/`, '--out', `../public/slides/${name}`], {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  })
 }

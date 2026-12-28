@@ -6,9 +6,9 @@
 [![bundle size](https://img.shields.io/bundlejs/size/@nandordudas/result-ts)](https://bundlejs.com/?q=@nandordudas/result-ts)
 [![Socket](https://badge.socket.dev/npm/package/@nandordudas/result-ts)](https://socket.dev/npm/package/@nandordudas/result-ts)
 [![license](https://img.shields.io/github/license/nandordudas/result-ts)](./LICENSE)
-[![docs](https://img.shields.io/badge/docs-nandordudas.github.io%2Fresult--ts-10b981)](https://nandordudas.github.io/result-ts/)
+[![docs](https://img.shields.io/badge/docs-result--ts.dev-10b981)](https://result-ts.dev/)
 
-**[Documentation →](https://nandordudas.github.io/result-ts/)** guide, recipes with interactive diagrams, and API reference.
+**[Documentation →](https://result-ts.dev/)** guide, recipes with interactive diagrams, and API reference.
 
 Typed `Result<T, E>` for TypeScript: a function returns either `Ok` with a value or `Err` with an error. Errors appear in function signatures, so the compiler makes callers handle them, and with generators the code reads like `try`/`await`. It works with `using` / `await using` for resource cleanup.
 
@@ -19,7 +19,7 @@ Typed `Result<T, E>` for TypeScript: a function returns either `Ok` with a value
 - Tagged errors (`{ type: "NotFound", ... }`): `catchTag` removes a handled variant from the error type; `matchTag` is an exhaustive match. `taggedBy('_tag')` for other discriminants.
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result; `TagHandlers<E, string>` is one text per variant.
-- `unwrap()` on an `Err` throws with a key as the message (`result-ts:unwrap`) and the error in `cause`. [Readable texts](https://nandordudas.github.io/result-ts/guide/messages) for this and the library's other errors are opt-in: English, or your own with `defineMessages`.
+- `unwrap()` on an `Err` throws with a key as the message (`result-ts:unwrap`) and the error in `cause`. [Readable texts](https://result-ts.dev/guide/messages) for this and the library's other errors are opt-in: English, or your own with `defineMessages`.
 - No runtime dependencies. One ESM file for Node and browsers: 1.73 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
@@ -36,7 +36,7 @@ Expected failures travel as typed `Err` values; defects keep throwing. Diagram s
 pnpm add @nandordudas/result-ts
 ```
 
-Node.js ≥ 22 or any ES2022 browser, TypeScript ≥ 5.8 with `strict`. ESM only (`require()` works on Node ≥ 22.12). See [Compatibility](https://nandordudas.github.io/result-ts/reference/compatibility).
+Node.js ≥ 22 or any ES2022 browser, TypeScript ≥ 5.8 with `strict`. ESM only (`require()` works on Node ≥ 22.12). See [Compatibility](https://result-ts.dev/reference/compatibility).
 
 ## Example
 
@@ -75,7 +75,7 @@ const message = r.match({
 })
 ```
 
-Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, Kysely, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://nandordudas.github.io/result-ts/recipes/http), small ones in [everyday examples](https://nandordudas.github.io/result-ts/guide/everyday); every export is in the [API reference](https://nandordudas.github.io/result-ts/reference/api).
+Every example in [`examples/`](examples) is covered by tests: transactions, files, HTTP, Zod / Valibot, Drizzle, Kysely, workers, Vue, React, jQuery. Walkthroughs are in the [recipes](https://result-ts.dev/recipes/http), small ones in [everyday examples](https://result-ts.dev/guide/everyday); every export is in the [API reference](https://result-ts.dev/reference/api).
 
 ## Cost vs. benefit
 
@@ -93,7 +93,7 @@ Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple S
 | 10 %             | 255 ns        | 206 ns (**−19 %**) | 490 ns (+92 %)  |
 | 50 %             | 782 ns        | 502 ns (**−36 %**) | 828 ns (+6 %)   |
 
-A few nanoseconds per call when nothing fails; faster than throwing once a few percent of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+A few nanoseconds per call when nothing fails; faster than throwing once a few percent of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://result-ts.dev/reference/cost-benefit).
 
 A bundler keeps only what you import:
 
@@ -111,18 +111,18 @@ The package ships an agent skill (`skills/result-ts`) that teaches coding agents
 npx skills add nandordudas/result-ts
 ```
 
-More: [AI agent skill](https://nandordudas.github.io/result-ts/guide/agent-skill).
+More: [AI agent skill](https://result-ts.dev/guide/agent-skill).
 
 ## Prior art
 
 - [typescript-result](https://github.com/everweij/typescript-result): the same core idea (generators, `Result.wrap` / `Result.try`); its `match().when(ErrorClass, …)` handles errors that are `Error` subclasses.
 - [neverthrow](https://github.com/supermacro/neverthrow), [Effect](https://effect.website): Effect's tagged errors inspired `catchTag`.
 
-This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source. The [comparison](https://nandordudas.github.io/result-ts/reference/comparison) says when to choose one of the others.
+This project differs in its `using` / `DisposableStack` integration, exhaustive `matchTag` and `catchTag` that remove handled variants, and the no-build, erasable-only source. The [comparison](https://result-ts.dev/reference/comparison) says when to choose one of the others.
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md); security reports: [SECURITY.md](./SECURITY.md). Versioning follows [semver](https://nandordudas.github.io/result-ts/reference/compatibility#versioning); release notes are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases).
+See [CONTRIBUTING.md](./CONTRIBUTING.md); security reports: [SECURITY.md](./SECURITY.md). Versioning follows [semver](https://result-ts.dev/reference/compatibility#versioning); release notes are on [GitHub Releases](https://github.com/nandordudas/result-ts/releases).
 
 ## License
 

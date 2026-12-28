@@ -1,6 +1,6 @@
 # Recipes
 
-Each recipe names the tested example in https://github.com/nandordudas/result-ts/tree/main/examples and its docs page under https://nandordudas.github.io/result-ts/recipes/. Copy the pattern, not the domain.
+Each recipe names the tested example in https://github.com/nandordudas/result-ts/tree/main/examples and its docs page under https://result-ts.dev/recipes/. Copy the pattern, not the domain.
 
 ## HTTP client: `examples/http.ts`, docs `/recipes/http`
 

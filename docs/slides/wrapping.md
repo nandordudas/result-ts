@@ -169,4 +169,4 @@ class: text-center
 
 Then the rest of the code works with values that say whether they can fail.
 
-<div class="mt-6 text-sm opacity-60">nandordudas.github.io/result-ts</div>
+<div class="mt-6 text-sm opacity-60">result-ts.dev</div>

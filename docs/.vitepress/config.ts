@@ -12,7 +12,8 @@ const npm = 'https://www.npmjs.com/package/@nandordudas/result-ts'
 
 const jsr = 'https://jsr.io/@nandordudas/result-ts'
 
-const site = 'https://nandordudas.github.io/result-ts'
+// The custom domain is set in the repository's Pages settings; nandordudas.github.io/result-ts redirects to it.
+const site = 'https://result-ts.dev'
 
 // bumpp raises the version in the release commit, and that commit redeploys the site: no git tags needed here.
 const release = `v${pkg.version}`
@@ -21,12 +22,11 @@ const release = `v${pkg.version}`
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
 const hungarianRedirect =
-  "if (location.pathname.startsWith('/result-ts/hu/')) location.replace(location.pathname.replace('/hu/', '/') + location.hash)"
+  "if (location.pathname.startsWith('/hu/')) location.replace(location.pathname.replace('/hu/', '/') + location.hash)"
 
 export default defineConfig({
   title: 'result-ts',
   description: 'Typed Result<T, E> for TypeScript: generator do-notation, using / await using cleanup, tagged errors.',
-  base: '/result-ts/', // GitHub Pages project site: https://nandordudas.github.io/result-ts/
   lang: 'en-US',
   cleanUrls: true,
   // Slidev deck sources, built separately by `pnpm slides:build` into public/slides/.
@@ -54,7 +54,7 @@ export default defineConfig({
     writeLlmsFiles(outDir, { title, description, url: site, srcDir, sidebar: navigation().sidebar })
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/result-ts/logo.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#10b981' }],
     ['meta', { property: 'og:site_name', content: 'result-ts' }],
   ],

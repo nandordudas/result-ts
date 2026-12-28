@@ -1,7 +1,7 @@
 name: Docs
 
 # Builds the VitePress site and deploys it to GitHub Pages:
-# https://nandordudas.github.io/result-ts/
+# https://result-ts.dev/
 on:
   push:
     branches: [main]
