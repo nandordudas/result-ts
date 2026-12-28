@@ -64,12 +64,16 @@ let unmounted = false
 onMounted(async () => {
   reduced.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Fine-grained shiki: one language, two themes, the JS regex engine (no WASM download).
-  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
+  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { default: dark }] = await Promise.all([
     import('shiki/core'),
     import('shiki/engine/javascript'),
   ])
+    import('shiki/themes/github-dark.mjs'),
   const created = await createHighlighterCore({
-    themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+    themes: [
+      import('shiki/themes/github-light.mjs'),
+      { ...dark, colorReplacements: { '#6a737d': '#8b949e' } }, // comments: too faint on the dark background
+    ],
     langs: [import('shiki/langs/typescript.mjs')],
     engine: createJavaScriptRegexEngine(),
   })
@@ -263,7 +267,7 @@ button:disabled {
 button.active {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
+  color: var(--vp-code-color);
 }
 
 .ws-head {
@@ -289,7 +293,7 @@ button.active {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
 }
 
 .ws-dots {
@@ -327,7 +331,7 @@ button.active {
 
 .ws-count {
   font-size: 0.75rem;
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
   white-space: nowrap;
 }
 
@@ -348,7 +352,7 @@ button.active {
   overflow-x: auto;
   padding: 0.9rem 1rem;
   border-radius: 10px;
-  background: var(--vp-code-block-bg);
+  background: var(--vp-c-bg); /* two colors of the light theme are too faint on gray */
   font-family: var(--vp-font-family-mono);
   font-size: 0.8rem;
   line-height: 1.6;
@@ -426,11 +430,11 @@ button.active {
 }
 
 .ok .tag {
-  background: var(--ok);
+  background: #047857;
 }
 
 .err .tag {
-  background: var(--err);
+  background: #be123c;
 }
 
 .throws .tag {
