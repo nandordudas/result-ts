@@ -90,7 +90,7 @@ Measured on a realistic handler (parse JSON, validate, compute; Node 26, Apple S
 | 10 %             | 255 ns        | 206 ns (**−19 %**) | 490 ns (+92 %)  |
 | 50 %             | 782 ns        | 502 ns (**−36 %**) | 828 ns (+6 %)   |
 
-A few nanoseconds per call when nothing fails; faster than throwing once about 10 % of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
+A few nanoseconds per call when nothing fails; faster than throwing once a few percent of calls fail (no stack traces); `Result.gen` adds ~280 ns per call. In exchange, failures are part of the type. Details: [Cost vs. benefit](https://nandordudas.github.io/result-ts/reference/cost-benefit).
 
 A bundler keeps only what you import:
 

@@ -37,7 +37,7 @@ features:
     details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.7 kB min+gzip, no dependencies, npm provenance on every release.
   - icon: ⚖️
     title: An honest cost
-    details: A few percent on the happy path, faster than throw/catch once ~10 % of calls fail (no stack traces), and ~280 ns per Result.gen call - for errors the compiler checks.
+    details: A few percent on the happy path, faster than throw/catch once a few percent of calls fail (no stack traces), and ~280 ns per Result.gen call - for errors the compiler checks.
     link: /reference/cost-benefit
     linkText: See the measurements
 ---
