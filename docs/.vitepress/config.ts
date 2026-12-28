@@ -88,6 +88,7 @@ function navigation() {
           { text: 'npm', link: npm },
           { text: 'JSR', link: jsr },
           { text: 'Changes since this release', link: `${repo}/compare/${release}...main` },
+          { text: 'Privacy', link: '/privacy' },
         ],
       },
     ],

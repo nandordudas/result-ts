@@ -47,6 +47,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - Every page has a `description` in its frontmatter (one line; oxfmt puts it in single quotes): it is the link preview and the page's line in `llms.txt`.
 - **`llms.txt`, `llms-full.txt` and one `.md` per page** are generated at the end of the docs build by `docs/.vitepress/llms.ts` from the sidebar: a page missing there is missing for LLMs too. New VitePress-only syntax in a page needs handling there (`test/llms.test.ts` guards it).
 - **SEO** lives in `docs/.vitepress/seo.ts`: canonical URL, structured data and a preview image per page, drawn by `@nolebase/vitepress-plugin-og-image` from `docs/.vitepress/og-template.svg` and the sidebar's titles. The plugin rewrites the built HTML: after updating it, open a built page and check the console for hydration errors. The sitemap is VitePress's own; `docs/public/robots.txt` names it (`test/seo.test.ts` guards the address).
+- **Analytics** is `theme/analytics.ts`: `track` records an event, and Google Tag Manager loads only after the visitor allows it in `ConsentBanner.vue`. A new event goes into the `Events` type, the trigger in `gtm-container.json` (import it into Tag Manager again) and the table in `docs/privacy.md`; `test/analytics.test.ts` compares the last two.
 - `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
 
 ## Agent skill (`skills/result-ts`)

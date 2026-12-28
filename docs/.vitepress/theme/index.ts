@@ -6,6 +6,8 @@ import { h } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
 import ChartImage from './ChartImage.vue'
+import ConsentBanner from './ConsentBanner.vue'
+import ConsentButton from './ConsentButton.vue'
 import ExperimentalBanner from './ExperimentalBanner.vue'
 import HeroLogo from './HeroLogo.vue'
 import SlidevDeck from './walkthrough/SlidevDeck.vue'
@@ -24,6 +26,7 @@ export default {
     const { frontmatter } = useData()
     return h(DefaultTheme.Layout, null, {
       'home-hero-image': () => h(HeroLogo),
+      'layout-bottom': () => h(ConsentBanner),
       // Pages with `experimental: true` in their frontmatter get a warning banner.
       'doc-before': () => (frontmatter.value.experimental ? h(ExperimentalBanner) : null),
     })
@@ -31,6 +34,7 @@ export default {
   enhanceApp({ app }) {
     app.component('ArchifyDiagram', ArchifyDiagram)
     app.component('ChartImage', ChartImage)
+    app.component('ConsentButton', ConsentButton)
     app.component('SlidevDeck', SlidevDeck)
     app.component('WrapStory', WrapStory)
   },
