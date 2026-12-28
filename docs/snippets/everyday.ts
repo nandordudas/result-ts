@@ -26,28 +26,33 @@ const greeting = findUser([{ id: 'u1', name: 'Ada' }], 'u2')
 // #endregion find
 
 // #region storage
-// Works with localStorage, sessionStorage or anything with getItem.
-function readSaved<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T): T {
-  const text = storage.getItem(key)
+// `text` is what localStorage.getItem(key) returned: null when nothing was saved.
+function readSaved<T>(text: string | null, isValid: (value: unknown) => value is T, fallback: T): T {
   if (text === null) return fallback
-  return tryCatch(() => JSON.parse(text) as T) // corrupted JSON must not break the page
-    .unwrapOr(fallback)
+  const value = tryCatch((): unknown => JSON.parse(text)) // corrupted JSON must not break the page
+    .unwrapOr(undefined)
+  return isValid(value) ? value : fallback // nor must valid JSON of another shape
 }
 
-const saved = new Map([['theme', '{"dark":tru']]) // truncated write
-const theme = readSaved({ getItem: k => saved.get(k) ?? null }, 'theme', { dark: false }) // { dark: false }
+type Theme = { dark: boolean }
+const isTheme = (value: unknown): value is Theme =>
+  typeof value === 'object' && value !== null && 'dark' in value && typeof value.dark === 'boolean'
+
+const theme = readSaved('{"dark":tru', isTheme, { dark: false }) // truncated write → { dark: false }
 // #endregion storage
 
 // #region env
-// The first missing variable is the Err: fail at startup, not at the first request.
+// The first missing or invalid variable is the Err: fail at startup, not at the first request.
 const required = (env: Record<string, string | undefined>, name: string) =>
   env[name] ? ok(env[name]) : err({ type: 'MissingEnv', name })
+const toPort = (raw: string) =>
+  /^\d+$/.test(raw) ? ok(Number(raw)) : err({ type: 'InvalidEnv', name: 'PORT', raw })
 
 const env = { DATABASE_URL: 'postgres://localhost/app', PORT: '8080' }
 const config = all({
   databaseUrl: required(env, 'DATABASE_URL'),
   port: required(env, 'PORT')
-    .map(Number),
+    .andThen(toPort), // PORT=abc → Err, not Ok(NaN)
 }) // Ok({ databaseUrl: 'postgres://…', port: 8080 })
 // #endregion env
 
@@ -71,4 +76,4 @@ function getJson(url: string): AsyncResult<unknown, FetchError> {
 }
 // #endregion fetch
 
-export { config, due, getJson, greeting, page, theme }
+export { config, due, getJson, greeting, isTheme, page, readSaved, theme, toPort }

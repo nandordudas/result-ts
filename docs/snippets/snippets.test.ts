@@ -24,6 +24,19 @@ describe('docs snippets', () => {
     expect(planOfAda.unwrap()).toBe('pro')
   })
 
+  it('everyday: a port that is no number and settings of another shape are caught', async () => {
+    const { isTheme, readSaved, toPort } = await import('./everyday.ts')
+    expect(toPort('abc').unwrapErr()).toEqual({ type: 'InvalidEnv', name: 'PORT', raw: 'abc' })
+    const read = (text: string | null) => readSaved(text, isTheme, { dark: false })
+    expect([null, 'null', '{"dark":1}', '{"dark":tru', '{"dark":true}'].map(text => read(text).dark)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ])
+  })
+
   it('messages: every step shows the text its comment promises', async () => {
     const { text, ...messages } = await import('./messages.ts')
     const { default: hungarian } = await import('./messages.hu.ts')

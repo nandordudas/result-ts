@@ -22,13 +22,13 @@ A missing parameter is not an error here (it defaults to `1`); garbage is. `unwr
 
 <<< @/snippets/everyday.ts#storage
 
-A half-written or hand-edited value in `localStorage` throws in `JSON.parse`. [`tryCatch`](./interop) turns that into an `Err`, and `unwrapOr` falls back to the defaults instead of breaking the page.
+A half-written or hand-edited value in `localStorage` throws in `JSON.parse`. [`tryCatch`](./interop) turns that into an `Err`. Valid JSON can still have the wrong shape, such as `null` or the settings of an older version, so a type guard checks it. Either way the page gets the defaults instead of breaking.
 
 ## Required environment variables
 
 <<< @/snippets/everyday.ts#env
 
-Check configuration once at startup with [`all`](./collections): the first missing variable is reported by name, before the server takes any traffic.
+Check configuration once at startup with [`all`](./collections): the first missing or invalid variable is reported by name, before the server takes any traffic. `.map(Number)` would let `PORT=abc` through as `Ok(NaN)`; a step that can fail belongs in [`andThen`](./transforming).
 
 ## Parsing a date
 
