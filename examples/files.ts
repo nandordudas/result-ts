@@ -1,7 +1,7 @@
 // File management with typed errors: Node's errno codes become tagged variants, writes are
 // atomic (temp file + rename), and `await using` removes the temp file on every failure path.
 import { randomUUID } from 'node:crypto'
-import { mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { link, mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
 import { err, ok, Result } from '@nandordudas/result-ts'
@@ -52,45 +52,67 @@ export function readJson(path: string): AsyncResult<unknown, FileError> {
 }
 
 // #region atomic
-/** A temp file that deletes itself unless it was committed (renamed into place). */
+/** A temp file that deletes itself. After a rename there is nothing left to delete. */
 class TempFile implements AsyncDisposable {
   readonly path: string
-  committed = false
   constructor(path: string) {
     this.path = path
   }
 
-  /** Removes the file unless it was committed. */
+  /** Removes the file if it is still there. */
   async [Symbol.asyncDispose]() {
-    if (!this.committed) await rm(this.path, { force: true })
+    await rm(this.path, { force: true })
   }
 }
 
-/** Atomic write: readers see the old content or the new content, never a partial file. */
-export function writeAtomic(path: string, content: string): AsyncResult<{ path: string; bytes: number }, FileError> {
+/** The permissions of a file. */
+const modeOf = (path: string): AsyncResult<number, FileError> =>
+  Result.fromAsync(async () => (await stat(path)).mode & 0o777, toFileError(path))
+
+type Written = { path: string; bytes: number }
+
+/** Writes a temp file next to `path`, then lets `place` put it there: `rename` replaces a file, `link` refuses to. */
+function writeVia(
+  path: string,
+  content: string,
+  { place, mode }: { place: typeof rename; mode?: number | undefined },
+): AsyncResult<Written, FileError> {
   return Result.genAsync(async function* () {
     yield* await Result.fromAsync(() => mkdir(dirname(path), { recursive: true }), toFileError(dirname(path)))
     await using temp = new TempFile(join(dirname(path), `.${randomUUID()}.tmp`))
     {
-      await using handle = yield* await Result.fromAsync(() => open(temp.path, 'wx'), toFileError(temp.path))
+      await using handle = yield* await Result.fromAsync(() => open(temp.path, 'wx', mode), toFileError(temp.path))
+      // The umask applies to `open`, so set the exact permissions before there is any content.
+      if (mode !== undefined) yield* await Result.fromAsync(() => handle.chmod(mode), toFileError(temp.path))
       yield* await Result.fromAsync(() => handle.writeFile(content, 'utf8'), toFileError(temp.path))
       yield* await Result.fromAsync(() => handle.sync(), toFileError(temp.path))
     } // handle closed here
-    yield* await Result.fromAsync(() => rename(temp.path, path), toFileError(path))
-    temp.committed = true
+    yield* await Result.fromAsync(() => place(temp.path, path), toFileError(path))
     return ok({ path, bytes: Buffer.byteLength(content) })
+  })
+}
+
+/** Atomic write: readers see the old content or the new content, never a partial file. Keeps the permissions. */
+export function writeAtomic(path: string, content: string): AsyncResult<Written, FileError> {
+  return Result.genAsync(async function* () {
+    const mode = yield* (await modeOf(path)).catchTag('NotFound', () => ok(undefined)) // a new file: the default
+    return writeVia(path, content, { place: rename, mode })
   })
 }
 // #endregion atomic
 
-/** Copies only when the target does not exist yet. */
+/**
+ * Copies a text file with its permissions, only when the target does not exist yet. The check up front saves
+ * work; `link` decides, as it fails with EEXIST when another process created the target in the meantime.
+ */
 export function copyNew(from: string, to: string): AsyncResult<void, FileError> {
   return Result.genAsync(async function* () {
     const target = await Result.fromAsync(() => stat(to), toFileError(to))
     if (target.ok) return err({ type: 'AlreadyExists', path: to })
     if (target.error.type !== 'NotFound') return err(target.error) // e.g. PermissionDenied: not "free to write"
     const content = yield* await readText(from)
-    yield* await writeAtomic(to, content)
+    const mode = yield* await modeOf(from)
+    yield* await writeVia(to, content, { place: link, mode })
     return ok()
   })
 }

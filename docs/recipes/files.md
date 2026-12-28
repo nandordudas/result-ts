@@ -18,7 +18,9 @@ Readers must see either the old file or the new one, never a partial write. Writ
 
 <<< @/../examples/files.ts#atomic
 
-`TempFile` deletes itself on dispose unless `committed` is set. Because the body is a `Result.genAsync`, the first `Err` closes it, and `await using` cleans up the temp file and the file handle in reverse order. There's no `try` / `finally` in sight.
+The temp file takes over the permissions of the file it replaces: without that, a private `0600` file would come back readable for everyone. `writeVia` takes the last step as a parameter, because `rename` replaces an existing target and `link` fails with `EEXIST`. `copyNew` in the [source](#source) uses `link`, so two copies at the same time cannot overwrite each other.
+
+`TempFile` deletes itself on dispose; after a `rename` there is nothing left to delete. Because the body is a `Result.genAsync`, the first `Err` closes it, and `await using` cleans up the temp file and the file handle in reverse order. There's no `try` / `finally` in sight.
 
 ## Source
 

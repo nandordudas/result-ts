@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -41,6 +41,31 @@ describe('files', () => {
     await writeFile(a, 'A')
     expect((await copyNew(a, b)).ok).toBe(true)
     expect((await copyNew(a, b)).unwrapErr()).toStrictEqual({ type: 'AlreadyExists', path: b })
+  })
+
+  it('parallel copies to one new target: exactly one wins, no temp files left behind', async () => {
+    const sources = ['A', 'B', 'C', 'D']
+    for (const name of sources) await writeFile(join(dir, name), name)
+    const target = join(dir, 'target')
+    const copies = await Promise.all(sources.map(name => copyNew(join(dir, name), target)))
+    const winners = sources.filter((_, i) => copies[i]?.ok)
+    expect(winners).toStrictEqual([await readFile(target, 'utf8')])
+    expect(copies.flatMap(r => (r.isErr() ? [r.error.type] : []))).toStrictEqual(Array(3).fill('AlreadyExists'))
+    expect(await readdir(dir)).toStrictEqual([...sources, 'target'])
+  })
+
+  it.skipIf(process.platform === 'win32')('writeAtomic and copyNew keep the permissions', async () => {
+    const secret = join(dir, 'secret')
+    const copy = join(dir, 'copy')
+    await writeFile(secret, 'old')
+    // 0666 as well: the umask must not narrow what was there.
+    for (const mode of [0o600, 0o666]) {
+      await chmod(secret, mode)
+      await rm(copy, { force: true })
+      expect((await writeAtomic(secret, 'new')).ok).toBe(true)
+      expect((await copyNew(secret, copy)).ok).toBe(true)
+      for (const path of [secret, copy]) expect((await stat(path)).mode & 0o777).toBe(mode)
+    }
   })
 
   // Windows reports ENOENT (not ENOTDIR) for a path below a file, so there is no check failure to observe.
