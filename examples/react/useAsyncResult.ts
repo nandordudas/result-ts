@@ -17,9 +17,18 @@ export function useAsyncResult<T, E>(
   useEffect(() => {
     const controller = new AbortController()
     setState({ status: 'loading' })
-    void load(controller.signal).then(result => {
-      if (!controller.signal.aborted) setState({ status: 'done', result })
-    })
+    /** Updates the state, unless a newer run or an unmount has aborted this one. */
+    const update: typeof setState = next => {
+      if (!controller.signal.aborted) setState(next)
+    }
+    load(controller.signal).then(
+      result => update({ status: 'done', result }),
+      // A rejection is a defect. An updater that throws does so while rendering: the nearest error boundary shows it.
+      (defect: unknown) =>
+        update(() => {
+          throw defect
+        }),
+    )
     return () => controller.abort()
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- deps are the caller's inputs
   }, deps)
