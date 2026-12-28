@@ -27,13 +27,16 @@ onMounted(() => run(props.id))
 </script>
 
 <template>
-  <p v-if="state.status !== 'done'">Loading…</p>
+  <p v-if="state.status === 'crashed'">Something went wrong</p>
+  <p v-else-if="state.status !== 'done'">Loading…</p>
   <p v-else-if="data">{{ data.name }}</p>
   <p v-else-if="error?.type === 'NotFound'">No user #{{ error.id }}</p>
   <p v-else-if="error?.type === 'HttpStatus'">Server error ({{ error.status }})</p>
   <p v-else>Offline - try again</p>
 </template>
 ```
+
+A function that **rejects** has a bug: expected failures are an `Err`. The state becomes `crashed`, so the component does not show "Loading…" forever, and `run` rethrows the error for `app.config.errorHandler`.
 
 ## Source
 

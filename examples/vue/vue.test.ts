@@ -36,6 +36,18 @@ describe('Vue', () => {
     expect(offline.querySelector('.error')?.textContent).toBe('Offline - try again')
   })
 
+  it('a load that rejects is shown and reaches the error handler of the app', async () => {
+    const boom = new Error('bug')
+    const el = document.createElement('div')
+    const app = createApp(UserCard, { id: 1, load: () => Promise.reject(boom) })
+    const errorHandler = vi.fn()
+    app.config.errorHandler = errorHandler
+    app.mount(el)
+    await flush()
+    expect(el.textContent).toBe('Something went wrong')
+    expect(errorHandler.mock.calls.map(([error]) => error)).toStrictEqual([boom])
+  })
+
   it('UserCard loads again when the id changes', async () => {
     const id = ref(1)
     const load: FetchUser = async n => ok({ id: n, name: `User ${n}` })

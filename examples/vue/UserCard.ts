@@ -43,6 +43,7 @@ export const UserCard = defineComponent({
     )
 
     return () => {
+      if (state.value.status === 'crashed') return h('p', { class: 'error' }, 'Something went wrong')
       if (state.value.status !== 'done') return h('p', { class: 'loading' }, 'Loading…')
       if (data.value) return h('p', { class: 'user' }, data.value.name)
       const e = error.value!
