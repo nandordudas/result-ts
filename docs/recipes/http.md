@@ -15,6 +15,7 @@ A `fetch` wrapper where every failure mode is a tagged error in the signature: n
 - `decodeUser` turns `unknown` JSON into a typed `User` with `Result.all` over a record.
 - `getUser` chains decoding onto the request with `ResultPromise.from`, without an `await` per step.
 - `withRetry` is generic over the error type; the policy (`isTransient`) is a plain predicate over the tagged union.
+- The wait between attempts doubles up to `maxDelayMs`. An abort of `signal` ends it at once, and you get the last error instead of another attempt.
 
 ## Source
 

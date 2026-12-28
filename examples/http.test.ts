@@ -131,6 +131,38 @@ describe('withRetry', () => {
     expect(calls).toBe(1)
   })
 
+  it('an abort ends the wait and returns the last error', async () => {
+    await using server = await serve(json(503, ''))
+    const controller = new AbortController()
+    let attempts = 0
+    const r = await withRetry(
+      () => {
+        attempts++
+        setImmediate(() => controller.abort()) // the server has not answered yet, or the wait has begun
+        return getJson(server.url)
+      },
+      { retries: 3, baseDelayMs: 60_000, maxDelayMs: 60_000, isRetryable: isTransient, signal: controller.signal },
+    )
+    expect(r.unwrapErr()).toStrictEqual({ type: 'HttpStatus', url: server.url, status: 503 })
+    expect(attempts).toBe(1)
+  })
+
+  it('no wait is longer than `maxDelayMs`', async () => {
+    let calls = 0
+    await using server = await serve((_req, res) => {
+      calls++
+      res.writeHead(503).end()
+    })
+    // Without the limit, this test would time out.
+    await withRetry(() => getJson(server.url), {
+      retries: 2,
+      baseDelayMs: 60_000,
+      maxDelayMs: 1,
+      isRetryable: isTransient,
+    })
+    expect(calls).toBe(3)
+  })
+
   it('gives up after `retries` extra attempts', async () => {
     let calls = 0
     await using server = await serve((_req, res) => {

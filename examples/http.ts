@@ -85,17 +85,25 @@ export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =
 export type RetryOptions<E> = {
   retries: number
   baseDelayMs: number
+  /** No single wait is longer than this; 30 s by default. */
+  maxDelayMs?: number
+  /** Ends the wait and stops retrying. Pass it to the attempt too, to cancel a running request. */
+  signal?: AbortSignal
   /** Only errors this returns true for are retried; everything else is returned immediately. */
   isRetryable: (error: E) => boolean
 }
 
-/** Retries with exponential backoff (base, 2×base, 4×base, …). Returns the last Result. */
+/** Waits before retry number `i`. An Err means that the caller has aborted. */
+const backoff = <E>({ baseDelayMs, maxDelayMs = 30_000, signal }: RetryOptions<E>, i: number) =>
+  Result.fromAsync(() => sleep(Math.min(baseDelayMs * 2 ** i, maxDelayMs), undefined, { signal }))
+
+/** Retries with exponential backoff (base, 2×base, 4×base, … up to the maximum). Returns the last Result, also on abort. */
 export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options: RetryOptions<E>): AsyncResult<T, E> {
   let result = await attempt()
   for (let i = 0; i < options.retries && result.isErr() && options.isRetryable(result.error); i++) {
     // Sequential by design: each attempt waits for the previous one and the backoff.
     // oxlint-disable-next-line no-await-in-loop
-    await sleep(options.baseDelayMs * 2 ** i)
+    if ((await backoff(options, i)).isErr()) return result
     // oxlint-disable-next-line no-await-in-loop
     result = await attempt()
   }
