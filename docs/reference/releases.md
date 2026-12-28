@@ -50,6 +50,8 @@ When you upgrade: code that calls such a wrapped function on its own stops compi
 
 1.9.5 changes no code: the tabs of code examples on the documentation site have icons, and a new page lists what the project is [built with](./built-with).
 
+1.9.6 changes no code: the editor shows since which version an export exists (`@since`).
+
 ## 1.8
 
 New:
