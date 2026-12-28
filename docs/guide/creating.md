@@ -16,7 +16,7 @@ Prefer plain objects with a literal `type` over `Error` instances:
 
 <<< @/snippets/creating.ts#tagged{1,5}
 
-|                                    | Tagged object     | `Error` instance                                                   |
+| Property                           | Tagged object     | `Error` instance                                                   |
 | ---------------------------------- | ----------------- | ------------------------------------------------------------------ |
 | Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                 |
 | Cost                               | two small objects | captures a stack trace (~30× slower, see [below](#no-stack-trace)) |

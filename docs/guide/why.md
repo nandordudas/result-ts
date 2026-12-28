@@ -60,7 +60,7 @@ result.match({
 
 result-ts draws one line, and everything else follows from it:
 
-|                  | Expected failure                                                                 | Defect                                               |
+| Question         | Expected failure                                                                 | Defect                                               |
 | ---------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Examples         | invalid input, not found, conflict, timeout                                      | `undefined is not a function`, broken invariant      |
 | Who handles it   | the caller, explicitly                                                           | nobody - fix the code                                |

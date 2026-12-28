@@ -10,12 +10,12 @@ Measured with `pnpm bench` (vitest bench, on the built package) on Node 26, Appl
 
 ## Expected failures: return, don't throw
 
-| Operation                     | ops/s       |                        |
+| Operation                     | ops/s       | Note                   |
 | ----------------------------- | ----------- | ---------------------- |
 | `return err({ type })`        | ~38 000 000 | **~40× faster**        |
 | `throw new Error()` + `catch` | ~880 000    | captures a stack trace |
 
-| Error payload      | ops/s       |                             |
+| Error payload      | ops/s       | Note                        |
 | ------------------ | ----------- | --------------------------- |
 | `err({ type })`    | ~37 000 000 | **~30× faster**             |
 | `err(new Error())` | ~1 200 000  | stack trace on construction |

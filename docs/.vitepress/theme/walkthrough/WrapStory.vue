@@ -26,6 +26,7 @@ const t = {
   play: 'Play',
   pause: 'Pause',
   step: 'Step',
+  steps: { sync: 'Steps: synchronous code', async: 'Steps: asynchronous code' },
   of: 'of',
   pending: 'pending…',
   toolset: 'What you can do with `config`',
@@ -67,8 +68,8 @@ onMounted(async () => {
   const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { default: dark }] = await Promise.all([
     import('shiki/core'),
     import('shiki/engine/javascript'),
-  ])
     import('shiki/themes/github-dark.mjs'),
+  ])
   const created = await createHighlighterCore({
     themes: [
       import('shiki/themes/github-light.mjs'),
@@ -146,7 +147,7 @@ const inline = (text: string) =>
       </div>
     </header>
 
-    <nav class="ws-dots" :aria-label="t.step">
+    <nav class="ws-dots" :aria-label="t.steps[mode]">
       <button
         v-for="(s, i) in steps"
         :key="i"

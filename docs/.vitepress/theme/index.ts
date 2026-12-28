@@ -1,8 +1,8 @@
 import type { Theme } from 'vitepress'
-import { useData } from 'vitepress'
+import { useData, useRoute } from 'vitepress'
 // Without Inter (loaded from Google Fonts); Figtree and Maple Mono are self-hosted below.
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { defineAsyncComponent, h, hydrateOnVisible } from 'vue'
+import { defineAsyncComponent, h, hydrateOnVisible, onMounted, watch } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
 import ChartImage from './ChartImage.vue'
@@ -36,6 +36,12 @@ export default {
       // Pages with `experimental: true` in their frontmatter get a warning banner.
       'doc-before': () => (frontmatter.value.experimental ? h(ExperimentalBanner) : null),
     })
+  },
+  setup() {
+    // VitePress gives only its doc pages a <main>.
+    const route = useRoute()
+    const markMain = () => document.querySelector('.VPHome, .NotFound')?.setAttribute('role', 'main')
+    onMounted(() => watch(() => route.path, markMain, { immediate: true, flush: 'post' }))
   },
   enhanceApp({ app, router }) {
     animatePageChanges(router)

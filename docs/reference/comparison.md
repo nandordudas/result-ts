@@ -6,7 +6,7 @@ description: 'result-ts next to neverthrow, typescript-result and Effect: how ea
 
 These libraries share one idea: a failure belongs in the return type. They differ in the code you write around it. The facts about the other libraries come from their documentation as of December 2026, linked in each section. If one is out of date, please [open an issue](https://github.com/nandordudas/result-ts/issues).
 
-|                        | result-ts                                      | neverthrow                      | typescript-result                               | Effect                              |
+| Aspect                 | result-ts                                      | neverthrow                      | typescript-result                               | Effect                              |
 | ---------------------- | ---------------------------------------------- | ------------------------------- | ----------------------------------------------- | ----------------------------------- |
 | What it is             | a `Result` type with helpers                   | a `Result` type with helpers    | a `Result` type with helpers                    | a framework with its own runtime    |
 | Async                  | `Promise<Result>`, or `ResultPromise` to chain | `ResultAsync`                   | `AsyncResult`                                   | the same `Effect` type as sync code |
