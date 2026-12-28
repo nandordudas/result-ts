@@ -117,6 +117,7 @@
     "typescript-5.8": "catalog:test",
     "valibot": "catalog:examples",
     "vitepress": "catalog:docs",
+    "vitepress-plugin-group-icons": "catalog:docs",
     "vitest": "catalog:test",
     "vue": "catalog:docs",
     "zod": "catalog:examples"

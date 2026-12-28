@@ -17,6 +17,7 @@ import '@fontsource-variable/figtree/wght-italic.css'
 import '@fontsource/maple-mono/400.css'
 import '@fontsource/maple-mono/400-italic.css'
 import '@fontsource/maple-mono/700.css'
+import 'virtual:group-icons.css'
 import './custom.css'
 
 // One page each uses these: they are not part of what every page loads.

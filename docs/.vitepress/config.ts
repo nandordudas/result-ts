@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitepress'
+import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 
 import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
@@ -36,6 +37,17 @@ export default defineConfig({
   vite: {
     // The walkthrough runs the library in the browser; resolve it to the source, like the snippets do.
     resolve: { alias: { '@nandordudas/result-ts': fileURLToPath(new URL('../../src/result.ts', import.meta.url)) } },
+    // Icons in the tabs of code groups, matched by label. The plugin knows package managers and file extensions.
+    plugins: [
+      groupIconVitePlugin({
+        customIcon: {
+          with: 'vscode-icons:file-type-typescript', // "with throw", "with Result"
+          skills: 'vscode-icons:file-type-shell',
+          zod: 'logos:zod',
+          valibot: 'vscode-icons:file-type-typescript', // has no icon of its own
+        },
+      }),
+    ],
   },
   lastUpdated: true,
   // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
@@ -59,6 +71,7 @@ export default defineConfig({
   markdown: {
     theme: { light, dark },
     lineNumbers: true,
+    config: md => void md.use(groupIconMdPlugin),
   },
   themeConfig: {
     ...navigation(),
