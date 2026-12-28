@@ -65,16 +65,13 @@ let unmounted = false
 onMounted(async () => {
   reduced.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Fine-grained shiki: one language, two themes, the JS regex engine (no WASM download).
-  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { default: dark }] = await Promise.all([
+  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { dark, light }] = await Promise.all([
     import('shiki/core'),
     import('shiki/engine/javascript'),
-    import('shiki/themes/github-dark.mjs'),
+    import('../code-themes.ts'),
   ])
   const created = await createHighlighterCore({
-    themes: [
-      import('shiki/themes/github-light.mjs'),
-      { ...dark, colorReplacements: { '#6a737d': '#8b949e' } }, // comments: too faint on the dark background
-    ],
+    themes: [light, dark],
     langs: [import('shiki/langs/typescript.mjs')],
     engine: createJavaScriptRegexEngine(),
   })
@@ -174,7 +171,7 @@ const inline = (text: string) =>
             v-if="highlighter"
             :highlighter="highlighter"
             lang="typescript"
-            :theme="isDark ? 'github-dark' : 'github-light'"
+            :theme="isDark ? 'vitesse-dark' : 'vitesse-light'"
             :code="code"
             :options="options"
           />
@@ -353,7 +350,7 @@ button.active {
   overflow-x: auto;
   padding: 0.9rem 1rem;
   border-radius: 10px;
-  background: var(--vp-c-bg); /* two colors of the light theme are too faint on gray */
+  background: var(--vp-c-bg); /* stands out from the card, which has the color of a code block */
   font-family: var(--vp-font-family-mono);
   font-size: 0.8rem;
   line-height: 1.6;

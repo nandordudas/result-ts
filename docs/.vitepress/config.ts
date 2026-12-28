@@ -6,6 +6,7 @@ import { defineConfig } from 'vitepress'
 import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
 import { pageHead, writePreviewImages } from './seo.ts'
+import { dark, light } from './theme/code-themes.ts'
 
 const repo = 'https://github.com/nandordudas/result-ts'
 
@@ -56,7 +57,7 @@ export default defineConfig({
     ['meta', { property: 'og:site_name', content: 'result-ts' }],
   ],
   markdown: {
-    theme: { light: 'github-light', dark: 'github-dark' },
+    theme: { light, dark },
     lineNumbers: true,
   },
   themeConfig: {
