@@ -12,6 +12,15 @@ describe('docs snippets', () => {
     await expect(import(/* @vite-ignore */ `./${file}.ts`)).resolves.toBeDefined()
   })
 
+  it('getting-started: a URL gives its port or the error that stopped it', async () => {
+    const { describePort } = await import('./getting-started.ts')
+    expect(['http://localhost:8080', 'http://localhost', 'nope'].map(describePort)).toEqual([
+      'port 8080',
+      'the URL has no port',
+      'not a URL: nope',
+    ])
+  })
+
   it('resources: the deferred callback runs before gen returns the Err', async () => {
     const { exported, log } = await import('./resources.ts')
     expect(exported.unwrapErr()).toEqual({ type: 'DiskFull' })

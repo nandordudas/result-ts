@@ -22,22 +22,22 @@ hero:
 features:
   - icon: 🧾
     title: Failures in the signature
-    details: Expected failures are typed Err values. The compiler shows every caller what can go wrong - no more reading implementations to find the throws.
+    details: Expected failures are typed <code>Err</code> values. The compiler shows every caller what can go wrong - no more reading implementations to find the throws.
   - icon: ⏩
-    title: Do-notation with yield*
-    details: Result.gen reads like straight-line code. Each yield* unwraps an Ok or exits early with the first Err, like Rust's ? operator.
+    title: Do-notation with <code>yield*</code>
+    details: <code>Result.gen</code> reads like straight-line code. Each <code>yield*</code> unwraps an <code>Ok</code> or exits early with the first <code>Err</code>, like Rust's <code>?</code> operator.
   - icon: 🧹
     title: Cleanup that always runs
-    details: An early Err closes the generator, so using / await using resources are disposed and transactions roll back before the Err is returned.
+    details: An early <code>Err</code> closes the generator, so <code>using</code> / <code>await using</code> resources are disposed and transactions roll back before the <code>Err</code> is returned.
   - icon: 🏷️
     title: Exhaustive tagged errors
-    details: matchTag needs a handler per variant; catchTag recovers one and removes it from the type. Adding a variant becomes a compile error.
+    details: <code>matchTag</code> needs a handler per variant; <code>catchTag</code> recovers one and removes it from the type. Adding a variant becomes a compile error.
   - icon: 📦
     title: Small and portable
     details: One ESM file for Node ≥ 22 and every ES2022 browser. 1.7 kB min+gzip, no dependencies, npm provenance on every release.
   - icon: ⚖️
     title: An honest cost
-    details: A few percent on the happy path, faster than throw/catch once a few percent of calls fail (no stack traces), and ~280 ns per Result.gen call - for errors the compiler checks.
+    details: A few percent on the happy path, faster than throw/catch once a few percent of calls fail (no stack traces), and ~280 ns per <code>Result.gen</code> call - for errors the compiler checks.
     link: /reference/cost-benefit
     linkText: See the measurements
 ---

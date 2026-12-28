@@ -39,8 +39,9 @@ pre {
   --vp-c-brand-3: #059669;
 }
 
-/* VitePress styles inline code only inside `.vp-doc`, not in the hero. */
-.VPHero .tagline code {
+/* VitePress styles inline code only inside `.vp-doc`, not in the hero and the feature cards. */
+.VPHero .tagline code,
+.VPFeature code {
   font-size: 0.875em;
   color: var(--vp-code-color);
   white-space: nowrap;

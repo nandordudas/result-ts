@@ -4,7 +4,16 @@ description: 'Turn a Result into a response, a view or a log line: match, early 
 
 # Handling results
 
-At some point a `Result` has to become something else: a response, a rendered view, a log line. Pick the tool that matches the place.
+At some point a `Result` has to become something else: a response, a rendered view, a log line. Pick the tool that matches the place:
+
+| You need…               | Use                                      |
+| ----------------------- | ---------------------------------------- |
+| different code paths    | `if (r.ok)` / `r.isErr()`                |
+| a value from both cases | `match`                                  |
+| a default               | `unwrapOr` / `unwrapOrElse`              |
+| per-variant handling    | `Result.matchTag`                        |
+| a crash with context    | `expect(message)`                        |
+| to assert in a test     | [`assertOk` / `assertErr`](./assertions) |
 
 ## Narrowing
 
@@ -60,14 +69,3 @@ if (!saved.ok) return err(saved.error)
 - **Inside `Result.gen`, write `yield*`** also when you do not need the value: `yield* await saveOrder(order)`.
 - **In a test's setup, add `.unwrap()`**, so that a failed setup fails there and not in a later assertion.
 - **When a failure really does not matter, say so:** `(await track(event)).inspectErr(log)`.
-
-## Choosing
-
-| You need…               | Use                                      |
-| ----------------------- | ---------------------------------------- |
-| different code paths    | `if (r.ok)` / `r.isErr()`                |
-| a value from both cases | `match`                                  |
-| a default               | `unwrapOr` / `unwrapOrElse`              |
-| per-variant handling    | `Result.matchTag`                        |
-| a crash with context    | `expect(message)`                        |
-| to assert in a test     | [`assertOk` / `assertErr`](./assertions) |

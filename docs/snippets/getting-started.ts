@@ -1,12 +1,12 @@
 // #region parse
-import { err, ok } from '@nandordudas/result-ts'
-import type { Result } from '@nandordudas/result-ts'
+import { err, ok, Result } from '@nandordudas/result-ts'
 
 type ParseError = { type: 'InvalidPort'; raw: string }
 
 export function parsePort(raw: string): Result<number, ParseError> {
   const port = Number(raw)
-  return /^\d+$/.test(raw) && port <= 65_535 ? ok(port) : err({ type: 'InvalidPort', raw })
+  if (!/^\d+$/.test(raw) || port > 65_535) return err({ type: 'InvalidPort', raw })
+  return ok(port)
 }
 // #endregion parse
 
@@ -22,5 +22,42 @@ export const message = parsePort('http')
     err: e => `not a port: ${e.raw}`,
   }) // 'not a port: http'
 // #endregion use
+
+// #region wrap
+type UrlError = { type: 'InvalidUrl'; raw: string }
+
+export function parseUrl(raw: string): Result<URL, UrlError> {
+  return Result.try(
+    () => new URL(raw), // throws on bad input
+    () => ({ type: 'InvalidUrl', raw }),
+  )
+}
+// #endregion wrap
+
+// #region combine
+type PortError = UrlError | ParseError
+
+export function portOf(raw: string): Result<number, PortError> {
+  return Result.gen(function* () {
+    const url = yield* parseUrl(raw)
+    const port = yield* parsePort(url.port)
+    return ok(port)
+  })
+}
+// #endregion combine
+
+// #region tags
+export function describePort(raw: string): string {
+  return portOf(raw)
+    .match({
+      ok: port => `port ${port}`,
+      err: e =>
+        Result.matchTag(e, {
+          InvalidUrl: ({ raw }) => `not a URL: ${raw}`,
+          InvalidPort: () => 'the URL has no port',
+        }),
+    })
+}
+// #endregion tags
 
 export { result }

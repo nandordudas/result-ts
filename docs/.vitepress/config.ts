@@ -99,11 +99,11 @@ function navigation() {
         {
           text: 'Introduction',
           items: [
-            { text: 'Why Result?', link: '/guide/why' },
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Everyday examples', link: '/guide/everyday' },
+            { text: 'Why Result?', link: '/guide/why' },
             { text: 'Visual walkthrough', link: '/guide/walkthrough' },
             { text: 'Slides', link: '/guide/slides' },
-            { text: 'Everyday examples', link: '/guide/everyday' },
             { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
         },

@@ -43,7 +43,7 @@ See [Performance](./performance) for the raw tables.
 
 Performance is the smaller half of the trade. These are failure classes Result turns from **runtime surprises** into **compile-time errors** or guaranteed behavior:
 
-| Problem without Result                                                                      | With result-ts                                                        | Where                                          |
+| Problem without Result                                                                      | With Result                                                           | Where                                          |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
 | A function's failure modes are invisible; callers find them in production                   | The error union is part of the return type                            | [Creating results](/guide/creating)            |
 | `catch (e)` receives `unknown`; code guesses with `instanceof` / string checks              | `e` is a typed, tagged union                                          | [Tagged errors](/guide/tagged-errors)          |
