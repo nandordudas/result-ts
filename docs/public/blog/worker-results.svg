@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <path d="M600 60V420" stroke="#52525b" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="4 16"/>
+    <text x="80" y="90" font-size="22" fill="#98989f" text-anchor="start">main thread</text>
+    <text x="1120" y="90" font-size="22" fill="#98989f" text-anchor="end">worker</text>
+    <rect x="108" y="160" width="224" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="220" y="198" font-size="24" fill="#bae6fd" text-anchor="middle">factorial(5)</text>
+    <rect x="897" y="160" width="165" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="980" y="198" font-size="24" fill="#bae6fd" text-anchor="middle">5! = 120</text>
+    <path d="M350 190H860M846 179L860 190L846 201" stroke="#0ea5e9" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text x="480" y="165" font-size="20" fill="#bae6fd" text-anchor="middle">{ id, n }</text>
+    <rect x="897" y="310" width="165" height="60" rx="16" fill="#27272a" stroke="#71717a" stroke-width="3"/>
+    <text x="980" y="348" font-size="24" fill="#d4d4d8" text-anchor="middle">toJSON()</text>
+    <path d="M880 340H330M344 329L330 340L344 351" stroke="#10b981" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text x="740" y="315" font-size="20" fill="#a7f3d0" text-anchor="middle">{ ok, value }</text>
+    <rect x="135" y="310" width="150" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="210" y="348" font-size="24" fill="#a7f3d0" text-anchor="middle">Ok(120)</text>
+  </g>
+</svg>
