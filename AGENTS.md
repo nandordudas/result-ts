@@ -51,6 +51,8 @@ For this repository only; none of it ships. Read the file before the work it cov
 - `.claude/rules/workflows.md`: before changing anything in `.github/`.
 - `.claude/skills/public-api/SKILL.md`: before changing what the package exports. `.claude/agents/api-reviewer.md` then reads the change for what the tests cannot see.
 - `.claude/skills/release/SKILL.md`: before a release.
+- `.claude/skills/blog-article/SKILL.md`: before writing or changing an article of the blog.
+- `.claude/skills/docs-media/SKILL.md`: before adding a video, a diagram, a cover or an image to the docs.
 
 Keep a rule in one place: what a test can check goes into a test, what always applies goes here, what applies to some paths goes into a rule, and a sequence of steps goes into a skill.
 
