@@ -66,6 +66,6 @@ if (!saved.ok) return err(saved.error)
 ```
 
 - **Neither TypeScript nor the linter reports it.** `no-floating-promises` finds a missing `await`, not a dropped Result. Look for it in code review: a line that only calls a function returning a `Result` is suspicious.
-- **Inside `Result.gen`, write `yield*`** also when you do not need the value: `yield* await saveOrder(order)`.
+- **Inside `Result.genAsync`, write `yield*`** also when you do not need the value: `yield* await saveOrder(order)`.
 - **In a test's setup, add `.unwrap()`**, so that a failed setup fails there and not in a later assertion.
 - **When a failure really does not matter, say so:** `(await track(event)).inspectErr(log)`.

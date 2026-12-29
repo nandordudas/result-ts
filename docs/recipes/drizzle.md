@@ -20,8 +20,14 @@ description: 'Drizzle transactions that commit on Ok and roll back on Err, with 
 Every check inside the body is a typed failure. Writes made before an `Err` are rolled back by the database, not by hand. `lockAccounts` takes the row locks in one fixed order. In the order of the caller, a transfer from A to B and one from B to A could each hold the row the other needs, and the database would abort one of them.
 
 ::: tip Same pattern for other drivers
-`rollbackOnErr` only relies on "throw inside the callback → rollback", as in Prisma's `$transaction` and Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)). For a hand-written transaction object, see the [`await using` recipe](./transaction).
+`rollbackOnErr` relies on a driver that awaits the callback and rolls back when it throws, as in Prisma's `$transaction` and Kysely's `transaction().execute` (see the [Kysely recipe](./kysely)). For a hand-written transaction object, see the [`await using` recipe](./transaction).
 :::
+
+::: danger Not with synchronous SQLite
+Drizzle on expo-sqlite, bun:sqlite or sql.js commits before an async callback has finished: the writes **stay**, although the caller gets the `Err`. better-sqlite3 does not take an async callback either. [What to do instead](/reference/api#rollbackonerr).
+:::
+
+On Postgres, a statement that fails aborts the whole transaction, also when you turn its error into a value. Return an `Err` after it, or run it in a nested `tx.transaction(…)` or with `onConflictDoNothing()`.
 
 ## Source
 

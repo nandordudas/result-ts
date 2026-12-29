@@ -46,6 +46,16 @@ describe('docs snippets', () => {
     ])
   })
 
+  it.each(['0', '65536', '400000'])('everyday: %s is no port', async raw => {
+    const { toPort } = await import('./everyday.ts')
+    expect(toPort(raw).isErr()).toBe(true)
+  })
+
+  it.each(['nonsense', '1', '2026-02-30', '2025-02-29'])('everyday: %s is no date', async text => {
+    const { parseDate } = await import('./everyday.ts')
+    expect(parseDate(text).unwrapErr()).toEqual({ type: 'InvalidDate', text })
+  })
+
   it('collections: parallel steps keep their positions', async () => {
     const { member } = await import('./collections.ts')
     expect(member.unwrap()).toBe('Ada (Core)')

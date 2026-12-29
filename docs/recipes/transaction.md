@@ -14,7 +14,7 @@ A money transfer inside a transaction. `await using` plus `Result.genAsync` mean
 - `Tx` implements `AsyncDisposable`: `[Symbol.asyncDispose]` rolls back unless `commit()` ran.
 - The destination is read **after** the debit, so a transfer to the same account nets to zero instead of creating money.
 - Errors are a tagged union, rendered by an exhaustive `matchTag` (`describeError`).
-- `transferOrPark` recovers one variant with `catchTag`; `ErrOf<typeof transferOrPark>` proves `AccountNotFound` can no longer happen.
+- `transferOrPark` recovers one variant with `catchTag`: money for an unknown destination is parked. The handler returns the `Err` again when it is the sender who does not exist, so there is no money to park.
 
 ## Source
 

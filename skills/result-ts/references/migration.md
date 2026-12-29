@@ -1,6 +1,6 @@
 # Migrating throwing code to Result
 
-Migrate **edge-first and one call path at a time**. Each step leaves the code compiling and its behavior unchanged for callers that are not migrated yet.
+Migrate **edge-first and one call path at a time**. Each step leaves the code compiling. Callers that are not migrated yet still get an exception, but of another class (step 6).
 
 ## Steps
 
@@ -9,7 +9,7 @@ Migrate **edge-first and one call path at a time**. Each step leaves the code co
 3. **Define the error union** next to the function: `type CheckoutError = { type: 'OutOfStock'; sku: string } | { type: 'PaymentDeclined'; reason: string }`.
 4. **Wrap the third-party edges** that throw: `Result.fromAsync(() => client.call(x), cause => ({ type: 'Upstream', cause }))`, or lift a function once with `Result.wrapAsync`. Map driver codes (HTTP status, errno, SQLSTATE) to variants in the mapper.
 5. **Convert the function body**: `throw new XError()` on expected paths becomes `return err({ type: 'X', … })`; nested `try` / `await` chains become `Result.genAsync` with `yield* await`. Annotate the return type.
-6. **Keep old callers working** while you migrate upward: at the boundary to unmigrated code, `return r.unwrap()` keeps the old throwing contract (the `UnwrapError` carries the payload as `cause`).
+6. **Keep old callers working** while you migrate upward: at the boundary to unmigrated code, `return r.unwrap()` still throws, but an `UnwrapError` with the payload as `cause`, not the old class. Find every caller that checks the class or the message (`e instanceof NotFoundError`) and update it in the same step, or it silently takes another branch.
 7. **Move the handling up**: replace `try` / `catch` at the caller with `match` + `matchTag`. Delete the `unwrap()` shim once the caller is migrated.
 8. **Repeat** for the next call path.
 

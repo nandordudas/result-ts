@@ -90,7 +90,10 @@ export async function signupHandler(repo: UserRepo, body: Record<string, unknown
       Result.matchTag(e, {
         InvalidField: (e): HttpResponse => ({ status: 422, body: { field: e.field, reason: e.reason } }),
         EmailTaken: (): HttpResponse => ({ status: 409, body: { error: 'email already registered' } }),
-        Unavailable: (): HttpResponse => ({ status: 503, body: { error: 'try again later' } }),
+        Unavailable: ({ cause }): HttpResponse => {
+          console.error('signup failed', cause) // for us; the client learns nothing about it
+          return { status: 503, body: { error: 'try again later' } }
+        },
       }),
   })
 }

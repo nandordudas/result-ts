@@ -1,7 +1,7 @@
 // Money transfer inside a DB transaction.
 // `await using` + Result.genAsync: any Err rolls back automatically; only the happy path commits.
 import { err, ok, Result } from '@nandordudas/result-ts'
-import type { AsyncResult, ByTag, ErrOf, OkOf } from '@nandordudas/result-ts'
+import type { AsyncResult, OkOf } from '@nandordudas/result-ts'
 
 /** An account as seen inside a transaction. */
 export type Account = { id: string; balance: number }
@@ -103,21 +103,14 @@ export const describeError = (e: TransferError): string =>
     InvalidAmount: e => `invalid amount: ${e.amount}`,
   })
 
-/** Caller-side recovery: a missing destination becomes a parked payment; other errors stay. */
+/** Caller-side recovery: a missing destination becomes a parked payment; other errors stay, also a missing sender. */
 export async function transferOrPark(db: Db, request: TransferRequest) {
   const r = await transfer(db, request)
-  return r.catchTag('AccountNotFound', e => ok({ parked: true as const, missing: e.id, amount: request.amount }))
+  return r.catchTag('AccountNotFound', e =>
+    e.id === request.from ? err(e) : ok({ parked: true as const, missing: e.id, amount: request.amount }),
+  )
 }
 /**
  * The success type, derived from the implementation instead of written twice.
  */
 export type Receipt = OkOf<typeof transfer>
-/** What is left after `transferOrPark` handled one variant. */
-export type TransferFailure = ErrOf<typeof transferOrPark> // AccountNotFound no longer possible
-
-/**
- * Compile-time assertion: anything but `true` is a type error.
- */
-type Expect<T extends true> = T
-/** Proves that `catchTag` removed the variant. */
-export type _Check = Expect<[ByTag<TransferFailure, 'AccountNotFound'>] extends [never] ? true : false>

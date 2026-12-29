@@ -12,7 +12,15 @@ Each recipe names the tested example in https://github.com/nandordudas/result-ts
 ## Validation (Zod, Valibot, any Standard Schema): `examples/validation.ts`, docs `/recipes/validation`
 
 ```ts
-async function validate<S extends StandardSchemaV1>(schema: S, input: unknown) {
+import type { StandardSchemaV1 } from '@standard-schema/spec'
+
+type SchemaError = { type: 'SchemaError'; issues: readonly StandardSchemaV1.Issue[] }
+
+// The return type keeps the output type of the schema; without it the value is unknown.
+async function validate<S extends StandardSchemaV1>(
+  schema: S,
+  input: unknown,
+): AsyncResult<StandardSchemaV1.InferOutput<S>, SchemaError> {
   const result = await schema['~standard'].validate(input)
   return result.issues ? err({ type: 'SchemaError', issues: result.issues }) : ok(result.value)
 }
@@ -23,6 +31,7 @@ Sync helpers: Zod `schema.safeParse(input)`, Valibot `v.safeParse(schema, input)
 ## Database transactions
 
 - **Drizzle** (`examples/drizzle.ts`, docs `/recipes/drizzle`): `inTransaction(db, tx => Result.genAsync(…))`, a wrapper around `Result.rollbackOnErr(callback => db.transaction(callback), body)` (since 1.6). Ok commits, Err rolls back and is returned; a thrown driver error becomes `{ type: 'Database', cause }`. The same works for Prisma `$transaction`.
+- **Limits of `rollbackOnErr`**: `run` must await the promise of the callback. Synchronous SQLite transactions (expo-sqlite, bun:sqlite, sql.js, also through Drizzle) do not, so their writes **stay** although the Err is returned; use the driver's own transaction and throw inside it. On Postgres, a caught statement error has already aborted the transaction: return an Err after it, or run that statement in a nested transaction or with `ON CONFLICT`. Errors that the driver retries must be thrown, not returned as an Err.
 - **Kysely** (`examples/kysely.ts`, docs `/recipes/kysely`): the same with `callback => db.transaction().execute(callback)`. Returning an Err from a plain `execute` callback **commits**. Never `await using` a `startTransaction()` transaction: disposing it throws.
 - **Own transaction object** (`examples/transfer.ts`, docs `/recipes/transaction`): implement `[Symbol.asyncDispose]` as "roll back unless committed" and `await using tx = await db.begin()` inside `Result.genAsync`; call `commit()` as the last step.
 

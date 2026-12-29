@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { signupHandler, validateSignup, validateSignupAll } from './signup.ts'
 import type { UserRepo } from './signup.ts'
@@ -61,11 +61,12 @@ describe('signupHandler', () => {
     expect((await signupHandler(r, valid)).status).toBe(409)
   })
 
-  it('503 when the repository fails (lookup or insert)', async () => {
-    const down = async () => {
-      throw new Error('db down')
-    }
-    expect((await signupHandler(repo({ emailExists: down }).repo, valid)).status).toBe(503)
-    expect((await signupHandler(repo({ insert: down }).repo, valid)).status).toBe(503)
+  it.each(['emailExists', 'insert'])('503 when %s fails; the cause is logged, not sent', async method => {
+    const log = vi.spyOn(console, 'error').mockReturnValue()
+    onTestFinished(() => log.mockRestore())
+    const cause = new Error('db down')
+    const response = await signupHandler(repo({ [method]: () => Promise.reject(cause) }).repo, valid)
+    expect(response).toStrictEqual({ status: 503, body: { error: 'try again later' } })
+    expect(log).toHaveBeenCalledExactlyOnceWith('signup failed', cause)
   })
 })

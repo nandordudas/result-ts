@@ -160,6 +160,12 @@ describe('transferOrPark (catchTag)', () => {
     expect(db.log).toStrictEqual(['begin', 'rollback'])
   })
 
+  it.each(['carol', 'bob'])('an unknown sender is an error, not a payment to park (to %s)', async to => {
+    const db = new Db({ bob: 10 })
+    const r = await transferOrPark(db, { from: 'carol', to, amount: 5 })
+    expect(r.unwrapErr()).toStrictEqual({ type: 'AccountNotFound', id: 'carol' })
+  })
+
   it('other errors pass through', async () => {
     const db = new Db({ alice: 1, bob: 0 })
     const r = await transferOrPark(db, { from: 'alice', to: 'bob', amount: 5 })

@@ -34,7 +34,7 @@ Check configuration once at startup with [`all`](./collections): the first missi
 
 <<< @/snippets/everyday.ts#date
 
-`new Date('nonsense')` does not throw; it returns an `Invalid Date` that spreads silently. Checking it once at the edge makes the failure visible.
+`new Date('nonsense')` does not throw; it returns an `Invalid Date` that spreads silently. An impossible day such as `2026-02-30` is no better: it becomes 2 March. Checking both once at the edge makes the failure visible.
 
 ## Fetching JSON
 

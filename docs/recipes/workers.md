@@ -13,7 +13,7 @@ Results across a thread boundary. Class instances do not survive structured clon
 - `Promise.withResolvers` keeps each request's `resolve` under its id; the message listener settles it later.
 - A malformed reply becomes `{ type: 'Protocol' }` instead of a crash.
 - A worker error fails every pending call with `WorkerFailed`; an exit or disposing the client (`await using`) fails them with `WorkerClosed`, and later calls fail at once - no promise is left hanging.
-- The same pattern applies to `postMessage` in browsers (Web Workers, iframes, `BroadcastChannel`).
+- The same pattern applies to `postMessage` in browsers (Web Workers, iframes). Give each client a channel of its own: on a `BroadcastChannel`, it would also receive the replies to other clients.
 
 ## Source
 

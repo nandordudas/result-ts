@@ -1,6 +1,8 @@
 ---
 name: public-api
 description: Checklist for changing what @nandordudas/result-ts exports. Use when adding, changing, deprecating or removing an export, a method, an overload, a public type or an error key in src/.
+metadata:
+  internal: true # `npx skills add` offers only the skill for users
 ---
 
 # Changing the public API

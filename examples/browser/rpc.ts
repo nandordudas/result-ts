@@ -1,4 +1,5 @@
-// Typed request/response over Web Workers (or any MessagePort: iframes, BroadcastChannel ports).
+// Typed request/response over Web Workers (or any MessagePort, such as one to an iframe). One client per channel:
+// on a BroadcastChannel, every client would also receive the replies to the others.
 // The worker side answers with result.toJSON(); the client validates and rebuilds the Result,
 // times out slow calls, and fails pending calls when disposed - no promise is left hanging.
 //

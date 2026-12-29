@@ -16,7 +16,7 @@ In a `.vue` single-file component the template reads the same refs:
 
 ```vue
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 
 import { useAsyncResult } from './useAsyncResult'
 import { fetchUser } from './UserCard'
@@ -24,6 +24,10 @@ import { fetchUser } from './UserCard'
 const props = defineProps<{ id: number }>()
 const { state, data, error, run } = useAsyncResult(fetchUser)
 onMounted(() => run(props.id))
+watch(
+  () => props.id,
+  id => run(id),
+) // the router reuses the component for another id
 </script>
 
 <template>

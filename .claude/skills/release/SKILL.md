@@ -1,6 +1,8 @@
 ---
 name: release
 description: Releases a new version of @nandordudas/result-ts to npm, JSR and GitHub. Use only when the user asks for a release, a version bump or a publish.
+metadata:
+  internal: true # `npx skills add` offers only the skill for users
 ---
 
 # Release

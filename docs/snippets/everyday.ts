@@ -46,7 +46,7 @@ const theme = readSaved('{"dark":tru', isTheme, { dark: false }) // truncated wr
 const required = (env: Record<string, string | undefined>, name: string) =>
   env[name] ? ok(env[name]) : err({ type: 'MissingEnv', name })
 const toPort = (raw: string) =>
-  /^\d+$/.test(raw) ? ok(Number(raw)) : err({ type: 'InvalidEnv', name: 'PORT', raw })
+  /^\d+$/.test(raw) && +raw > 0 && +raw < 65_536 ? ok(Number(raw)) : err({ type: 'InvalidEnv', name: 'PORT', raw })
 
 const env = { DATABASE_URL: 'postgres://localhost/app', PORT: '8080' }
 const config = all({
@@ -59,7 +59,9 @@ const config = all({
 // #region date
 function parseDate(text: string): Result<Date, { type: 'InvalidDate'; text: string }> {
   const date = new Date(text)
-  return Number.isNaN(date.getTime()) ? err({ type: 'InvalidDate', text }) : ok(date)
+  const isDay = /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(date.getTime())
+  // 2026-02-30 would become 2 March: the text must come back unchanged
+  return isDay && date.toISOString().startsWith(text) ? ok(date) : err({ type: 'InvalidDate', text })
 }
 
 const due = parseDate('2026-12-24')
@@ -76,4 +78,4 @@ function getJson(url: string): AsyncResult<unknown, FetchError> {
 }
 // #endregion fetch
 
-export { config, due, getJson, greeting, isTheme, page, readSaved, theme, toPort }
+export { config, due, getJson, greeting, isTheme, page, parseDate, readSaved, theme, toPort }

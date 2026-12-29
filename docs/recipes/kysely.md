@@ -26,6 +26,8 @@ description: 'Kysely transactions that commit on Ok and roll back on Err, with t
 
 Writes made before an `Err` are rolled back by the database, not by hand. `lockAccounts` takes the row locks in one fixed order. In the order of the caller, a transfer from A to B and one from B to A could each hold the row the other needs, and the database would abort one of them.
 
+On Postgres, a statement that fails aborts the whole transaction, also when you turn its error into a value: return an `Err` after it, or use `onConflict`. More limits are in the [API reference](/reference/api#rollbackonerr).
+
 ::: warning Controlled transactions and `await using`
 Do not declare a transaction from `db.startTransaction()` with `await using`: disposing it throws instead of rolling back. Use the bridge above, or wrap it in an object of your own as in the [`await using` recipe](./transaction).
 :::
