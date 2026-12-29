@@ -30,7 +30,26 @@ Sync helpers: Zod `schema.safeParse(input)`, Valibot `v.safeParse(schema, input)
 
 ## Database transactions
 
-- **Drizzle** (`examples/drizzle.ts`, docs `/recipes/drizzle`): `inTransaction(db, tx => Result.genAsync(…))`, a wrapper around `Result.rollbackOnErr(callback => db.transaction(callback), body)` (since 1.6). Ok commits, Err rolls back and is returned; a thrown driver error becomes `{ type: 'Database', cause }`. The same works for Prisma `$transaction`.
+`Result.rollbackOnErr(run, body)` (since 1.6) commits on Ok, and rolls back on Err and returns it. `body` receives the transaction and returns a promise of a Result:
+
+```ts
+// Annotate `tx`, it is not inferred.
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+const placed = await Result.rollbackOnErr(
+  callback => db.transaction(callback),
+  (tx: Tx) =>
+    Result.genAsync(async function* () {
+      const id = yield* await insertOrder(tx, order)
+      yield* await reserveStock(tx, order) // an Err here undoes the insert
+      return ok(id)
+    }),
+)
+```
+
+It rejects when the driver throws. To get those errors as a variant, wrap the call in `Result.fromAsync` with a mapper that recognizes the driver's error class and rethrows the rest. (`inTransaction` in `examples/drizzle.ts` is shorter: it maps every throw to `Database`, a bug in the body included.)
+
+- **Drizzle** (`examples/drizzle.ts`, docs `/recipes/drizzle`): as above. The same works for Prisma `$transaction`.
 - **Limits of `rollbackOnErr`**: `run` must await the promise of the callback. Synchronous SQLite transactions (expo-sqlite, bun:sqlite, sql.js, also through Drizzle) do not, so their writes **stay** although the Err is returned; use the driver's own transaction and throw inside it. On Postgres, a caught statement error has already aborted the transaction: return an Err after it, or run that statement in a nested transaction or with `ON CONFLICT`. Errors that the driver retries must be thrown, not returned as an Err.
 - **Kysely** (`examples/kysely.ts`, docs `/recipes/kysely`): the same with `callback => db.transaction().execute(callback)`. Returning an Err from a plain `execute` callback **commits**. Never `await using` a `startTransaction()` transaction: disposing it throws.
 - **Own transaction object** (`examples/transfer.ts`, docs `/recipes/transaction`): implement `[Symbol.asyncDispose]` as "roll back unless committed" and `await using tx = await db.begin()` inside `Result.genAsync`; call `commit()` as the last step.
