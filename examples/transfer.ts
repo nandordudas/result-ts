@@ -56,6 +56,7 @@ export class Tx implements AsyncDisposable {
     this.#db.log.push('commit')
   }
 
+  // #region dispose
   /**
    * Rolls back unless committed.
    * Runs on every exit path of the `await using` scope: success, early Err, or thrown defect.
@@ -63,6 +64,7 @@ export class Tx implements AsyncDisposable {
   async [Symbol.asyncDispose](): Promise<void> {
     if (!this.#committed) this.#db.log.push('rollback')
   }
+  // #endregion dispose
 }
 
 /** Accepts positive, finite amounts. */
@@ -78,6 +80,7 @@ const debit = (account: Account, amount: number): Result<number, TransferError> 
 /** Who pays whom, and how much. */
 export type TransferRequest = { from: string; to: string; amount: number }
 
+// #region transfer
 /** Moves money between two accounts, all or nothing. */
 export function transfer(db: Db, { from, to, amount }: TransferRequest) {
   return Result.genAsync(async function* () {
@@ -94,6 +97,7 @@ export function transfer(db: Db, { from, to, amount }: TransferRequest) {
     return ok({ from: src.id, to: dst.id, amount: valid })
   })
 }
+// #endregion transfer
 
 /** Exhaustive: adding a TransferError variant without handling it here is a compile error. */
 export const describeError = (e: TransferError): string =>
@@ -103,6 +107,7 @@ export const describeError = (e: TransferError): string =>
     InvalidAmount: e => `invalid amount: ${e.amount}`,
   })
 
+// #region park
 /** Caller-side recovery: a missing destination becomes a parked payment; other errors stay, also a missing sender. */
 export async function transferOrPark(db: Db, request: TransferRequest) {
   const r = await transfer(db, request)
@@ -110,6 +115,8 @@ export async function transferOrPark(db: Db, request: TransferRequest) {
     e.id === request.from ? err(e) : ok({ parked: true as const, missing: e.id, amount: request.amount }),
   )
 }
+// #endregion park
+
 /**
  * The success type, derived from the implementation instead of written twice.
  */

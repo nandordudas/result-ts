@@ -14,6 +14,7 @@ export function useAsyncResult<T, E>(
 ): AsyncState<T, E> {
   const [state, setState] = useState<AsyncState<T, E>>({ status: 'loading' })
 
+  // #region effect
   useEffect(() => {
     const controller = new AbortController()
     setState({ status: 'loading' })
@@ -32,6 +33,7 @@ export function useAsyncResult<T, E>(
     return () => controller.abort()
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- deps are the caller's inputs
   }, deps)
+  // #endregion effect
 
   return state
 }

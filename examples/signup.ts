@@ -30,6 +30,7 @@ const password = (v: unknown): Result<string, InvalidField> =>
 const age = (v: unknown): Result<number, InvalidField> =>
   typeof v === 'number' && Number.isInteger(v) && v >= 18 ? ok(v) : invalid('age', 'must be an integer ≥ 18')
 
+// #region validation
 /** Validates every field; callers choose fail-fast or collect-all. */
 const fields = (input: Record<string, unknown>) => ({
   email: email(input.email),
@@ -49,6 +50,7 @@ export function validateSignupAll(input: Record<string, unknown>): Result<ValidS
   return Result.all(checked)
     .mapErr(e => [e])
 }
+// #endregion validation
 
 // ---------- service ----------
 
@@ -62,6 +64,7 @@ export interface UserRepo {
 /** Maps any repository failure to one variant. */
 const unavailable = (cause: unknown) => ({ type: 'Unavailable', cause }) as const
 
+// #region service
 /** Validates the input and creates the user. The error type is inferred. */
 export function signup(repo: UserRepo, input: Record<string, unknown>) {
   return Result.genAsync(async function* () {
@@ -73,6 +76,7 @@ export function signup(repo: UserRepo, input: Record<string, unknown>) {
     return user ? ok(user) : err({ type: 'EmailTaken', email: data.email })
   })
 }
+// #endregion service
 // Error type is inferred: InvalidField | { type: "Unavailable" } | { type: "EmailTaken" }
 
 // ---------- controller ----------
@@ -80,6 +84,7 @@ export function signup(repo: UserRepo, input: Record<string, unknown>) {
 /** A framework-neutral response. */
 export type HttpResponse = { status: number; body: unknown }
 
+// #region controller
 /** Runs `signup` and maps each error variant to a status code. */
 export async function signupHandler(repo: UserRepo, body: Record<string, unknown>): Promise<HttpResponse> {
   const result = await signup(repo, body)
@@ -97,3 +102,4 @@ export async function signupHandler(repo: UserRepo, body: Record<string, unknown
       }),
   })
 }
+// #endregion controller

@@ -4,11 +4,13 @@ import { parentPort } from 'node:worker_threads'
 import { err, ok } from '@nandordudas/result-ts'
 import type { Result } from '@nandordudas/result-ts'
 
+// #region errors
 /** Every way the computation can fail. */
 export type ComputeError =
   | { type: 'NotAnInteger'; n: number }
   | { type: 'Negative'; n: number }
   | { type: 'Overflow'; n: number; max: number }
+// #endregion errors
 
 const MAX = 170 // 171! exceeds Number.MAX_VALUE
 
@@ -22,8 +24,10 @@ export function factorial(n: number): Result<number, ComputeError> {
   return ok(acc)
 }
 
+// #region reply
 parentPort?.on('message', ({ id, n }: { id: number; n: number }) => {
   const result = factorial(n)
     .toJSON()
   parentPort?.postMessage({ id, result })
 })
+// #endregion reply

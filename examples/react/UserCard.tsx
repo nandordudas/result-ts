@@ -9,6 +9,7 @@ export type UserError = { type: 'NotFound'; id: number } | { type: 'Network'; ca
 /** Loads a user; must stop when `signal` aborts. */
 export type FetchUser = (id: number, signal: AbortSignal) => AsyncResult<User, UserError>
 
+// #region component
 /** Shows a user, a loading state, or a message per error variant. Pass a stable `load`: a new function reloads. */
 export function UserCard({ id, load }: { id: number; load: FetchUser }) {
   const state = useAsyncResult(signal => load(id, signal), [id, load])
@@ -27,3 +28,4 @@ export function UserCard({ id, load }: { id: number; load: FetchUser }) {
     ),
   })
 }
+// #endregion component

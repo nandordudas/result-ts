@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { err, ok, Result, ResultPromise } from '@nandordudas/result-ts'
 import type { AsyncResult } from '@nandordudas/result-ts'
 
+// #region errors
 /** Every way `getJson` can fail. */
 export type HttpError =
   | { type: 'Network'; url: string; cause: unknown }
@@ -13,6 +14,7 @@ export type HttpError =
   | { type: 'Aborted'; url: string } // by the caller's signal
   | { type: 'HttpStatus'; url: string; status: number }
   | { type: 'InvalidJson'; url: string; message: string }
+// #endregion errors
 
 /** The JSON was valid but did not have the expected shape. */
 export type DecodeError = { type: 'Decode'; path: string; expected: string }
@@ -20,6 +22,7 @@ export type DecodeError = { type: 'Decode'; path: string; expected: string }
 /** `signal` cancels the request on top of the timeout. */
 export type GetJsonOptions = { timeoutMs?: number; signal?: AbortSignal }
 
+// #region getJson
 /** GETs `url` and parses the body as JSON; never rejects. */
 export function getJson(
   url: string,
@@ -46,6 +49,7 @@ export function getJson(
     )
   })
 }
+// #endregion getJson
 
 // ---------- decoding: unknown → typed ----------
 
@@ -73,11 +77,13 @@ export function decodeUser(json: unknown): Result<User, DecodeError> {
   })
 }
 
+// #region getUser
 /** Fetches and decodes one user. */
 export const getUser = (baseUrl: string, id: number, options?: GetJsonOptions) =>
   ResultPromise.from(getJson(`${baseUrl}/users/${id}`, options))
     .andThen(decodeUser)
 //  ^? ResultPromise<User, HttpError | DecodeError>: chainable, and still a Promise<Result>
+// #endregion getUser
 
 // ---------- retry ----------
 
@@ -97,6 +103,7 @@ export type RetryOptions<E> = {
 const backoff = <E>({ baseDelayMs, maxDelayMs = 30_000, signal }: RetryOptions<E>, i: number) =>
   Result.fromAsync(() => sleep(Math.min(baseDelayMs * 2 ** i, maxDelayMs), undefined, { signal }))
 
+// #region withRetry
 /** Retries with exponential backoff (base, 2×base, 4×base, … up to the maximum). Returns the last Result, also on abort. */
 export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options: RetryOptions<E>): AsyncResult<T, E> {
   let result = await attempt()
@@ -109,7 +116,10 @@ export async function withRetry<T, E>(attempt: () => AsyncResult<T, E>, options:
   }
   return result
 }
+// #endregion withRetry
 
+// #region isTransient
 /** Transient failures: network, timeout, 5xx and 429. Caller aborts, client errors and bad payloads are final. */
 export const isTransient = (e: HttpError | DecodeError): boolean =>
   e.type === 'Network' || e.type === 'Timeout' || (e.type === 'HttpStatus' && (e.status >= 500 || e.status === 429))
+// #endregion isTransient

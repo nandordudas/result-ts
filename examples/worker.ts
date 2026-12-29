@@ -27,6 +27,7 @@ export class FactorialClient implements AsyncDisposable {
 
   constructor(worker: Worker) {
     this.#worker = worker
+    // #region receive
     worker.on('message', (msg: { id: number; result: unknown }) => {
       const reply = this.#pending.get(msg.id)
       this.#pending.delete(msg.id)
@@ -38,10 +39,12 @@ export class FactorialClient implements AsyncDisposable {
           : err({ type: 'Protocol', received: msg.result }),
       )
     })
+    // #endregion receive
     worker.on('error', cause => this.#close({ type: 'WorkerFailed', cause }))
     worker.on('exit', () => this.#close({ type: 'WorkerClosed' })) // also process.exit() in the worker: no 'error' event
   }
 
+  // #region call
   /** Computes `n!` in the worker. Fails at once when the worker is already gone. */
   async factorial(n: number): AsyncResult<number, ComputeError | ClientError> {
     if (this.#closed) return err(this.#closed)
@@ -52,13 +55,16 @@ export class FactorialClient implements AsyncDisposable {
     this.#worker.postMessage({ id, n })
     return promise
   }
+  // #endregion call
 
+  // #region close
   /** Fails every pending call. The first reason wins: a crash emits 'error', then 'exit'. */
   #close(reason: ClientError): void {
     this.#closed ??= reason
     for (const reply of this.#pending.values()) reply(err(this.#closed))
     this.#pending.clear()
   }
+  // #endregion close
 
   /** Stops the worker; calls still in flight resolve to `WorkerClosed`. */
   async [Symbol.asyncDispose](): Promise<void> {

@@ -61,6 +61,10 @@ export default defineConfig({
         theme: { prefix: 'tw' },
         experimental: { componentDetection: ['Alert', 'Badge', 'Button'] },
       }),
+        customIcon: {
+          with: 'vscode-icons:file-type-typescript', // "with throw", "with Result"
+          skills: 'vscode-icons:file-type-shell',
+          zod: 'logos:zod',
   // server-side redirects, so its 404 page sends /hu/... to the English page.
   // Every other page names its canonical URL and gets its own link preview.
   transformHead(context) {
