@@ -63,6 +63,8 @@ overrides:
   'dompurify@<3.5.0': ^3.5.0
   # pptxgenjs (via @slidev/cli) asks for image-size 1, which has no fixed version.
   'image-size@<2.0.3': ^2.0.3
+  # changelogithub pins changelogen 0.5, whose giget 1 needs a vulnerable tar. giget 2 does without tar.
+  'giget@<2': ^2.0.0
 
 # Drops a catalog entry once nothing uses it.
 cleanupUnusedCatalogs: true
