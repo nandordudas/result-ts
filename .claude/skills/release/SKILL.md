@@ -7,17 +7,75 @@ metadata:
 
 # Release
 
-A release cannot be taken back. Start only when the user has asked for this one.
+**A release cannot be taken back**, so everything that can go wrong should go wrong before the tag. Steps 1–4 are reversible. Step 5 is not.
 
-1. **Clean start.** On `main`, `git status` is clean, and everything is committed in signed, conventional commits.
-2. **Choose the version** from `git log --oneline $(git describe --tags --abbrev=0)..HEAD`, by the table in `docs/reference/compatibility.md`:
-   - patch: fixes, documentation, tooling
-   - minor: anything new for users of the library (`feat:`, a new `@since`)
-   - major: a breaking change. Ask first; it also changes `Symbol.for('result-ts.Result@1')`.
-3. **Describe it** in `docs/reference/releases.md`: a section `## x.y` for a minor version, a paragraph that starts with `x.y.z` for a patch. Commit.
-4. **Check and push.** `pnpm check`, `pnpm spell` and `pnpm docs:build`; `pnpm docs:a11y` too if the site has changed. Push `main` and wait until CI is green for that commit.
-5. **Release.** `pnpm release --release <patch|minor> --yes`. After raising the version it runs `scripts/release-check.ts`; if that fails, nothing is committed: restore `package.json` and `jsr.json`, fix the cause and start again. Otherwise it commits, tags and pushes, and the tag starts the publishing workflows.
-6. **Watch.** `gh run list --commit HEAD`, then wait for **Release** and **JSR**. The install tests can take up to ten minutes: npm needs time to show a new version. A failed job that has not published can be run again.
-7. **Confirm** with `npm view @nandordudas/result-ts version` and the latest GitHub release, and tell the user what went out.
+## Hard rules
 
-Never publish from this machine, and never move or delete a pushed tag.
+- **Only when the user has asked for this release.** A finished feature is not a request.
+- **CI publishes, never this machine.**
+- **A pushed tag stays where it is.** A mistake is fixed by the next patch.
+- **Uncommitted work is the user's.** Ask what to do with it; do not commit, stash or drop it on your own.
+
+## 1. Clean start
+
+```sh
+git fetch && git status -sb # on main, no changes, not behind
+git describe --tags --abbrev=0 # the last release: <last> below
+git log --format='%h %G? %s' <last>..HEAD # conventional subjects, all signed: G
+```
+
+## 2. Choose the version
+
+The largest change in that list decides:
+
+| The list has                                                    | Version                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| a breaking change                                               | major: ask first; `Symbol.for('result-ts.Result@1')` changes too    |
+| `feat:`, or a new `@since` in `git diff <last> -- src`         | minor                                                               |
+| fixes, documentation, tooling                                   | patch                                                               |
+
+A commit can be labeled wrong: a `fix:` that adds an overload is a minor. If `src/` has changed, let the `api-reviewer` agent read the range `<last>..HEAD`; it checks this too. Fix every finding before you go on.
+
+## 3. Describe it
+
+In `docs/reference/releases.md`: a section `## x.y` for a minor version, a paragraph that starts with `x.y.z` for a patch. Write what a user notices, and what to check when upgrading. Commit.
+
+## 4. Green on main
+
+1. `pnpm check && pnpm spell && pnpm docs:build`, and `pnpm docs:a11y` if the site has changed.
+2. Push `main`, and wait until every run of that commit is green:
+
+   ```sh
+   gh run list --commit "$(git rev-parse HEAD)" # needs the full SHA: `HEAD` finds nothing
+   gh run watch <id> --exit-status
+   ```
+
+Done when the commit you are about to tag is the one CI has passed.
+
+## 5. Release
+
+`pnpm release --release <patch|minor|major> --yes` raises the version and runs `scripts/release-check.ts`.
+
+- **It passes:** bumpp commits, tags and pushes. The tag starts the publishing workflows.
+- **It fails:** nothing is committed. Restore `package.json` and `jsr.json`, fix the cause and go back to step 4.
+
+## 6. Watch it land
+
+Find **Release** and **JSR** with the commands of step 4, on the new commit. Release takes about ten minutes: its install tests wait for npm to show the version.
+
+| What failed                     | Do                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| anything                        | read `gh run view <id> --log-failed` first                                            |
+| a network error or a timeout    | `gh run rerun <id> --failed`: it repeats only the failed jobs                         |
+| our code, before npm published  | the tag is used up all the same: fix it and release the next patch                    |
+| our code, after npm published   | tell the user at once what is broken for whom, then release the next patch            |
+
+Done when both runs are green and `npm view @nandordudas/result-ts version` shows the new version. A green Release run covers the npm package, its install tests and the GitHub release notes.
+
+## Report
+
+```md
+Released 1.11.0 (minor): `newThing`, one fix.
+npm ✓ · JSR ✓ · install tests ✓ · release notes ✓
+On the way: JSR timed out once, green on the second run.
+```
