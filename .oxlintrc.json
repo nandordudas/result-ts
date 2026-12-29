@@ -770,5 +770,13 @@
         "antfu/no-top-level-await": "off"
       }
     }
+    },
+    {
+      "files": ["docs/slides/*.ts"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "unicorn/numeric-separators-style": "off"
+      },
+      "plugins": ["typescript", "unicorn"]
   ]
 }

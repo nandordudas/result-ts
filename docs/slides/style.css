@@ -1,3 +1,85 @@
+/* The fonts and colors of the site. */
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource/maple-mono/400.css';
+
+/* Large enough for the last row of a room. */
+:root {
+  --slidev-code-font-size: 19px;
+  --slidev-code-line-height: 1.6;
+  --slidev-code-padding: 1rem 1.25rem;
+  --slidev-code-radius: 10px;
+}
+
+.slidev-layout {
+  font-size: 1.25rem;
+}
+
+.slidev-layout h1 {
+  font-weight: 700;
+}
+
+.brand {
+  color: transparent;
+  background: linear-gradient(120deg, #34d399 20%, #38bdf8);
+  background-clip: text;
+}
+
+.slidev-layout h1 + * {
+  margin-top: 1.25rem;
+}
+
+.notes {
+  margin-top: 1.25rem;
+}
+
+.notes p {
+  margin: 0.4rem 0;
+}
+
+.outcomes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.box {
+  padding: 0.6rem 1rem;
+  border: 2px solid;
+  border-radius: 10px;
+}
+
+.box.ok {
+  border-color: #10b981;
+  background: #10b98122;
+}
+
+.box.err {
+  border-color: #f43f5e;
+  background: #f43f5e22;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem 2.5rem;
+}
+
+.tools b {
+  display: block;
+  color: #34d399;
+}
+
+.tools p {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.closing ol {
+  margin: 1.5rem 0;
+}
+
 /* Slidev has no setting for this: slides, clicks and code change at once for readers who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

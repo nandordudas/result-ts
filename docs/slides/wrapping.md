@@ -7,171 +7,204 @@ colorSchema: dark
 # Slidev would load its fonts from Google and its icon from a CDN, which the privacy page rules out.
 fonts:
   provider: none
+  sans: Figtree Variable
+  mono: Maple Mono
 favicon: /logo.svg
 transition: slide-left
 mdc: true
 ---
 
-# Wrapping throwing code
+# Wrapping <span class="brand">throwing code</span>
 
-<span class="opacity-70">`Result.try` and `Result.fromAsync`, step by step</span>
+Turn exceptions into values the compiler can see
 
-<div class="abs-br m-6 text-sm opacity-50">@nandordudas/result-ts</div>
+<div class="abs-bl mx-14 my-12 text-sm opacity-70">@nandordudas/result-ts · result-ts.dev</div>
+
+<!--
+One idea in ten minutes: wrap a call that throws once, where it enters your code, and everything after it works with a value that says whether it failed.
+-->
 
 ---
 
-# A function that can throw
+# The type hides the failure
 
-````md magic-move {lines: false}
-```ts
-const config = JSON.parse(text)
-// config: any
-```
-
-```ts
-const config = JSON.parse('{oops')
-// 💥 throws SyntaxError: the next line never runs
-```
-
-```ts
-let config
-try {
-  config = JSON.parse(text)
-} catch (error) {
-  config = { port: 3000 }
-}
-// remember this at every call; `error` is unknown
-```
+````md magic-move
+<<< ./wrapping.ts#raw
+<<< ./wrapping.ts#broken
+<<< ./wrapping.ts#fallback
 ````
 
-<v-click>
+<div class="notes">
+<p v-click="1">
 
-The type (`any`) does not say it can fail. Nothing reminds you to catch.
+Nothing in the signature says that it can throw.
 
-</v-click>
+</p>
+<p v-click="2">
+
+Nothing reminds you to catch, and `catch` does not know what it caught.
+
+</p>
+
+</div>
+
+<!--
+JSON.parse is the example everybody knows. The same goes for fetch, new URL, fs and most SDKs.
+
+[click] Broken input: the next line never runs. The type of config is any, so the compiler has no complaint.
+
+[click] The usual fix. It works, but you have to remember it at every call.
+-->
 
 ---
 
 # Wrap it once
 
-````md magic-move {lines: false}
-```ts
-const config = JSON.parse(text)
-```
-
-```ts
-const config = Result.try(() => JSON.parse(text) as Config)
-// config: Result<Config, Error>
-```
-
-```ts
-const config = Result.try(
-  () => JSON.parse(text) as Config,
-  (thrown): ConfigError => {
-    if (thrown instanceof SyntaxError) return { type: 'InvalidJson' }
-    throw thrown // a bug, not an expected failure
-  },
-)
-// config: Result<Config, ConfigError>
-```
+````md magic-move
+<<< ./wrapping.ts#raw
+<<< ./wrapping.ts#wrapped
+<<< ./wrapping.ts#named
 ````
 
-<div class="grid grid-cols-2 gap-4 mt-6">
-  <div v-click class="box ok"><b>Ok</b> <code>{ port: 8080 }</code><br><small>it returned</small></div>
-  <div v-click class="box err"><b>Err</b> <code>{ type: 'InvalidJson' }</code><br><small>it threw a SyntaxError</small></div>
+<div class="outcomes">
+  <div v-click="2" class="box ok"><b>Ok</b> <code>{ port: 8080 }</code></div>
+  <div v-click="2" class="box err"><b>Err</b> <code>{ type: 'InvalidJson' }</code></div>
 </div>
 
-<style>
-.box { padding: 0.8rem 1rem; border-radius: 10px; border: 2px solid; }
-.ok { border-color: #10b981; background: #10b98122; }
-.err { border-color: #f43f5e; background: #f43f5e22; }
-</style>
+<!--
+[click] Result.try runs the function. A returned value becomes an Ok, a throw becomes an Err. The type now says both.
+
+[click] The second argument names the failure you expect. Rethrow the rest: a bug should still crash loudly.
+
+"as Config" is a claim, not a check: JSON.parse accepts any valid JSON. To check the shape, use a schema: result-ts.dev/recipes/validation.
+-->
 
 ---
 
-# What the box gives you
+# What you can do with it
 
-<div class="grid grid-cols-2 gap-x-10 gap-y-3 mt-4">
-  <div v-click><b>Change it</b><br><code>.map()</code> <code>.mapErr()</code><br><small class="opacity-70">transform the value or the error, only on its side</small></div>
-  <div v-click><b>Continue</b><br><code>.andThen()</code> <code>.orElse()</code><br><small class="opacity-70">another step that can fail, or a plan B</small></div>
-  <div v-click><b>Take it out</b><br><code>.unwrapOr()</code> <code>.match()</code><br><small class="opacity-70">with a fallback, or handling both outcomes</small></div>
-  <div v-click><b>Look at it</b><br><code>.ok</code> <code>.inspectErr()</code><br><small class="opacity-70">ask which one it is, peek for logging</small></div>
-  <div v-click><b>Send it</b><br><code>.toJSON()</code><br><small class="opacity-70">plain data for HTTP, workers, storage</small></div>
-  <div v-click class="opacity-70"><b>A raw value had</b><br>none of these: use it and hope</div>
+<div class="tools">
+  <div v-click><b>Change it</b><code>.map()</code> <code>.mapErr()</code><p>the value or the error, each on its own side</p></div>
+  <div v-click><b>Continue</b><code>.andThen()</code> <code>.orElse()</code><p>another step that can fail, or a plan B</p></div>
+  <div v-click><b>Take it out</b><code>.unwrapOr()</code> <code>.match()</code><p>with a fallback, or by handling both outcomes</p></div>
+  <div v-click><b>Look at it</b><code>.ok</code> <code>.inspectErr()</code><p>ask which one it is, or log a failure</p></div>
+  <div v-click><b>Send it</b><code>.toJSON()</code><p>as plain data, over HTTP or to a worker</p></div>
 </div>
 
----
-
-# The tools, one by one
-
-````md magic-move {lines: false}
-```ts
-const port = config.map(c => c.port)
-// Ok(8080)  ·  Err({ type: 'InvalidJson' })
-```
-
-```ts
-const port = config.andThen(c => (c.port > 0 ? ok(c.port) : err({ type: 'BadPort' })))
-// the first failure wins, later steps are skipped
-```
-
-```ts
-const port = config.map(c => c.port).unwrapOr(3000)
-// 8080  ·  3000
-```
-
-```ts
-const message = config.match({
-  ok: c => `listening on ${c.port}`,
-  err: e => `using defaults (${e.type})`,
-})
-// 'listening on 8080'  ·  'using defaults (InvalidJson)'
-```
-````
+<!--
+None of these need a try / catch, and none of them do anything to the side they are not about: map leaves an Err alone, orElse leaves an Ok alone.
+-->
 
 ---
 
-# Async: `Result.fromAsync`
+# Both outcomes, every time
 
-````md magic-move {lines: false}
-```ts
-const config = await loadJson('/config.json')
-// rejects when offline or when the body is broken
-```
-
-```ts
-const config = await Result.fromAsync(() => loadJson('/config.json') as Promise<Config>)
-// config: Result<Config, Error>, never rejects
-```
-
-```ts
-const config = await Result.fromAsync(
-  () => loadJson('/config.json') as Promise<Config>,
-  (thrown): ConfigError => {
-    if (thrown instanceof TypeError) return { type: 'Network' }
-    if (thrown instanceof SyntaxError) return { type: 'InvalidJson' }
-    throw thrown // a bug, not an expected failure
-  },
-)
-// config: Result<Config, ConfigError>
-```
+````md magic-move
+<<< ./wrapping.ts#map
+<<< ./wrapping.ts#unwrapOr
+<<< ./wrapping.ts#match
 ````
 
-<v-click>
+<!--
+The two comments are the result for good input and for broken input.
 
-`Result.try` does not wait: given an async function it returns `Ok(promise)`. Use `fromAsync` for anything async.
+map changes the value and passes the error through.
 
-</v-click>
+[click] unwrapOr ends the chain with a plain number.
+
+[click] match makes you write both branches.
+-->
+
+---
+
+# Several steps that can fail
+
+````md magic-move
+<<< ./wrapping.ts#chained
+<<< ./wrapping.ts#generated
+````
+
+<div class="notes">
+<p v-click="1">
+
+`yield*` takes the value out of an `Ok`, or returns the first `Err`.
+
+</p>
+<p v-click="1">
+
+The type collects every error on the way.
+
+</p>
+
+</div>
+
+<!--
+parse is the wrapped call from before, checkPort returns ok or err itself.
+
+With andThen, every step that needs an earlier value nests one level deeper.
+
+[click] The same in Result.gen reads like ordinary code. If you know Rust, yield* is the question mark operator.
+-->
+
+---
+
+# The same for promises
+
+````md magic-move
+<<< ./wrapping.ts#rawAsync
+<<< ./wrapping.ts#wrappedAsync
+<<< ./wrapping.ts#namedAsync
+````
+
+<!--
+loadJson stands for fetch and response.json(). It can fail in two ways.
+
+[click] Result.fromAsync waits for the promise. Without a second argument the promise it returns never rejects.
+
+[click] Two expected failures, two names. What you rethrow here rejects the promise.
+
+fetch reports a lost connection as a TypeError, and so does a bug such as reading a property of undefined. Keep the wrapped function small, so that only the request can throw one.
+-->
+
+---
+
+# `Result.try` does not wait
+
+````md magic-move
+<<< ./wrapping.ts#pitfall
+<<< ./wrapping.ts#remedy
+````
+
+<div class="notes">
+<p v-click="1">
+
+Anything that returns a promise goes into `fromAsync`.
+
+</p>
+
+</div>
+
+<!--
+The one mistake to avoid. The function returned a promise without throwing, so Result.try calls it a success.
+-->
 
 ---
 
 ```yaml
 layout: center
-class: text-center
+class: closing
 ```
 
-# Wrap once, at the edge
+# Wrap once, <span class="brand">at the edge</span>
 
-Then the rest of the code works with values that say whether they can fail.
+1. Wrap the call where it enters your code.
+2. Name the failures you expect, rethrow the rest.
+3. From there on, the types tell you what can fail.
 
-<div class="mt-6 text-sm opacity-60">result-ts.dev</div>
+`npm install @nandordudas/result-ts`
+
+<span class="opacity-70">result-ts.dev</span>
+
+<!--
+Where to go next: result-ts.dev/guide/interop for the wrappers, result-ts.dev/guide/generators for Result.gen.
+-->

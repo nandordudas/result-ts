@@ -9,6 +9,7 @@
     "pnpm-lock.yaml",
     "docs/snippets/**",
     "!docs/snippets/**/*.test.ts",
+    "docs/slides/*.{md,ts}",
     "examples/**",
     "!examples/**/*.test.ts",
     "!examples/**/*.test.tsx"
