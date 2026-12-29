@@ -72,6 +72,10 @@ The second type parameter is rarely needed: `never` is assignable to any annotat
 
 Properties: `Ok#value`, `Err#error` (after narrowing). Results are immutable: nothing is mutated, and a method that passes a result through unchanged (`map` on an `Err`, `mapErr` on an `Ok`, `inspect`, …) returns the same instance instead of a copy. No method catches: a callback that throws propagates.
 
+### Unions of results {#unions}
+
+A function without a return type that returns `ok(…)` in one branch and `err(…)` in others has a union of results as its type. **Since 1.10** `catchTag`, `assertOk`, `assertErr`, `all` with an iterable, `fromJSON` and the `catchTag` of `taggedBy` take such a union as it is; before that, [annotate the function](/guide/creating#annotate-exported-functions).
+
 ## `Result` namespace
 
 | Namespace                                 | Standalone      | Description                                                                                                                                      |
@@ -106,9 +110,11 @@ const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T
 ```
 
 - `run` starts the transaction with the callback it gets, and returns its promise. Write such a wrapper once per project; when you call `rollbackOnErr` directly, annotate the parameter of `body`.
+- The driver must **await the promise of the callback** before it commits. Synchronous transactions of SQLite do not (expo-sqlite, bun:sqlite, sql.js, also through Drizzle): the writes stay in the database although you get the `Err`, even if `body` is synchronous. better-sqlite3 throws for an async callback. Use the driver's own transaction there, and throw inside it to roll back.
+- **On Postgres, a failed statement aborts the transaction**, also when the body catches the error. An `Ok` after it commits nothing, and some drivers do not report that. Return an `Err`, or run a statement that may fail in a nested transaction or with `ON CONFLICT`.
 - Only an `Err` becomes the result. If the body throws, or the driver, the commit or the rollback fails, the promise rejects with that error. Wrap the call in `fromAsync` to get it as an `Err`, as the [Kysely](/recipes/kysely) and [Drizzle](/recipes/drizzle) recipes do.
 - The driver must rethrow the **same error object** that the callback threw. If it wraps the error in one of its own, the promise rejects with that wrapper instead of resolving to the `Err`; the transaction is rolled back either way.
-- When a driver runs the callback again to retry, the last attempt counts.
+- When a driver runs the callback again to retry, the last attempt counts. An `Err` ends the transaction without a retry: let an error that the driver retries (a `TransientTransactionError` of MongoDB, a serialization failure of Postgres) throw inside the body, and turn it into an `Err` outside, with `fromAsync` around `rollbackOnErr`.
 - If `run` resolves before the callback has finished, the promise rejects with an `Error` (**since 1.7**): `run` did not return the transaction's promise, or a mock never called the callback.
 - Where a write must survive a failure, such as revoking a stolen token, use the driver's transaction directly and return the `Err` from it.
 
@@ -163,16 +169,16 @@ The errors the library throws show a key, such as `result-ts:unwrap`, until you 
 
 ## Types
 
-| Type                                   | Description                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                                       |
-| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                                       |
-| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                           |
-| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                           |
-| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag (`Key` defaults to `'type'`)          |
-| `WithoutTag<E, K, Key?>`               | **Since 1.5.** The other members: what `catchTag` leaves in the error type    |
-| `TagHandlers<E, R?, Key?>`             | **Since 1.5.** One handler per tag, each returning `R`: what `matchTag` takes |
-| `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code      |
-| `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                                   |
+| Type                                   | Description                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Result<T, E = Error>`                 | `Ok<T, E> \| Err<T, E>`                                                             |
+| `AsyncResult<T, E = Error>`            | `Promise<Result<T, E>>`                                                             |
+| `ResultJSON<T, E>`                     | `{ ok: true; value: T } \| { ok: false; error: E }`                                 |
+| `OkOf<X>` / `ErrOf<X>`                 | value / error type of a result, promise or function                                 |
+| `TagOf<E, Key?>` / `ByTag<E, K, Key?>` | tag literals of a union / member by tag. `Key` (**since 1.2**) defaults to `'type'` |
+| `WithoutTag<E, K, Key?>`               | **Since 1.5.** The other members: what `catchTag` leaves in the error type          |
+| `TagHandlers<E, R?, Key?>`             | **Since 1.5.** One handler per tag, each returning `R`: what `matchTag` takes       |
+| `AnyResult`                            | **Since 1.5.** `Result<unknown, unknown>`, a constraint for generic code            |
+| `TaggedBy<Key>`                        | **Since 1.5.** What `taggedBy(key)` returns                                         |
 
 See [Type utilities](./types) for examples.

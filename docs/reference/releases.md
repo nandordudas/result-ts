@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                                   | Since |
 | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [Unions of results](./api#unions) in `catchTag`, `all`, `fromJSON`, `assertOk` and `assertErr`                          | 1.10  |
 | [`gen(this, body)`](/guide/generators#this), also for `genAsync`                                                        | 1.9   |
 | [`ResultPromise.expect`](./api#resultpromise)                                                                           | 1.8   |
 | [`rollbackOnErr`](./api#rollbackonerr)                                                                                  | 1.6   |
@@ -27,6 +28,27 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
+
+## 1.10
+
+New:
+
+- `catchTag`, `assertOk`, `assertErr`, `Result.all` with an iterable and `Result.fromJSON` accept a [union of results](./api#unions), the inferred type of a function that returns `ok(…)` and `err(…)` in different branches.
+- `Result.all` takes a record whose type is an interface.
+
+Fixed:
+
+- `Result.all` accepts an optional key that is present but `undefined`, and keeps it. It threw a `TypeError`.
+- `Result.try` and `fromAsync` keep errors made the ES5 way, such as `Object.create(Error.prototype)`, on runtimes with `Error.isError` too. They were wrapped in a new `Error` there. A thrown value that cannot even be inspected (a revoked proxy) becomes an `Err` instead of an exception.
+- `Result` and `AsyncResult` of two installed copies of the package are compatible types, for example when a library of yours brings its own. A `ResultPromise` of another copy still is not: annotate it as `AsyncResult`.
+- `isTagged(error, tag)` with a `tag` that is one of several no longer rules the others out when it returns `false`. The compiler took an error for impossible that could still be there.
+- A function that wraps `Result.gen` or `genAsync` generically infers the common form, `gen(body)`.
+- `ResultPromise.expect` settles as fast as `unwrap` again. In 1.9.6 it settled slightly later.
+- `instanceof Ok`, `instanceof Err` and `Result.is` are faster.
+
+Documentation: [`rollbackOnErr`](./api#rollbackonerr) needs a driver that awaits its callback, so it does not work with the synchronous transactions of SQLite drivers.
+
+When you upgrade: code that relied on the `false` branch of `isTagged` with such a tag may stop compiling. Check one tag at a time, or use [`matchTag`](/guide/tagged-errors#matchtag).
 
 ## 1.9
 
@@ -50,7 +72,7 @@ When you upgrade: code that calls such a wrapped function on its own stops compi
 
 1.9.5 changes no code: the tabs of code examples on the documentation site have icons, and a new page lists what the project is [built with](./built-with).
 
-1.9.6 changes no code: the editor shows since which version an export exists (`@since`).
+1.9.6 changes no behavior you are likely to notice: the editor shows since which version an export exists (`@since`), and `ResultPromise.expect` settles slightly later (undone in 1.10).
 
 ## 1.8
 
@@ -79,7 +101,7 @@ Fixed:
 
 New:
 
-- [`rollbackOnErr`](./api#rollbackonerr) runs a database transaction that commits on `Ok` and rolls back on `Err`, with any driver that rolls back when its callback throws.
+- [`rollbackOnErr`](./api#rollbackonerr) runs a database transaction that commits on `Ok` and rolls back on `Err`, with any driver that awaits its callback and rolls back when it throws.
 
 ## 1.5
 

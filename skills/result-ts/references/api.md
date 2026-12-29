@@ -61,6 +61,8 @@ import { defineMessages } from '@nandordudas/result-ts/messages'
 
 Properties after narrowing: `Ok#value`, `Err#error`. Results are immutable; a passed-through result is the same instance.
 
+A function without a return type has a union of results as its type (`Result<A, E1> | Result<B, E2>`). `map`, `match`, `unwrapOr` and `yield*` work on it; `catchTag`, `assertOk`, `assertErr`, `Result.all` with an iterable and `Result.fromJSON` do since 1.10. In older versions, and for a callback of `andThen` / `orElse` that returns different tagged errors, write the return type.
+
 ## `Result` namespace
 
 | Function                                                        | Notes                                                                                                                                                   |
