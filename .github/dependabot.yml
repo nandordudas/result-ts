@@ -1,7 +1,8 @@
 version: 2
 updates:
   # Keeps the SHA-pinned actions current (Dependabot updates the SHA and the version comment).
-  # npm dependencies are updated with taze (pnpm deps:update).
+  # npm dependencies are updated with taze (pnpm deps:update). The JSR tool in .github/jsr is updated by hand:
+  # Dependabot refuses a folder inside a pnpm workspace.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -9,12 +10,5 @@ updates:
     groups:
       actions:
         patterns: ['*']
-    commit-message:
-      prefix: ci
-  # The JSR command line tool that jsr.yml runs.
-  - package-ecosystem: npm
-    directory: /.github/jsr
-    schedule:
-      interval: weekly
     commit-message:
       prefix: ci
