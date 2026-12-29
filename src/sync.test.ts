@@ -338,6 +338,18 @@ describe('all', () => {
     expect(Object.keys(all({ b: ok(1), c: ok(2), a: ok(3) }).unwrap())).toStrictEqual(['b', 'c', 'a'])
   })
 
+  it('keeps an optional key that is present but undefined', () => {
+    // Without `exactOptionalPropertyTypes` this needs no cast.
+    const input = { a: ok(1), b: undefined } as object as { a: Result<number>; b?: Result<number> }
+    expect(all(input)).toStrictEqual(ok({ a: 1, b: undefined }))
+  })
+
+  it('takes only the own enumerable keys of a record, as Object.entries does', () => {
+    const record = Object.assign(Object.create({ inherited: first }) as object, { a: ok(1) })
+    Object.defineProperty(record, 'hidden', { value: first })
+    expect(all(record)).toStrictEqual(ok({ a: 1 }))
+  })
+
   it('ignores symbol keys, even one that holds an Err', () => {
     expect(all({ a: ok(1), [Symbol('s')]: first })).toStrictEqual(ok({ a: 1 }))
   })

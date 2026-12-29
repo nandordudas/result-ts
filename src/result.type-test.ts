@@ -469,6 +469,24 @@ interface Scores {
 declare const scores: Scores
 const collected = all(scores)
 expectType<Equal<typeof collected, Result<{ [name: string]: number }, 'nan'>>>(true)
+// and one with fixed keys, some of them optional
+interface Form {
+  readonly name: Result<string, 'empty'>
+  readonly age?: Result<number, 'nan'>
+}
+declare const form: Form
+const submitted = all(form)
+expectType<Equal<typeof submitted, Result<{ name: string; age?: number }, 'empty' | 'nan'>>>(true)
+// @ts-expect-error: a function is not a record
+all(() => num)
+// a generic helper over records, whose keys are not known yet
+export const allOf = <R extends Record<string, Result<unknown, string>>>(results: R) => all(results)
+expectType<Equal<ReturnType<typeof allOf<{ a: typeof num }>>, Result<{ a: number }, 'nan'>>>(true)
+
+// a union of Results in any iterable
+declare const branches: ReadonlySet<typeof num | typeof str>
+const fromBranches = all(branches)
+expectType<Equal<typeof fromBranches, Result<(number | string)[], 'nan' | 'empty'>>>(true)
 
 // ---------- gen, genAsync ----------
 

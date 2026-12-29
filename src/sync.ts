@@ -234,11 +234,20 @@ export function all<R extends AnyResult>(results: Iterable<R> & { readonly isOk?
 export function all<R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R as K extends symbol ? never : K]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
+/**
+ * The same for a record whose type is an interface or has optional keys.
+ * @since 1.10
+ */
+// Not the only signature for records: in a generic function `R` is not known yet, so its check for functions fails.
+export function all<R extends object & { readonly [K in keyof R]: AnyResult }>(
+  results: R & (R extends (...args: never) => unknown ? never : unknown),
+): Result<{ -readonly [K in keyof R as K extends symbol ? never : K]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
 export function all(results: Iterable<AnyResult> | Readonly<Record<string, AnyResult>>): AnyResult {
   if (Symbol.iterator in results) return allOf(results)
   const entries: [string, unknown][] = Object.entries(results)
   for (const entry of entries) {
-    const r = entry[1] as AnyResult
+    const r = entry[1] as AnyResult | undefined
+    if (!r) continue // an optional key
     if (r.isErr()) return r
     entry[1] = r.value
   }
