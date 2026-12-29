@@ -33,7 +33,25 @@ export type Result<T, E = Error> = Ok<T, E> | Err<T, E>
  * Every member is also a standalone export; import those to let bundlers drop the rest.
  * @since 1.0
  */
-export const Result = {
+// The type is written out for JSR: the declarations it generates lose the members of an inferred one.
+export const Result: {
+  readonly ok: typeof ok
+  readonly err: typeof err
+  readonly is: typeof isResult
+  readonly isJSON: typeof isResultJSON
+  readonly fromJSON: typeof fromJSON
+  readonly isTagged: typeof isTagged
+  readonly try: typeof tryCatch
+  readonly fromAsync: typeof fromAsync
+  readonly wrap: typeof wrap
+  readonly wrapAsync: typeof wrapAsync
+  readonly all: typeof all
+  readonly matchTag: typeof matchTag
+  readonly gen: typeof gen
+  readonly genAsync: typeof genAsync
+  readonly rollbackOnErr: typeof rollbackOnErr
+  readonly setMessages: typeof setMessages
+} = {
   ok,
   err,
   is: isResult,
@@ -50,4 +68,4 @@ export const Result = {
   genAsync,
   rollbackOnErr,
   setMessages,
-} as const
+}

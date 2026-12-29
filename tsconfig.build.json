@@ -6,6 +6,8 @@
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
+    // JSR generates declarations file by file: every export needs a type that can be read without inference.
+    "isolatedDeclarations": true,
     "rootDir": "src",
     "outDir": "dist",
     // ES only: neither DOM nor Node APIs may appear in the library (it runs in both).
