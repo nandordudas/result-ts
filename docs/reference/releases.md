@@ -52,6 +52,8 @@ When you upgrade: code that relied on the `false` branch of `isTagged` with such
 
 1.10.1 changes no code of the library. The comments that the editor shows explain more and have more examples. The agent skill has a guide for reviews and one for compile errors, and no longer recommends a mapper that turns every thrown value into the same error. New in the documentation: [methods that return a Result](/guide/interop#wrap-method), and an experimental recipe for [decorators](/recipes/decorators).
 
+1.10.2 changes no code of the library. The documentation has a [blog](/blog/) with a [feed](https://result-ts.dev/feed.xml): its articles tell the stories behind the recipes. Short videos show how results move, for example in [Transforming](/guide/transforming) and [Resource cleanup](/guide/resources).
+
 ## 1.9
 
 New:
