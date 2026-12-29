@@ -36,23 +36,8 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 - **Tests use vitest's `expect`**, not `assert`: vitest's `assert` is Chai's, where `assert.equal` is loose. `toThrow(new UnwrapError(…, { cause }))` compares class, message and cause, but not a cause that the expected error lacks.
 - **Rslib uses `decorators: { version: 'legacy' }` on purpose.** The default decorator transform hoists computed class keys (`[Symbol.iterator]`) into top-level helper calls that bundlers cannot drop; `test/dist.test.ts` guards against it.
 - `dist/`, `coverage/` and `.archify/` are generated; never edit or commit them.
-- **The README diagram** comes from `docs/diagrams/result-flow.architecture.json` (archify). Export it to `docs/result-flow-{light,dark}.svg` and keep the citations pinned to a pushed commit.
+- **Import the library by name.** Snippets, `examples/` and `bench/` import `@nandordudas/result-ts` by name, never `../src/result.ts` (resolved to `src/` by `tsconfig` paths and, at run time, a resolver in `vitest.config.ts`; `bench/`, `test/` and plain Node, such as `examples/worker.thread.ts`, load the built `dist/`, so build first).
 - **`examples/browser` is its own TypeScript project** (`examples/browser/tsconfig.json`, excluded from the root one): `@types/jquery` declares globals such as `$` and `Symbol` for every file in its project. Do not import jQuery anywhere else. `docs/.vitepress` is one too, because Vite bundles it: under `nodenext` editors reject `import.meta` in `.vue` files. `pnpm typecheck` checks all three, but `tsc` skips the `.vue` files.
-
-## Docs site (`docs/`, VitePress → GitHub Pages)
-
-- Code on the site comes from `docs/snippets/*.ts` via `<<< @/snippets/file.ts#region{lines}` imports. Snippets, `examples/` and `bench/` import `@nandordudas/result-ts` by name, never `../src/result.ts` (resolved to `src/` by `tsconfig` paths and, at run time, a resolver in `vitest.config.ts`; `bench/`, `test/` and plain Node, such as `examples/worker.thread.ts`, load the built `dist/`, so build first); `tsc` typechecks them and `docs/snippets/snippets.test.ts` runs them. After editing a snippet, re-check every `{lines}` highlight that points into it.
-- **Tab icons** of code groups come from `vitepress-plugin-group-icons`, matched by the tab's label. A label that is no package manager or file name needs an entry in `customIcon` (`docs/.vitepress/config.ts`), or it has no icon.
-- **Charts** (`docs/public/charts/`) are drawn by `pnpm charts` from the tables in `docs/reference/`; rerun it after changing a table (`test/charts.test.ts` guards it). Show one with `<ChartImage name="…" :height="…" alt="…" />` (the height of the SVG).
-- Interactive diagrams: sources in `docs/diagrams/*.json`, delivered archify HTML in `docs/public/diagrams/`, embedded with `<ArchifyDiagram name="…" title="…" :height="…" />` (follows the site's dark mode). Source citations are pinned to a pushed commit.
-- **Animated walkthrough** (`guide/walkthrough`, `guide/slides`, components in `theme/walkthrough/`). Code animations use `@shikijs/magic-move` (not the deprecated `shiki-magic-move`); their outputs come from running `src/` in the browser. Slidev decks in `docs/slides/` are built by `pnpm slides:build` into `docs/public/slides/` (generated, not committed) and embedded with `<SlidevDeck>`. A page still being tried out sets `experimental: true` in its frontmatter to show a warning banner; give it `search: false` and keep it out of the nav. Vue components used only in a template must also be referenced in `<script>` (e.g. `defineOptions({ components })`): `oxlint --fix` deletes template-only imports, `test/docs-theme.test.ts` guards it.
-- Every page has a `description` in its frontmatter (one line; oxfmt puts it in single quotes): it is the link preview and the page's line in `llms.txt`.
-- **`llms.txt`, `llms-full.txt` and one `.md` per page** are generated at the end of the docs build by `docs/.vitepress/llms.ts` from the sidebar: a page missing there is missing for LLMs too. New VitePress-only syntax in a page needs handling there (`test/llms.test.ts` guards it).
-- **SEO** lives in `docs/.vitepress/seo.ts`: canonical URL, structured data and a preview image per page, drawn by `@nolebase/vitepress-plugin-og-image` from `docs/.vitepress/og-template.svg` and the sidebar's titles. The plugin rewrites the built HTML: after updating it, open a built page and check the console for hydration errors. The sitemap is VitePress's own; `docs/public/robots.txt` names it (`test/seo.test.ts` guards the address).
-- **Accessibility**: `pnpm docs:a11y [filter]` scans the built site with axe-core in both color modes (needs Chrome, not in CI). Run it after changing colors, the theme or a component.
-- **Motion and loading**: `theme/transitions.ts` animates page changes (View Transitions API), `LazyFrame.vue` loads embedded pages when the reader comes near them, and the walkthrough is an async component. Every animation is off under `prefers-reduced-motion`, and nothing stays hidden when a browser lacks the API.
-- **Analytics** is `theme/analytics.ts`: `track` records an event, and Google Tag Manager loads only after the visitor allows it in `ConsentBanner.vue`. A new event goes into the `Events` type, the trigger in `gtm-container.json` (import it into Tag Manager again) and the table in `docs/privacy.md`; `test/analytics.test.ts` compares the last two.
-- `pnpm docs:build` fails on dead links; `.github/workflows/docs.yml` deploys `main`.
 
 ## Agent skill (`skills/result-ts`)
 
@@ -60,14 +45,18 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 
 ## For maintainers' agents (`.claude/`)
 
-- `skills/public-api`: the order of work for a change of the public API. `skills/release`: how to release. `agents/api-reviewer`: reads such a change for what the tests cannot see.
-- They are for this repository only and do not ship. Keep a rule in one place: what a test can check goes into a test, what always applies goes here, and a sequence of steps goes into a skill.
+For this repository only; none of it ships. Read the file before the work it covers (Claude Code loads the rules by itself when it opens a matching file):
+
+- `.claude/rules/docs-site.md`: before changing anything in `docs/`.
+- `.claude/rules/workflows.md`: before changing anything in `.github/`.
+- `.claude/skills/public-api/SKILL.md`: before changing what the package exports. `.claude/agents/api-reviewer.md` then reads the change for what the tests cannot see.
+- `.claude/skills/release/SKILL.md`: before a release.
+
+Keep a rule in one place: what a test can check goes into a test, what always applies goes here, what applies to some paths goes into a rule, and a sequence of steps goes into a skill.
 
 ## Commits and releases
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `test:`, `style:`): `changelogithub` builds the release notes from them.
 - A change users can notice gets a line in `docs/reference/releases.md`, and new API a **Since x.y** in `docs/reference/api.md`. The site takes its version from `package.json`.
-- Release by following the `release` skill: `pnpm release` (bumpp) raises the version, and `scripts/release-check.ts` stops it if a `@since` is newer than the version or the release history does not describe it. The pushed `v*` tag triggers `.github/workflows/release.yml`: `verify.yml` checks the tag, runs `pnpm check` and then packs the tarball in a job of its own that runs no test or lint dependency, and a job that installs none of our dependencies publishes that tarball to npm via trusted publishing. Keep it so: no job may have `id-token: write` and run `pnpm install`, and what a job with a write token does install comes from a lockfile (`.github/jsr` for `jsr.yml`), never from `npx` or `pnpm dlx`. Never publish from a local machine.
-- `jsr.yml` publishes the same tag's TypeScript source to JSR after the same `verify.yml`, once the repository variable `JSR_PUBLISH` is `true`. JSR needs explicit types on every export, and its score counts doc comments on every exported declaration, each overload included; check with `pnpm dlx jsr publish --dry-run --allow-dirty`. bumpp keeps the version in `jsr.json` in step.
-- `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
-- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). After editing workflows, run `actionlint` and `zizmor .github/workflows` (`mise install` gets both; CI runs them too).
+- Release by following the `release` skill: `pnpm release` (bumpp) raises the version, and `scripts/release-check.ts` stops it if a `@since` is newer than the version or the release history does not describe it. It pushes a `v*` tag, and CI publishes to npm and JSR. Never publish from a local machine. bumpp keeps the version in `jsr.json` in step.
+- JSR needs explicit types on every export, and its score counts doc comments on every exported declaration, each overload included; check with `pnpm dlx jsr publish --dry-run --allow-dirty`.

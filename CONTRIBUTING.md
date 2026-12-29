@@ -2,7 +2,7 @@
 
 Issues and pull requests are welcome. For a larger change, open an issue first so we can agree on the API.
 
-[`AGENTS.md`](./AGENTS.md) holds the project rules (library invariants, toolchain gotchas, docs conventions); they apply to people as much as to coding agents.
+[`AGENTS.md`](./AGENTS.md) holds the project rules (library invariants, toolchain gotchas), and [`.claude/rules/`](./.claude/rules) those of the docs site and the workflows; they apply to people as much as to coding agents.
 
 ## Development
 
