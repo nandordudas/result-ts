@@ -760,6 +760,10 @@ handlers.NotFound = () => ''
 
 if (isTagged(domain, 'Conflict')) expectType<Equal<typeof domain, Conflict>>(true)
 else expectType<Equal<typeof domain, NotFound>>(true)
+// which tag of a union it is, nobody knows: the error may still have any of them
+declare const someTag: DomainError['type']
+if (isTagged(domain, someTag)) expectType<Equal<typeof domain.type, DomainError['type']>>(true)
+else expectType<Equal<typeof domain, DomainError>>(true)
 if (isTagged(http, 'Timeout')) expectType<Equal<typeof http.type, 'Timeout'>>(true)
 // @ts-expect-error: unknown tag
 isTagged(domain, 'Nope')
@@ -825,6 +829,8 @@ expectType<Equal<typeof kindFromTable, number>>(true)
 // @ts-expect-error: tagged by `type`, not by `kind`
 byKind.matchTag(domain, {})
 
+declare const someKind: KindError['kind']
+if (!byKind.isTagged(kindError, someKind)) expectType<Equal<typeof kindError, KindError>>(true)
 declare const kindFailed: Result<string, KindError>
 const kindCaughtOfUnion = byKind.catchTag(kindFailed as typeof kindFailed | typeof num, 'Offline', () => ok(true))
 expectType<Equal<OkOf<typeof kindCaughtOfUnion>, string | number | boolean>>(true)

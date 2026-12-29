@@ -61,7 +61,13 @@ export const hasTag = (key: PropertyKey, value: unknown, tag: unknown): boolean 
  * Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member.
  * @since 1.0
  */
-export function isTagged<E, K extends TagOf<E>>(value: E, tag: K): value is ByTag<E, K> {
+// If `K` is a union, `false` rules out only one of its tags, and nobody knows which. A property that no value has
+// then keeps TypeScript from removing all of them.
+export function isTagged<E, K extends TagOf<E>>(
+  value: E,
+  tag: K,
+): value is ByTag<E, K> &
+  ([WithoutTag<{ readonly type: K }, K>] extends [never] ? unknown : { readonly '(one of several tags)': never }) {
   return hasTag('type', value, tag)
 }
 

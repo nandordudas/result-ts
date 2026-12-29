@@ -103,7 +103,13 @@ export const matchTag: TaggedBy<'type'>['matchTag'] = (error: { readonly type: P
  */
 export interface TaggedBy<Key extends PropertyKey> {
   /** Like `isTagged`, reading `key` instead of `type`. */
-  readonly isTagged: <E, K extends TagOf<E, Key>>(value: E, tag: K) => value is ByTag<E, K, Key>
+  readonly isTagged: <E, K extends TagOf<E, Key>>(
+    value: E,
+    tag: K,
+  ) => value is ByTag<E, K, Key> &
+    ([WithoutTag<{ readonly [P in Key]: K }, K, Key>] extends [never]
+      ? unknown
+      : { readonly '(one of several tags)': never })
   /** Like `matchTag`, reading `key` instead of `type`. */
   readonly matchTag: {
     /** Handlers written in the call: one per tag, and none for a tag the error cannot have. */
