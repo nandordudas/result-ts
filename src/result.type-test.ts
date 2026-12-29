@@ -257,6 +257,8 @@ const inspectedErr = onlyErr.inspect(() => {}).inspectErr(() => {})
 expectType<Equal<typeof inspectedErr, Err<number, 'nan'>>>(true)
 
 const matched = num.match({ ok: n => n, err: e => e })
+const matchedOne = num.match<string>({ ok: String, err: e => e })
+expectType<Equal<typeof matchedOne, string>>(true)
 expectType<Equal<typeof matched, number | 'nan'>>(true)
 // @ts-expect-error: both cases must be handled
 num.match({ ok: n => n })
@@ -346,6 +348,11 @@ tryCatch(
   // @ts-expect-error: a thrown value is unknown, not an Error
   (e: Error) => e,
 )
+const readsMessage = (e: Error) => e.message
+// @ts-expect-error: a thrown value is unknown, not an Error
+void fromAsync(nested, readsMessage)
+// @ts-expect-error: a thrown value is unknown, not an Error
+wrapAsync(nested, readsMessage)
 
 const div = wrap((a: number, b: number) => a / b)
 expectType<Equal<typeof div, (a: number, b: number) => Result<number>>>(true)
@@ -703,6 +710,7 @@ void rp.andThen(n => n)
 
 const rpRecovered = rp.orElse(async e => (e.type === 'NotFound' ? str : err('gone')))
 expectType<Equal<typeof rpRecovered, ResultPromise<number | string, 'empty' | 'gone'>>>(true)
+void rp.orElse(e => ok(expectType<Equal<typeof e, DomainError>>(true)))
 // @ts-expect-error: the fallback must return a Result
 void rp.orElse(() => 0)
 
@@ -724,6 +732,8 @@ const rpMatched = rp.match({ ok: n => n, err: e => e.type })
 expectType<Equal<typeof rpMatched, Promise<number | 'NotFound' | 'Conflict'>>>(true)
 const rpMatchedNested = rp.match({ ok: nested, err: () => thenable })
 expectType<Equal<typeof rpMatchedNested, Promise<number>>>(true)
+const rpMatchedOne = rp.match<string>({ ok: String, err: e => e.type })
+expectType<Equal<typeof rpMatchedOne, Promise<string>>>(true)
 // @ts-expect-error: one type argument is the result of both handlers
 void rp.match<string>({ ok: String, err: () => 0 })
 

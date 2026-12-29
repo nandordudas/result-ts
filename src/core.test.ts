@@ -192,6 +192,28 @@ describe('unwrap / expect / unwrapErr on the wrong side', () => {
     }
   })
 
+  it('match calls a handler as a method of the handlers object', () => {
+    class Labels {
+      readonly prefix = '>'
+
+      ok(value: number) {
+        return `${this.prefix}${value}`
+      }
+
+      err(error: string) {
+        return `${this.prefix}${error}`
+      }
+    }
+    expect(ok(1).match(new Labels())).toBe('>1')
+    expect(err('no').match(new Labels())).toBe('>no')
+  })
+
+  it('toJSON keeps the very payload, even one with a toJSON of its own', () => {
+    const date = new Date(0)
+    expect(ok(date).toJSON()).toHaveProperty('value', date)
+    expect(err(date).toJSON()).toHaveProperty('error', date)
+  })
+
   it('UnwrapError is an Error named on its prototype, like the built-in errors', () => {
     const error = new UnwrapError('boom')
 

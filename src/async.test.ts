@@ -366,6 +366,31 @@ describe('rollbackOnErr', () => {
     expect(returned).toStrictEqual(ok('second try'))
   })
 
+  it('gives every attempt of a retry an error of its own', async () => {
+    const causes: unknown[] = []
+    const seen = (thrown: unknown) => causes.push((thrown as Error).cause)
+    const errors = ['first', 'second']
+    const retrying = async (callback: (tx: undefined) => Promise<void>) => {
+      await callback(undefined).catch(seen)
+      await callback(undefined).catch((thrown: unknown) => {
+        seen(thrown)
+        throw thrown
+      })
+    }
+    expect(await rollbackOnErr(retrying, () => err(errors.shift()))).toStrictEqual(err('second'))
+    expect(causes).toStrictEqual(['first', 'second'])
+  })
+
+  it('rejects when a later attempt throws, even an UnwrapError of its own', async () => {
+    const defect = new UnwrapError('a bug in the body')
+    const bodies = [() => okOr('no'), raise(defect)]
+    const retrying = async (callback: (tx: undefined) => Promise<void>) => {
+      await callback(undefined).catch(() => {})
+      await callback(undefined)
+    }
+    await expect(rollbackOnErr(retrying, () => bodies.shift()!())).rejects.toBe(defect)
+  })
+
   it('returns the Err even when the driver swallows the error', async () => {
     expect(
       await rollbackOnErr(
