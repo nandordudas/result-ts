@@ -58,10 +58,10 @@ Put cleanup in [`using` declarations](./resources) instead. A `yield*` on an `Er
 
 ## When to use which
 
-| Style                            | Best for                                                | Cost (see [Performance](/reference/performance)) |
-| -------------------------------- | ------------------------------------------------------- | ------------------------------------------------ |
-| `Result.gen`                     | 3+ dependent steps, conditions between steps, resources | ~10× slower than `andThen` (generator overhead)  |
-| `andThen` chain                  | 1–2 steps, pipelines                                    | fastest composition                              |
-| `if (!r.ok) return err(r.error)` | hot loops                                               | fastest overall                                  |
+| Style                            | Best for                                                | Cost (see [Performance](/reference/performance))            |
+| -------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
+| `Result.gen`                     | 3+ dependent steps, conditions between steps, resources | ~20× slower than `andThen`; ~3× with the body declared once |
+| `andThen` chain                  | 1–2 steps, pipelines                                    | fastest composition                                         |
+| `if (!r.ok) return err(r.error)` | hot loops                                               | fastest overall                                             |
 
 All three produce identical results; choose for readability first and optimize measured hot paths.

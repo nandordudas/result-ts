@@ -6,41 +6,66 @@ description: 'Benchmarks and bundle sizes of result-ts, and what a bundler keeps
 
 For the trade-off in a realistic handler, see [Cost vs. benefit](./cost-benefit).
 
-Measured with `pnpm bench` (vitest bench, on the built package) on Node 26, Apple Silicon. Absolute numbers vary by machine; the ratios are what matter.
+Measured with `pnpm bench` (vitest bench, on the built package) on Node 26, Apple Silicon. Every sample runs 1 000 calls, so the figures are the cost of the call and not of the benchmark. Absolute numbers vary by machine; the ratios are what matter.
 
 ## Expected failures: return, don't throw
 
-| Operation                     | ops/s       | Note                   |
-| ----------------------------- | ----------- | ---------------------- |
-| `return err({ type })`        | ~38 000 000 | **~40× faster**        |
-| `throw new Error()` + `catch` | ~880 000    | captures a stack trace |
+| Operation                     | Time per call | Note                   |
+| ----------------------------- | ------------- | ---------------------- |
+| `return err({ type })`        | 16 ns         | **~75× faster**        |
+| `throw new Error()` + `catch` | 1 200 ns      | captures a stack trace |
 
-| Error payload      | ops/s       | Note                        |
-| ------------------ | ----------- | --------------------------- |
-| `err({ type })`    | ~37 000 000 | **~30× faster**             |
-| `err(new Error())` | ~1 200 000  | stack trace on construction |
+| Error payload      | Time per call | Note                        |
+| ------------------ | ------------- | --------------------------- |
+| `err({ type })`    | 8 ns          | **over 100× faster**        |
+| `err(new Error())` | 930 ns        | stack trace on construction |
 
 Both gaps are asserted in the benchmark suite (at least 5×), so `pnpm bench` fails if either shrinks. Benchmarks run locally, not in CI: timings on shared runners are too noisy to gate on.
 
+## Success path
+
+| Style                 | Time per call |
+| --------------------- | ------------- |
+| plain code            | 5 ns          |
+| `r.andThen(f)`        | 8 ns          |
+| `ok(x).map(f).map(g)` | 9 ns          |
+
+A chain costs a few nanoseconds: one small object per step.
+
 ## Composition overhead
 
-| Style                                   | ops/s       |
-| --------------------------------------- | ----------- |
-| manual `if (!r.ok) return err(r.error)` | ~37 000 000 |
-| `andThen` chain                         | ~37 000 000 |
-| `Result.gen`                            | ~3 700 000  |
+Two steps that can fail, then a sum:
 
-`Result.gen` pays for generator objects: ~10× slower than `andThen`, still millions of calls per second. Use it for clarity; switch hot loops to `andThen` or manual checks.
+| Style                                   | Time per call |
+| --------------------------------------- | ------------- |
+| manual `if (!r.ok) return err(r.error)` | 12 ns         |
+| `andThen` chain                         | 14 ns         |
+| `Result.gen`, body declared once        | 44 ns         |
+| `Result.gen`, body written inline       | 330 ns        |
+
+`Result.gen` is ~20× slower than `andThen`, still millions of calls per second. Most of that is not the library: JavaScript creates a new generator function each time it reaches an inline `function*`, and engines do that slowly. In a hot path declare the body once and pass its input as the first argument (since 1.9), which makes it ~7× faster:
+
+```ts
+function* sum(this: string) {
+  const a = yield* parse(this)
+  const b = yield* parse(this)
+  return ok(a + b)
+}
+
+const total = (raw: string) => Result.gen(raw, sum)
+```
+
+Use `Result.gen` for clarity; switch the hottest loops to `andThen` or manual checks.
 
 ## Narrowing
 
-`r.ok` and `r.isOk()` are the fastest checks; `instanceof Ok` is ~6× slower because it verifies the cross-copy brand.
+`r.ok` and `r.isOk()` are the fastest checks; `instanceof Ok` is ~7× slower because it verifies the cross-copy brand.
 
 ## Size
 
 | File                             | gzip    |
 | -------------------------------- | ------- |
-| `dist/result.js` (ESM, readable) | 2.40 kB |
+| `dist/result.js` (ESM, readable) | 2.41 kB |
 | `dist/result.min.js`             | 1.73 kB |
 
 A size budget in CI fails the build if either grows past its limit.

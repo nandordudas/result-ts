@@ -16,12 +16,12 @@ Prefer plain objects with a literal `type` over `Error` instances:
 
 <<< @/snippets/creating.ts#tagged{1,5}
 
-| Property                           | Tagged object     | `Error` instance                                                   |
-| ---------------------------------- | ----------------- | ------------------------------------------------------------------ |
-| Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                 |
-| Cost                               | two small objects | captures a stack trace (~30× slower, see [below](#no-stack-trace)) |
-| `JSON.stringify`                   | full payload      | `message` and `stack` are lost: a plain `Error` gives `{}`         |
-| Crosses workers / `postMessage`    | ✅                | partially                                                          |
+| Property                           | Tagged object     | `Error` instance                                                        |
+| ---------------------------------- | ----------------- | ----------------------------------------------------------------------- |
+| Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                      |
+| Cost                               | two small objects | captures a stack trace (over 100× slower, see [below](#no-stack-trace)) |
+| `JSON.stringify`                   | full payload      | `message` and `stack` are lost: a plain `Error` gives `{}`              |
+| Crosses workers / `postMessage`    | ✅                | partially                                                               |
 
 Keep `Error` for defects - the things you throw.
 
@@ -51,7 +51,7 @@ Result.gen(function* () {
 A tagged error records **what** went wrong, not **where**. For an expected failure that is the right trade:
 
 - **The type already says where to look.** `{ type: 'CardDeclined', reason }` comes from one known place, and the caller handles it by its `type`, not by reading a trace. A stack trace answers "which line has the bug?", and an expected failure is not a bug.
-- **It is cheap.** An `Error` walks the call stack on every construction: `err(new Error())` is ~30× slower than `err({ type })`. Expected failures can be frequent (validation on every request), so that cost would sit on a hot path.
+- **It is cheap.** An `Error` walks the call stack on every construction: `err(new Error())` is over 100× slower than `err({ type })`. Expected failures can be frequent (validation on every request), so that cost would sit on a hot path.
 - **It is data.** A plain object serializes, crosses workers and compares with `toStrictEqual` in tests. A stack is a multi-line string of file paths: noise in logs that group by type, and an information leak in an HTTP response.
 
 What you give up, and how to get it back where it matters:

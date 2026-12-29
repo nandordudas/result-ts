@@ -24,18 +24,18 @@ What does a Result cost at runtime, and what do you get for it? All numbers belo
 
 - **Happy path cost: a few ns per request** with `andThen` or a manual early return - two small object allocations. Against a ~130 ns handler that is at most a few percent (these runs: +4 %; earlier runs measured up to +7 %); against anything doing I/O (a typical database query takes 0.1–1 ms, i.e. 100 000–1 000 000 ns) it is unmeasurable.
 - **Break-even is low.** Throwing captures a stack trace (~1 µs). Once a few percent of calls fail, Result is **faster**; at 10 % failures `andThen` already wins by 19 %.
-- **`Result.gen` costs ~280 ns per call** (generator object + driver). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
+- **`Result.gen` costs ~280 ns per call** (mostly the new `function*` each call creates; [declaring the body once](./performance#composition-overhead) avoids it). Irrelevant next to I/O, noticeable in tight CPU loops. Use it for readability in services and handlers; use `andThen` / early returns in hot loops.
 
 ## Micro benchmarks
 
-| Operation                                               | Throughput                       |
-| ------------------------------------------------------- | -------------------------------- |
-| `return err({ type })` vs `throw new Error()` + `catch` | **~40× faster**                  |
-| `err({ type })` vs `err(new Error())`                   | **~30× faster** (no stack trace) |
-| `ok(x).map(f).map(g)` vs plain code                     | ~2 % slower                      |
-| `r.ok` vs `instanceof Ok`                               | ~6× faster (brand check)         |
+| Operation                                               | Throughput                            |
+| ------------------------------------------------------- | ------------------------------------- |
+| `return err({ type })` vs `throw new Error()` + `catch` | **~75× faster**                       |
+| `err({ type })` vs `err(new Error())`                   | **over 100× faster** (no stack trace) |
+| `ok(x).map(f).map(g)` vs plain code                     | 4 ns slower                           |
+| `r.ok` vs `instanceof Ok`                               | ~7× faster (brand check)              |
 
-The ~30× gap is the stack trace an `Error` captures on construction. Why leaving it out is right for expected failures, and what you lose, is in [Creating results](/guide/creating#no-stack-trace).
+The gap of over 100× is the stack trace an `Error` captures on construction. Why leaving it out is right for expected failures, and what you lose, is in [Creating results](/guide/creating#no-stack-trace).
 
 See [Performance](./performance) for the raw tables.
 
