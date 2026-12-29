@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <rect x="110" y="105" width="300" height="90" rx="16" fill="#27272a" stroke="#71717a" stroke-width="3"/>
+    <text x="260" y="158" font-size="24" fill="#d4d4d8" text-anchor="middle">settings.json</text>
+    <text x="260" y="225" font-size="20" fill="#98989f" text-anchor="middle">old, complete</text>
+    <rect x="110" y="300" width="300" height="90" rx="16" fill="#2c2415" stroke="#f59e0b" stroke-width="3"/>
+    <text x="260" y="353" font-size="24" fill="#fde68a" text-anchor="middle">.4f1c.tmp</text>
+    <text x="260" y="420" font-size="20" fill="#98989f" text-anchor="middle">new, not visible yet</text>
+    <path d="M430 345C620 345 610 150 750 150M734 139L750 150L734 161" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <text x="640" y="285" font-size="24" fill="#a7f3d0" text-anchor="start">rename</text>
+    <rect x="770" y="105" width="340" height="90" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="940" y="158" font-size="24" fill="#a7f3d0" text-anchor="middle">settings.json</text>
+    <text x="940" y="225" font-size="20" fill="#98989f" text-anchor="middle">new, complete</text>
+  </g>
+</svg>
