@@ -9,14 +9,25 @@ import type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, Result, TagOf, Without
 // ---------- interop with throwing code ----------
 
 /**
- * Runs `f` and turns a throw or rejection into an Err; the returned promise does not reject.
- * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ * Runs `f` and awaits it: an Ok with what it returns, or an Err with what it throws or rejects with. The returned
+ * promise does not reject. A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ * @example
+ * ```ts
+ * const response = await fromAsync(() => fetch(url)) // Result<Response, Error>
+ * ```
+ * @see {@linkcode wrapAsync} for a function you call more than once
+ * @see {@link https://result-ts.dev/guide/interop | Wrapping throwing code}
  * @since 1.2 (`Result.fromAsync` since 1.0)
  */
 export function fromAsync<T>(f: () => T | PromiseLike<T>): AsyncResult<Awaited<T>>
 /**
- * Runs `f` and turns a throw or rejection into an Err holding what `onReject` returns.
- * @example const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network', cause }))
+ * Runs `f` and awaits it: an Ok with what it returns, or an Err with what `onReject` makes of the thrown value.
+ * `onReject` receives bugs too: rethrow what you do not expect, and the promise rejects with it.
+ * @example
+ * ```ts
+ * const response = await fromAsync(() => fetch(url), cause => ({ type: 'Network', cause }))
+ * ```
+ * @see {@link https://result-ts.dev/guide/interop#mapping-only-what-you-expect | Mapping only what you expect}
  * @since 1.2 (`Result.fromAsync` since 1.0)
  */
 export function fromAsync<T, const E>(
@@ -36,14 +47,22 @@ export async function fromAsync<T, E>(
 }
 
 /**
- * Async counterpart of `wrap`: the returned function never rejects.
+ * Turns a function that throws or rejects into one that resolves to a Result, with the same parameters and `this`. In a
+ * class, assign it to a field; what {@linkcode Result.wrap} says about decorators and overloads applies here too.
+ * @example
+ * ```ts
+ * const load = wrapAsync((path: string) => readFile(path, 'utf8'))
+ * const text = await load('config.json') // Result<string, Error>
+ * ```
+ * @see {@linkcode fromAsync} for a single call
  * @since 1.2 (`Result.wrapAsync` since 1.0)
  */
 export function wrapAsync<A extends readonly unknown[], T, This = unknown>(
   f: (this: This, ...args: A) => T | PromiseLike<T>,
 ): (this: This, ...args: A) => AsyncResult<Awaited<T>>
 /**
- * Like `wrapAsync(f)`, with `onReject` mapping the thrown or rejected value to the error.
+ * Turns a function that throws or rejects into one that resolves to a Result, whose error is what `onReject` makes of
+ * the thrown value. `onReject` receives bugs too: rethrow what you do not expect.
  * @since 1.2 (`Result.wrapAsync` since 1.0)
  */
 export function wrapAsync<A extends readonly unknown[], T, const E, This = unknown>(
@@ -62,8 +81,20 @@ export function wrapAsync<A extends readonly unknown[], T, E, This = unknown>(
 // ---------- generators (do-notation) ----------
 
 /**
- * Like `genAsync(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
- * @example return genAsync(this, async function* () { return ok(yield* await this.load(id)) })
+ * Async do-notation with `self` as the `this` of the body, because a generator cannot be an arrow function. The rest is
+ * as in `genAsync(body)`.
+ * @example
+ * ```ts
+ * class Teams {
+ *   rename(id: string, name: string): AsyncResult<Team, NotFound> {
+ *     return genAsync(this, async function* () {
+ *       const team = yield* await this.load(id)
+ *       return ok({ ...team, name })
+ *     })
+ *   }
+ * }
+ * ```
+ * @see {@link https://result-ts.dev/guide/generators#this | `this` in a class method}
  * @since 1.9
  */
 export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResult>(
@@ -71,10 +102,20 @@ export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResul
   body: (this: This) => AsyncGenerator<Y, R>,
 ): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
 /**
- * Async do-notation: like `gen`, but the body is an async generator, so it can
- * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
- * Async disposal finishes before the returned promise settles.
+ * Async do-notation: like {@linkcode Result.gen}, with an async generator as the body. It can `yield* await` a promise
+ * of a Result, and use `await using`: the disposal finishes before the returned promise settles.
+ *
  * As everywhere in an async generator, `yield*` awaits: the value of an Ok that holds a promise arrives resolved.
+ * @example
+ * ```ts
+ * const report = await genAsync(async function* () {
+ *   const user = yield* await loadUser(id)
+ *   const orders = yield* await loadOrders(user.id)
+ *   return ok({ user, orders })
+ * })
+ * ```
+ * @see {@linkcode ResultPromise} to chain methods instead
+ * @see {@link https://result-ts.dev/guide/generators | Generators}
  * @since 1.2 (`Result.genAsync` since 1.0)
  */
 export function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
@@ -99,17 +140,21 @@ type MaybeAsync<R> = R | PromiseLike<R>
 // ---------- transactions ----------
 
 /**
- * Lets an Err roll a transaction back. Database drivers commit unless their callback throws, so a returned Err
- * would keep the writes made before it. Here an Ok commits, and an Err rolls back and is returned as it is.
+ * Lets an Err roll a transaction back. Database drivers commit unless their callback throws, so a returned Err would
+ * keep the writes made before it. Here an Ok commits, and an Err rolls back and is returned as it is.
  *
- * `run` starts the transaction with the callback it receives; return its promise. Anything the driver or the
- * body throws is rethrown: wrap the call in `fromAsync` to get it as an Err. A `run` that resolves before the
- * callback has a Result is a defect, and throws too.
- *
- * The driver must await the callback. Synchronous SQLite transactions do not: their writes stay, whatever `body` returns.
+ * `run` starts the transaction with the callback it receives; return its promise. The driver must await the callback.
+ * Synchronous SQLite transactions do not: their writes stay, whatever `body` returns.
  * @example
+ * ```ts
  * const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
  *   rollbackOnErr(callback => db.transaction().execute(callback), body)
+ * ```
+ * @throws whatever the driver or `body` throws; wrap the call in {@linkcode fromAsync} to get it as an Err
+ * @throws {Error} if `run` resolves before the callback has a Result
+ * @see {@link https://result-ts.dev/reference/api#rollbackonerr | Requirements} on the driver, retries and Postgres
+ * @see {@link https://result-ts.dev/recipes/kysely | Kysely transactions}
+ * @see {@link https://result-ts.dev/recipes/drizzle | Drizzle transactions}
  * @since 1.6
  */
 export async function rollbackOnErr<Tx, R extends AnyResult>(
@@ -138,11 +183,19 @@ export async function rollbackOnErr<Tx, R extends AnyResult>(
 // ---------- async chaining ----------
 
 /**
- * A Promise of a Result with the Result methods on it, so async steps chain without an
- * `await` per step. Callbacks may return values or promises. It is a real Promise:
- * `await` it, or return it where an `AsyncResult` is expected.
+ * A Promise of a Result with the Result methods on it, so async steps chain without an `await` per step. Callbacks may
+ * return values or promises. It is a real Promise: `await` it, or return it where an {@linkcode AsyncResult} is
+ * expected.
+ *
  * Like the sync methods, it never catches: a callback that throws rejects the promise.
- * @example const name = await ResultPromise.from(getUser(id)).map(user => user.name).unwrapOr('guest')
+ * @example
+ * ```ts
+ * const name = await ResultPromise.from(getUser(id))
+ *   .map(user => user.name)
+ *   .unwrapOr('guest')
+ * ```
+ * @see {@linkcode genAsync} when a step needs the values of earlier ones
+ * @see {@link https://result-ts.dev/guide/async | Async chaining}
  * @since 1.2
  */
 export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
@@ -163,7 +216,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return chain(this, async r => (r.ok ? new Ok(await f(r.value)) : (r as Err<never, E>)))
   }
 
-  /** Transforms the error; waits for an async callback. Literal types are kept, as in `err`. */
+  /** Transforms the error; waits for an async callback. An `Ok` passes through. Literal types are kept, as in `err`. */
   mapErr<const F>(f: (error: E) => MaybeAsync<F>): ResultPromise<T, Awaited<F>> {
     return chain(this, async r => (r.ok ? (r as Ok<T, never>) : new Err(await f(r.error))))
   }
@@ -176,12 +229,14 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
     return chain(this, r => r.andThen(f as never))
   }
 
-  /** Recovers from an `Err` with another Result or a promise of one. */
+  /** Recovers from an `Err` with another Result or a promise of one; an `Ok` passes through. */
   orElse<R extends MaybeAsync<AnyResult>>(f: (error: E) => R): ResultPromise<T | OkOf<R>, ErrOf<R>> {
     return chain(this, r => r.orElse(f as never))
   }
 
-  /** Recovers from one variant of a tagged error and removes it from the error type. */
+  /**
+   * Recovers from one variant of a tagged error, with a Result or a promise of one, and removes it from the error type.
+   */
   catchTag<K extends TagOf<E>, R extends MaybeAsync<AnyResult>>(
     tag: K,
     f: (error: ByTag<E, K>) => R,

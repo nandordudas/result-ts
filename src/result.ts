@@ -2,9 +2,27 @@
  * Result<T, E>: a value that is either a success (`Ok<T>`) or an expected failure (`Err<E>`).
  *
  * - Expected failures (validation, not found, network) → return `Err`.
- * - Bugs / invariant violations → keep throwing. `Result.gen` and the combinators do not catch them.
+ * - Bugs / invariant violations → keep throwing. {@linkcode Result.gen} and the methods do not catch them.
  *
- * Tagged errors: errors shaped `{ type: "SomeTag", ... }` get `catchTag` / `matchTag` support.
+ * Errors shaped `{ type: 'SomeTag', … }` work with `catchTag` and {@linkcode Result.matchTag}.
+ * @example
+ * ```ts
+ * import { err, ok } from '@nandordudas/result-ts'
+ * import type { Result } from '@nandordudas/result-ts'
+ *
+ * type NotANumber = { type: 'NotANumber'; text: string }
+ *
+ * function parsePrice(text: string): Result<number, NotANumber> {
+ *   const price = Number(text)
+ *   return Number.isNaN(price) ? err({ type: 'NotANumber', text }) : ok(price)
+ * }
+ *
+ * const label = parsePrice('12').match({
+ *   ok: price => `${price} €`,
+ *   err: e => `${e.text} is not a price`,
+ * })
+ * ```
+ * @see {@link https://result-ts.dev | result-ts.dev} for the guide, recipes and API reference
  *
  * @module
  */
@@ -24,13 +42,20 @@ export type { AnyResult, AsyncResult, ByTag, ErrOf, OkOf, ResultJSON, TagHandler
 
 /**
  * A success (`Ok<T>`) or an expected failure (`Err<E>`). Check `r.ok` to narrow it, or call the methods directly.
+ * @example
+ * ```ts
+ * if (r.ok) console.log(r.value)
+ * else console.error(r.error)
+ * ```
+ * @see {@link https://result-ts.dev/guide/handling | Handling results}
  * @since 1.0
  */
 export type Result<T, E = Error> = Ok<T, E> | Err<T, E>
 
 /**
- * Same name as the `Result` type: usable as a type and as a value namespace.
- * Every member is also a standalone export; import those to let bundlers drop the rest.
+ * The helpers in one object, under the same name as the `Result` type. Every member is also a standalone export; import
+ * those to let bundlers drop the rest.
+ * @see {@link https://result-ts.dev/reference/api#result-namespace | API reference} for each member
  * @since 1.0
  */
 // The type is written out for JSR: the declarations it generates lose the members of an inferred one.

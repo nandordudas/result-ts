@@ -20,11 +20,17 @@ const SHARED = Symbol.for('result-ts.Result@1')
 const globals = globalThis as { [SHARED]?: Partial<Messages> }
 
 /**
- * Sets the texts of the errors this library throws. Without one, an error shows its key, such as `result-ts:unwrap`:
- * the texts are opt-in, so nobody loads them by default. Every call starts over: `setMessages({})` is back to keys.
- * They apply to the whole process or page: set them in the application, not in a library.
- * @example setMessages(await import('@nandordudas/result-ts/messages')) // the English texts
- * @example setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag}` })
+ * Sets the texts of the errors this library throws. Without them, an error shows its key, such as `result-ts:unwrap`.
+ *
+ * They apply to the whole process or page: set them in the application, not in a library. Every call starts over, so
+ * `setMessages({})` is back to keys.
+ * @example
+ * ```ts
+ * setMessages(await import('@nandordudas/result-ts/messages')) // the English texts
+ * setMessages({ unwrap: 'Unexpected failure', matchTag: tag => `Unhandled case ${tag}` }) // your own
+ * ```
+ * @see {@linkcode Messages} for the keys
+ * @see {@link https://result-ts.dev/guide/messages | Error messages} for translations
  * @since 1.4
  */
 export function setMessages(messages: Partial<Messages>): void {
@@ -45,8 +51,9 @@ export function textFor(key: keyof Messages, tag = '{tag}'): string {
 }
 
 /**
- * Thrown when a Result is not the expected case: by `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr`.
- * The unexpected payload is in `cause`.
+ * Thrown when a Result is not the expected case: by `unwrap`, `expect`, `unwrapErr`, `assertOk` and `assertErr`. The
+ * unexpected payload is in `cause`.
+ * @see {@link https://result-ts.dev/guide/assertions#unwraperror | UnwrapError} when copies of this package meet
  * @since 1.0
  */
 export class UnwrapError extends Error {}
@@ -58,7 +65,13 @@ export const hasTag = (key: PropertyKey, value: unknown, tag: unknown): boolean 
   typeof value === 'object' && value !== null && (value as Record<PropertyKey, unknown>)[key] === tag
 
 /**
- * Type guard: `value` is a tagged object with discriminant `tag`. Narrows a tagged union to that member.
+ * Type guard: whether `value` is an object whose `type` is `tag`. Narrows a tagged union to that member.
+ * @example
+ * ```ts
+ * if (!r.ok && isTagged(r.error, 'NotFound')) console.log(r.error.id)
+ * ```
+ * @see {@linkcode Result.matchTag} to handle every tag
+ * @see `taggedBy` for another field than `type`
  * @since 1.0
  */
 // If `K` is a union, `false` rules out only one of its tags, and nobody knows which. A property that no value has
@@ -98,32 +111,52 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   isErr(): this is Err<T, E>
   /**
    * Transforms the value; an `Err` passes through.
-   * @example ok(2).map(n => n * 2) // Ok(4)
+   * @example
+   * ```ts
+   * ok(2).map(n => n * 2) // Ok(4)
+   * ```
    */
   map<U>(f: (value: T) => U): Result<U, E>
   /**
-   * Transforms the error; an `Ok` passes through. Literal types are kept, as in `err`.
-   * @example r.mapErr(cause => ({ type: 'Unavailable', cause }))
+   * Transforms the error; an `Ok` passes through. Literal types are kept, as in {@linkcode err}.
+   * @example
+   * ```ts
+   * r.mapErr(cause => ({ type: 'Unavailable', cause }))
+   * ```
    */
   mapErr<const F>(f: (error: E) => F): Result<T, F>
   /**
    * Chains a step that can fail itself; an `Err` skips it. The error types are unioned.
-   * @example parse(text).andThen(validate)
+   * @example
+   * ```ts
+   * parse(text).andThen(validate)
+   * ```
    */
   andThen<U, F>(f: (value: T) => Result<U, F>): Result<U, E | F>
-  /** Recovers from an `Err` with another Result; an `Ok` passes through. */
+  /**
+   * Recovers from an `Err` with another Result; an `Ok` passes through.
+   * @example
+   * ```ts
+   * readCache(id).orElse(() => readDatabase(id))
+   * ```
+   */
   orElse<U, F>(f: (error: E) => Result<U, F>): Result<T | U, F>
   /**
    * Recovers from one variant of a tagged error and removes it from the error type.
-   * @example r.catchTag('NotFound', () => ok(guest))
+   * @example
+   * ```ts
+   * r.catchTag('NotFound', () => ok(guest))
+   * ```
+   * @see `taggedBy` for another field than `type`
    */
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
   ): Result<T | U, WithoutTag<E, K> | F>
   /**
-   * The same on a union of Results, such as the inferred return type of a function with several `return err(…)`.
-   * It reads the types from `this`: a union has only the signatures that are identical in all its members.
+   * Recovers from one variant of a tagged error on a union of Results, such as the inferred return type of a function
+   * with several `return err(…)`. It reads the types from `this`: a union has only the signatures that all its members
+   * share.
    * @since 1.10
    */
   catchTag<S extends AnyResult, K extends TagOf<ErrOf<S>>, U, F = never>(
@@ -137,25 +170,40 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
   inspectErr(f: (error: E) => void): this
   /**
    * Handles both cases and returns what the matching handler returns.
-   * @example r.match({ ok: user => user.name, err: e => e.type })
+   * @example
+   * ```ts
+   * r.match({ ok: user => user.name, err: e => e.type })
+   * ```
+   * @see {@linkcode Result.matchTag} to handle each kind of error
    */
   match<A, B = A>(handlers: { ok: (value: T) => A; err: (error: E) => B }): A | B
-  /** The value; throws `UnwrapError` on an `Err`. Only for errors that would be a bug. */
+  /**
+   * The value. Only where an `Err` would be a bug, because it throws then.
+   * @throws {UnwrapError} on an `Err`, with the error as `cause`
+   */
   unwrap(): T
-  /** Like `unwrap`, with your own message: state why an `Err` is impossible here. */
+  /**
+   * Like `unwrap`, with your own message: state why an `Err` is impossible here.
+   * @throws {UnwrapError} on an `Err`, with the error as `cause`
+   */
   expect(message: string): T
-  /** The error; throws `UnwrapError` on an `Ok`. Mostly for tests. */
+  /**
+   * The error. Mostly for tests.
+   * @throws {UnwrapError} on an `Ok`, with the value as `cause`
+   */
   unwrapErr(): E
   /** The value, or `fallback` on an `Err`. */
   unwrapOr<U>(fallback: U): T | U
   /** The value, or what `f` computes from the error. */
   unwrapOrElse<U>(f: (error: E) => U): T | U
-  /** Plain form for JSON, workers and storage; rebuild it with `Result.fromJSON`. Called by `JSON.stringify`. */
+  /**
+   * Plain form for JSON, workers and storage; rebuild it with {@linkcode Result.fromJSON}. Called by `JSON.stringify`.
+   */
   toJSON(): ResultJSON<T, E>
 }
 
 /**
- * The success case of a `Result`, holding `value`. Usually created with `ok(value)`.
+ * The success case of a {@linkcode Result}, holding `value`. Usually created with {@linkcode ok}.
  * @since 1.0
  */
 export class Ok<T, E = never> implements ResultApi<T, E> {
@@ -253,7 +301,7 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
 }
 
 /**
- * The failure case of a `Result`, holding `error`. Usually created with `err(error)`.
+ * The failure case of a {@linkcode Result}, holding `error`. Usually created with {@linkcode err}.
  * @since 1.0
  */
 export class Err<T, E> implements ResultApi<T, E> {
@@ -370,7 +418,10 @@ for (const C of [Ok, Err]) {
 export function ok<E = never>(): Result<void, E>
 /**
  * A successful Result holding `value`.
- * @example const user = ok({ id: 1, name: 'Ada' })
+ * @example
+ * ```ts
+ * const user = ok({ id: 1, name: 'Ada' })
+ * ```
  * @since 1.0
  */
 export function ok<T, E = never>(value: T): Result<T, E>
@@ -380,7 +431,11 @@ export function ok<T, E>(value?: T): Result<T | undefined, E> {
 
 /**
  * A failed Result holding `error`. Literal types are kept without `as const`.
- * @example err({ type: 'NotFound' }) // the error type keeps 'NotFound', not string
+ * @example
+ * ```ts
+ * err({ type: 'NotFound' }) // the error type keeps 'NotFound', not string
+ * ```
+ * @see {@link https://result-ts.dev/guide/creating#tagged-errors | Tagged errors} for the recommended shape
  * @since 1.0
  */
 export function err<const E, T = never>(error: E): Result<T, E> {
@@ -426,7 +481,8 @@ export const start = <G>(self: unknown, body: unknown): G =>
   typeof body === 'function' ? (body.call(self) as G) : (self as () => G)()
 
 /**
- * Ok or Err (brand-based, so it also recognizes instances from another copy of this module).
+ * Whether `value` is an Ok or an Err, from this or another copy of this package. Also available as `Result.is`.
+ * @see {@linkcode Result.isJSON} for the plain form, which data from JSON or `postMessage` has
  * @since 1.2 (`Result.is` since 1.0)
  */
 export const isResult = (value: unknown): value is AnyResult => value instanceof Ok || value instanceof Err

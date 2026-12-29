@@ -9,12 +9,20 @@ import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagHandlers, Ta
 // ---------- assertions & guards ----------
 
 /**
- * Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed.
+ * Asserts that `r` is Ok and narrows it. For tests, and where an Err would be a bug.
+ * @example
+ * ```ts
+ * assertOk(r)
+ * console.log(r.value) // no `if` needed
+ * ```
+ * @throws {UnwrapError} on an Err, with the error as `cause` and `message` as its text
+ * @see {@link https://result-ts.dev/guide/assertions | Assertions & guards}
  * @since 1.0
  */
 export function assertOk<T, E>(r: Result<T, E>, message?: string): asserts r is Ok<T, E>
 /**
- * The same for a union of Results: narrows it to its Oks.
+ * Asserts that a union of Results is Ok and narrows it to its Oks.
+ * @throws {UnwrapError} on an Err, with the error as `cause` and `message` as its text
  * @since 1.10
  */
 export function assertOk<R extends AnyResult>(r: R, message?: string): asserts r is Extract<R, { readonly ok: true }>
@@ -23,12 +31,14 @@ export function assertOk(r: AnyResult, message?: string): void {
 }
 
 /**
- * Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed.
+ * Asserts that `r` is Err and narrows it. Mostly for tests.
+ * @throws {UnwrapError} on an Ok, with the value as `cause` and `message` as its text
  * @since 1.0
  */
 export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is Err<T, E>
 /**
- * The same for a union of Results: narrows it to its Errs.
+ * Asserts that a union of Results is Err and narrows it to its Errs.
+ * @throws {UnwrapError} on an Ok, with the value as `cause` and `message` as its text
  * @since 1.10
  */
 export function assertErr<R extends AnyResult>(r: R, message?: string): asserts r is Extract<R, { readonly ok: false }>
@@ -41,9 +51,17 @@ const requiredKey = (json: object, key: 'value' | 'error'): string =>
   key in json || Object.keys(json).length > 1 ? key : 'ok'
 
 /**
- * Guard for untrusted input (JSON.parse, postMessage): checks the shape only, not T or E.
- * Own properties only, so a polluted prototype cannot supply `ok`, `value` or `error`.
- * A lone `{ ok }` passes too: the JSON form of an undefined payload.
+ * Whether untrusted data, from `JSON.parse` or `postMessage`, is the plain form of a Result. Also available as
+ * `Result.isJSON`. It checks the shape only: validate `value` and `error` yourself.
+ *
+ * Only own properties count, so a polluted prototype cannot supply them. A lone `{ ok }` passes too: JSON drops an
+ * undefined payload.
+ * @example
+ * ```ts
+ * const data: unknown = JSON.parse(text)
+ * if (isResultJSON(data)) fromJSON(data) // Result<unknown, unknown>
+ * ```
+ * @see {@link https://result-ts.dev/guide/serialization#receiving | Receiving} for the validation of the payload
  * @since 1.0
  */
 export function isResultJSON(value: unknown): value is ResultJSON<unknown, unknown> {
@@ -54,13 +72,19 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
 }
 
 /**
- * Rebuild a Result from its plain form. The shape is validated (TypeError if malformed);
- * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
+ * Rebuilds a Result from its plain form. The types of the payload are your claim: validate it yourself if it is
+ * untrusted.
+ * @example
+ * ```ts
+ * const r = fromJSON<User, NotFound>(await response.json())
+ * ```
+ * @throws {TypeError} if `json` has another shape; {@linkcode isResultJSON} tells without throwing
  * @since 1.2 (`Result.fromJSON` since 1.0)
  */
 export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E>
 /**
- * The same for a union of plain forms, as `toJSON` returns on a union of Results.
+ * Rebuilds a Result from a union of plain forms, as `toJSON` returns on a union of Results.
+ * @throws {TypeError} if `json` has another shape; {@linkcode isResultJSON} tells without throwing
  * @since 1.10
  */
 export function fromJSON<J extends ResultJSON<unknown, unknown>>(
@@ -87,22 +111,33 @@ function dispatch<R>(error: unknown, tag: PropertyKey, handlers: object): R {
 }
 
 /**
- * Exhaustive match on a tagged union: one handler per `type`, each receiving the narrowed member.
- * A missing handler is a compile error (and a `TypeError` at runtime, for data that lied about its type);
- * so is a handler for a tag the error cannot have, such as one left over from a removed variant.
- * The result is the union of the handlers' return types.
+ * Exhaustive match on a tagged union: calls the handler for the `type` of the error, with the error narrowed to that
+ * member, and returns what it returns.
+ *
+ * A missing handler does not compile, and neither does one for a tag the error cannot have, such as a removed variant.
  * Handlers must be own properties of the object: methods of a class are not found, though they compile.
+ * @example
+ * ```ts
+ * const status = matchTag(error, {
+ *   NotFound: () => 404,
+ *   Invalid: e => (e.field === 'id' ? 400 : 422),
+ * })
+ * ```
+ * @throws {TypeError} without a handler for the tag, when the data is not what its type says
+ * @see {@linkcode TagHandlers} to declare the handlers before the call
+ * @see {@linkcode taggedBy} for another field than `type`
+ * @see {@link https://result-ts.dev/guide/tagged-errors#matchtag | Tagged errors}
  * @since 1.0
  */
 export const matchTag: TaggedBy<'type'>['matchTag'] = (error: { readonly type: PropertyKey }, handlers: object) =>
   dispatch(error, error.type, handlers)
 
 /**
- * What `taggedBy(key)` returns: the tag helpers, reading `Key` instead of `type`.
+ * What {@linkcode taggedBy} returns: the tag helpers, reading `Key` instead of `type`.
  * @since 1.5
  */
 export interface TaggedBy<Key extends PropertyKey> {
-  /** Like `isTagged`, reading `key` instead of `type`. */
+  /** Like {@linkcode Result.isTagged}, reading `key` instead of `type`. */
   readonly isTagged: <E, K extends TagOf<E, Key>>(
     value: E,
     tag: K,
@@ -110,7 +145,7 @@ export interface TaggedBy<Key extends PropertyKey> {
     ([WithoutTag<{ readonly [P in Key]: K }, K, Key>] extends [never]
       ? unknown
       : { readonly '(one of several tags)': never })
-  /** Like `matchTag`, reading `key` instead of `type`. */
+  /** Like {@linkcode matchTag}, reading `key` instead of `type`. */
   readonly matchTag: {
     /** Handlers written in the call: one per tag, and none for a tag the error cannot have. */
     <E extends { readonly [P in Key]: PropertyKey }, H extends TagHandlers<E, unknown, Key>>(
@@ -127,13 +162,14 @@ export interface TaggedBy<Key extends PropertyKey> {
   }
   /** Function form of the `catchTag` method, reading `key` instead of `type`. */
   readonly catchTag: {
+    /** Recovers from one variant of a tagged error and removes it from the error type. */
     <T, E, K extends TagOf<E, Key>, U, F = never>(
       r: Result<T, E>,
       tag: K,
       f: (error: ByTag<E, K, Key>) => Result<U, F>,
     ): Result<T | U, WithoutTag<E, K, Key> | F>
     /**
-     * The same on a union of Results.
+     * Recovers from one variant of a tagged error on a union of Results.
      * @since 1.10
      */
     <R extends AnyResult, K extends TagOf<ErrOf<R>, Key>, U, F = never>(
@@ -146,7 +182,12 @@ export interface TaggedBy<Key extends PropertyKey> {
 
 /**
  * Tag helpers for unions discriminated by another field than `type`, e.g. `_tag` or `kind`.
- * @example const { isTagged, matchTag, catchTag } = taggedBy('_tag')
+ * @example
+ * ```ts
+ * const { isTagged, matchTag, catchTag } = taggedBy('_tag')
+ * const guest = catchTag(r, 'NotFound', () => ok('guest'))
+ * ```
+ * @see {@link https://result-ts.dev/guide/tagged-errors#taggedby | Another discriminant}
  * @since 1.2
  */
 export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
@@ -162,14 +203,30 @@ export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
 // ---------- interop with throwing code ----------
 
 /**
- * Runs `f` and turns a throw into an Err. Also available as `Result.try`.
- * A thrown value that is not an Error is wrapped in one, with the original as `cause`.
+ * Runs `f`: an Ok with what it returns, or an Err with what it throws. Also available as `Result.try`. A thrown value
+ * that is not an Error is wrapped in one, with the original as `cause`.
+ *
+ * Not for a function that returns a promise: its rejection is not caught. Use {@linkcode Result.fromAsync}.
+ * @example
+ * ```ts
+ * const url = tryCatch(() => new URL(text)) // Result<URL, Error>
+ * ```
+ * @see {@linkcode wrap} for a function you call more than once
+ * @see {@link https://result-ts.dev/guide/interop | Wrapping throwing code}
  * @since 1.2 (`Result.try` since 1.0)
  */
 export function tryCatch<T>(f: () => T): Result<T>
 /**
- * Runs `f` and turns a throw into an Err holding what `onThrow` returns.
- * @example const json = tryCatch((): unknown => JSON.parse(text), () => ({ type: 'InvalidJson' }))
+ * Runs `f`: an Ok with what it returns, or an Err with what `onThrow` makes of the thrown value. `onThrow` receives
+ * bugs too: rethrow what you do not expect.
+ * @example
+ * ```ts
+ * const json = tryCatch(
+ *   (): unknown => JSON.parse(text),
+ *   () => ({ type: 'InvalidJson' }),
+ * )
+ * ```
+ * @see {@link https://result-ts.dev/guide/interop#mapping-only-what-you-expect | Mapping only what you expect}
  * @since 1.2 (`Result.try` since 1.0)
  */
 export function tryCatch<T, const E>(f: () => T, onThrow: (thrown: unknown) => E): Result<T, E>
@@ -182,17 +239,42 @@ export function tryCatch<T, E>(f: () => T, onThrow?: (thrown: unknown) => E): Re
 }
 
 /**
- * Lift a throwing function into one returning Result, keeping its parameter list and `this`.
- * A function that declares its `this` still needs it: calling the wrapped one without does not compile.
- * A generic function stays generic. An overloaded one keeps only its last signature; wrap a typed arrow if that matters.
- * @example const parseJson = Result.wrap((text: string): unknown => JSON.parse(text));
+ * Turns a function that throws into one that returns a Result, with the same parameters and `this`.
+ *
+ * In a class, assign it to a field. As a decorator it hides the Err: `@wrap` cannot change the type of a method, and
+ * still compiles on one that returns `void` or `unknown`.
+ *
+ * A generic function stays generic. An overloaded one keeps only its last signature: wrap an arrow function to choose
+ * another.
+ * @example
+ * ```ts
+ * const parseJson = wrap((text: string): unknown => JSON.parse(text))
+ * parseJson('{') // Err(SyntaxError)
+ * ```
+ * @example
+ * ```ts
+ * class Store {
+ *   readonly save = wrap((text: string): void => this.write(text))
+ * }
+ * ```
+ * @see {@linkcode tryCatch} for a single call
+ * @see {@linkcode Result.wrapAsync} for a function that returns a promise
+ * @see {@link https://result-ts.dev/guide/interop#wrap-method | Methods of a class}
  * @since 1.2 (`Result.wrap` since 1.0)
  */
 export function wrap<A extends readonly unknown[], T, This = unknown>(
   f: (this: This, ...args: A) => T,
 ): (this: This, ...args: A) => Result<T>
 /**
- * Like `wrap(f)`, with `onThrow` mapping the thrown value to the error.
+ * Turns a function that throws into one that returns a Result, whose error is what `onThrow` makes of the thrown value.
+ * `onThrow` receives bugs too: rethrow what you do not expect.
+ * @example
+ * ```ts
+ * const parseJson = wrap(
+ *   (text: string): unknown => JSON.parse(text),
+ *   () => ({ type: 'InvalidJson' }),
+ * )
+ * ```
  * @since 1.2 (`Result.wrap` since 1.0)
  */
 export function wrap<A extends readonly unknown[], T, const E, This = unknown>(
@@ -212,8 +294,13 @@ export function wrap<A extends readonly unknown[], T, E, This = unknown>(
 // ---------- collections ----------
 
 /**
- * First Err wins; otherwise Ok of all values, in the input's shape:
- * tuple → tuple, iterable → array, record → record.
+ * Collects the values of a tuple or an array of Results, or returns the first Err. A tuple keeps the type of each
+ * position.
+ * @example
+ * ```ts
+ * const user = all([parseId(raw.id), parseName(raw.name)]) // Ok([id, name]), or the first Err
+ * ```
+ * @see {@link https://result-ts.dev/guide/collections | Collections}, also for how to collect every error
  * @since 1.2 (`Result.all` since 1.0)
  */
 // Not `AnyResult[]`: as the context of an inline `ok(1)` or `err(e)`, it infers their other type as `unknown`.
@@ -221,27 +308,31 @@ export function all<const R extends readonly { isOk(): boolean; readonly ok: boo
   results: R,
 ): Result<{ -readonly [K in keyof R]: OkOf<R[K]> }, ErrOf<R[number]>>
 /**
- * Any iterable of Results → a Result of an array. Stops at the first Err.
- * A Result is iterable itself; `isOk?: never` rejects `all(r)`, a mistake for `all([r])`.
+ * Collects the values of any iterable of Results in an array, or returns the first Err and reads no further. A Result
+ * is iterable itself: `all(r)` does not compile, as it is a mistake for `all([r])`.
  * @since 1.2 (`Result.all` since 1.0)
  */
 export function all<T, E>(results: Iterable<Result<T, E>> & { readonly isOk?: never }): Result<T[], E>
 /**
- * An iterable of a union of Results → a Result of an array.
+ * Collects the values of an iterable whose items are a union of Results, or returns the first Err and reads no further.
  * @since 1.10
  */
 export function all<R extends AnyResult>(results: Iterable<R> & { readonly isOk?: never }): Result<OkOf<R>[], ErrOf<R>>
 /**
- * A record of Results → a Result of a record with the same keys. Only its own enumerable string keys count, as for
- * `Object.entries`. An optional key may be missing or undefined.
- * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
+ * Collects the values of a record of Results under the same keys, or returns the first Err. Only its own enumerable
+ * string keys count, as for `Object.entries`.
+ * @example
+ * ```ts
+ * const user = all({ id: parseId(raw.id), name: parseName(raw.name) }) // Ok({ id, name }), or the first Err
+ * ```
  * @since 1.2 (`Result.all` since 1.0)
  */
 export function all<R extends Readonly<Record<string, AnyResult>>>(
   results: R,
 ): Result<{ -readonly [K in keyof R as K extends symbol ? never : K]: OkOf<R[K]> }, ErrOf<R[keyof R]>>
 /**
- * The same for a record whose type is an interface or has optional keys.
+ * Collects the values of a record whose type is an interface or has optional keys. An optional key may be missing or
+ * undefined.
  * @since 1.10
  */
 // Not the only signature for records: in a generic function `R` is not known yet, so its check for functions fails.
@@ -274,8 +365,20 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
 // ---------- generators (do-notation) ----------
 
 /**
- * Like `gen(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
- * @example return gen(this, function* () { return ok(yield* this.load(id)) })
+ * Do-notation with `self` as the `this` of the body, because a generator cannot be an arrow function. The rest is as in
+ * `gen(body)`.
+ * @example
+ * ```ts
+ * class Teams {
+ *   rename(id: string, name: string): Result<Team, NotFound> {
+ *     return gen(this, function* () {
+ *       const team = yield* this.find(id)
+ *       return ok({ ...team, name })
+ *     })
+ *   }
+ * }
+ * ```
+ * @see {@link https://result-ts.dev/guide/generators#this | `this` in a class method}
  * @since 1.9
  */
 export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
@@ -283,21 +386,24 @@ export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
   body: (this: This) => Generator<Y, R>,
 ): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
 /**
- * Do-notation for Results. Inside the generator, `const x = yield* result` unwraps an Ok,
- * or stops the generator and makes `gen` return that Err.
+ * Do-notation for Results: in the body, `yield* result` is the value of an Ok, and an Err ends the body and is what
+ * `gen` returns.
  *
- * On early exit the generator is closed with `return()`, so `finally` blocks run and every
- * `using` declaration in it is disposed (in reverse order) before `gen` returns.
- * Exceptions thrown by the body are not caught: they are defects, not Errs.
- * Do not `yield*` an Err inside `finally`: a cleanup cannot stop halfway, so `gen` throws there.
- * If a `finally` block around it does the same, the generator stops there: `using` resources outside stay open.
- * After a `return` or a throw in the body it cannot tell, and that Err replaces the outcome.
+ * - When an Err ends the body, `finally` blocks run and `using` declarations are disposed before `gen` returns.
+ * - Exceptions of the body are not caught: they are defects, not Errs. Use {@linkcode tryCatch} for code that throws.
+ * - Do not `yield*` an Err inside `finally`. If an Err is already ending the body, `gen` throws there, and a `using`
+ *   outside may stay open; after a `return` or a throw, that Err replaces the outcome.
  * @example
+ * ```ts
  * const total = gen(function* () {
  *   const price = yield* parsePrice(input)
  *   const quantity = yield* parseQuantity(input)
  *   return ok(price * quantity)
  * })
+ * ```
+ * @see {@linkcode Result.genAsync} for async steps
+ * @see {@link https://result-ts.dev/guide/generators | Generators}
+ * @see {@link https://result-ts.dev/guide/resources | Resource cleanup} with `using`
  * @since 1.2 (`Result.gen` since 1.0)
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(

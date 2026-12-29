@@ -1,6 +1,15 @@
 /**
- * The `/messages` entry: the English texts of the errors this library throws, and `defineMessages` to write your own.
- * Nothing loads it by default: errors show their key until `setMessages` gets the texts, all of this module or yours.
+ * The `/messages` entry: the English texts of the errors this library throws, and {@linkcode defineMessages} to write
+ * your own. Nothing loads it by default: errors show their key until `setMessages` gets the texts, all of this module
+ * or yours.
+ * @example
+ * ```ts
+ * import { setMessages } from '@nandordudas/result-ts'
+ * import * as english from '@nandordudas/result-ts/messages'
+ *
+ * setMessages(english)
+ * ```
+ * @see {@link https://result-ts.dev/guide/messages | Error messages}
  *
  * @module
  */
@@ -16,6 +25,7 @@ type Text<English> = string | (English extends string ? () => string : English)
 
 /**
  * A text for every key: the names of the English texts.
+ * @see {@link https://result-ts.dev/guide/messages#keys | Keys} for when each one is used
  * @since 1.4
  */
 export type Messages = { readonly [K in keyof typeof texts]: Text<(typeof texts)[K]> }
@@ -46,10 +56,19 @@ type Written<T> = {
 const isWritten = (text: unknown): boolean => typeof text === 'function' || (typeof text === 'string' && text !== '')
 
 /**
- * Checks that a set of texts is complete, e.g. a translation, and returns it for `setMessages`. A text that is missing or
- * empty is a compile error, and so is a misspelled key. At runtime a `TypeError` names all the texts that are missing or
- * empty, for what types do not see: JavaScript, JSON.
- * @example export default defineMessages({ unwrap: 'Unexpected failure', … }) // setMessages takes this default export
+ * Checks that a set of texts is complete, e.g. a translation, and returns it for `setMessages`. A text that is missing
+ * or empty is a compile error, and so is a misspelled key.
+ * @example
+ * ```ts
+ * export default defineMessages({
+ *   unwrap: 'Unexpected failure',
+ *   matchTag: tag => `Unhandled case ${tag}`,
+ *   // … and every other key
+ * })
+ * ```
+ * @throws {TypeError} naming all the texts that are missing or empty, for what types do not see: JavaScript, JSON
+ * @see {@linkcode Messages} for the keys
+ * @see {@link https://result-ts.dev/guide/messages#translate | Translate them}
  * @since 1.5
  */
 export function defineMessages<const T extends Messages>(messages: T & Written<T>): Messages {
