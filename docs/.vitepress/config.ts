@@ -170,6 +170,10 @@ function navigation() {
             { text: 'React', link: '/recipes/react' },
           ],
         },
+        {
+          text: 'Experimental',
+          items: [{ text: 'Decorators', link: '/recipes/decorators' }],
+        },
       ],
       '/reference/': [
         {
