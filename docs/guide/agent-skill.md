@@ -4,7 +4,7 @@ description: 'Install the result-ts agent skill, so Claude Code, Cursor, Codex a
 
 # AI agent skill
 
-result-ts ships an **agent skill**: instructions that teach coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot, …) to apply the library the way this documentation describes. It covers when to return `err` vs. throw, tagged error design, `Result.gen` and resource cleanup, boundaries, and a review checklist. On demand, it also loads an API sheet, a migration guide for throwing code, and the recipes.
+result-ts ships an **agent skill**: instructions that teach coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot, …) to apply the library the way this documentation describes. It covers when to return `err` vs. throw, tagged error design, `Result.gen` and resource cleanup, boundaries, and the traps that compile. On demand, it also loads an API sheet, a migration guide for throwing code, a review guide, fixes for compile errors, and the recipes.
 
 ## Install
 
@@ -28,12 +28,14 @@ The npm route keeps the skill in sync with the installed library version.
 
 ## What it contains
 
-| File                      | Loaded                                | Contents                                                                                         |
-| ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `SKILL.md`                | whenever the agent works with Results | expected failure vs. defect; writing and handling Results; boundaries; review checklist; gotchas |
-| `references/api.md`       | before using an unfamiliar method     | every export with its behavior                                                                   |
-| `references/migration.md` | when converting `try` / `catch` code  | edge-first migration steps, before → after, common mistakes                                      |
-| `references/recipes.md`   | for a matching task                   | HTTP, validation, transactions, Drizzle, Kysely, files, forms, workers, React, Vue, jQuery       |
+| File                            | Loaded                                | Contents                                                                                   |
+| ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `SKILL.md`                      | whenever the agent works with Results | expected failure vs. defect; hard rules; writing and handling Results; boundaries; traps   |
+| `references/api.md`             | before using an unfamiliar method     | every export with its behavior                                                             |
+| `references/migration.md`       | when converting `try` / `catch` code  | edge-first migration steps, before → after, common mistakes                                |
+| `references/review.md`          | when reviewing code with Results      | what compiles and still loses a failure, with fixes and a report format                    |
+| `references/troubleshooting.md` | for a compile error or a surprise     | fixes by error code and symptom                                                            |
+| `references/recipes.md`         | for a matching task                   | HTTP, validation, transactions, Drizzle, Kysely, files, forms, workers, React, Vue, jQuery |
 
 ## Using it
 

@@ -1,5 +1,5 @@
 // The API reference and the agent skill are written by hand, and the skill ships in the package.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
@@ -24,4 +24,10 @@ it(`${skill} lists every error key, as it is read offline`, () => {
   const [, list = ''] = /^The library's own errors show a key.*?: (.*?)\. /m.exec(read(skill)) ?? []
   const keys = list.split(', ').map(code => code.replaceAll('`', '').replace('result-ts:', ''))
   expect(keys.toSorted()).toStrictEqual(Object.keys(english).toSorted())
+})
+
+it('SKILL.md links to every reference file, and to no other', () => {
+  const links = read('skills/result-ts/SKILL.md').matchAll(/\]\(references\/([^)#]+)/g)
+  const files = readdirSync(new URL('../skills/result-ts/references', import.meta.url))
+  expect(new Set(Array.from(links, ([, file]) => file))).toStrictEqual(new Set(files))
 })
