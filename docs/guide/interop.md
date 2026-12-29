@@ -48,6 +48,18 @@ The wrapped function keeps its parameter list and forwards `this`, so it is a dr
 Only the last overload survives: `Result.wrapAsync(readFile)` returns `string | Buffer`, whatever you pass. Wrap an arrow to choose the signature: `(path: string) => readFile(path, 'utf8')`. The arrow around `JSON.parse` above does the same for its `any`, which becomes `unknown`. Generic functions stay generic.
 :::
 
+### Methods of a class {#wrap-method}
+
+Write a method that should return a Result as a field. It can use `this`, and callers see the Result in its type:
+
+<<< @/snippets/interop.ts#wrap-method{4}
+
+Each instance gets its own function, and a subclass cannot call it with `super.save()`.
+
+::: warning Not as a decorator
+TypeScript also accepts `@wrap` above a method, but the method keeps its old type. If that is `void` or `unknown`, callers never learn about the `Err`. The [decorators recipe](/recipes/decorators#throwing-method) shows it.
+:::
+
 ## Where to convert
 
 ```ts

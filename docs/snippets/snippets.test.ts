@@ -33,6 +33,11 @@ describe('docs snippets', () => {
     expect(planOfAda.unwrap()).toBe('pro')
   })
 
+  it('interop: a wrapped field reads `this` and returns the failure', async () => {
+    const { saved } = await import('./interop.ts')
+    expect(saved.unwrapErr()).toEqual({ type: 'DiskFull' })
+  })
+
   it('everyday: a port that is no number and settings of another shape are caught', async () => {
     const { isTheme, readSaved, toPort } = await import('./everyday.ts')
     expect(toPort('abc').unwrapErr()).toEqual({ type: 'InvalidEnv', name: 'PORT', raw: 'abc' })

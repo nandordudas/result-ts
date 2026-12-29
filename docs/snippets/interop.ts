@@ -30,6 +30,23 @@ const readFile = Result.wrapAsync(async (path: string) => {
 const file = await readFile('a.txt') // Result<string, Error>
 // #endregion wrap
 
+// #region wrap-method
+class DiskFull extends Error {}
+class Store {
+  readonly free = 3
+  readonly save = Result.wrap(
+    (text: string): void => {
+      if (text.length > this.free) throw new DiskFull()
+    },
+    cause => {
+      if (cause instanceof DiskFull) return { type: 'DiskFull' }
+      throw cause // a bug stays an exception
+    },
+  )
+}
+const saved = new Store().save('too long') // Result<void, { type: 'DiskFull' }>
+// #endregion wrap-method
+
 // #region async-pitfall
 const wrong = Result.try(async () => 42) // Result<Promise<number>, Error>: a rejection would escape
 const right = await Result.fromAsync(async () => 42) // Result<number, Error>
@@ -57,4 +74,4 @@ const reply = await Result.fromAsync(
 ) // Err({ type: 'NotFound' })
 // #endregion rethrow
 
-export { body, config, file, reply, right, typed, wrong }
+export { body, config, file, reply, right, saved, typed, wrong }
