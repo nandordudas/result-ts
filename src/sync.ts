@@ -12,16 +12,28 @@ import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagHandlers, Ta
  * Assertion: throws `UnwrapError` (error as `cause`) unless `r` is Ok; afterwards `r` is narrowed.
  * @since 1.0
  */
-export function assertOk<T, E>(r: Result<T, E>, message?: string): asserts r is Ok<T, E> {
-  if (r.isErr()) throw new UnwrapError(message ?? textFor('assertOk'), { cause: r.error })
+export function assertOk<T, E>(r: Result<T, E>, message?: string): asserts r is Ok<T, E>
+/**
+ * The same for a union of Results: narrows it to its Oks.
+ * @since 1.10
+ */
+export function assertOk<R extends AnyResult>(r: R, message?: string): asserts r is Extract<R, { readonly ok: true }>
+export function assertOk(r: AnyResult, message?: string): void {
+  if (!r.ok) throw new UnwrapError(message ?? textFor('assertOk'), { cause: r.error })
 }
 
 /**
  * Assertion: throws `UnwrapError` (value as `cause`) unless `r` is Err; afterwards `r` is narrowed.
  * @since 1.0
  */
-export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is Err<T, E> {
-  if (r.isOk()) throw new UnwrapError(message ?? textFor('assertErr'), { cause: r.value })
+export function assertErr<T, E>(r: Result<T, E>, message?: string): asserts r is Err<T, E>
+/**
+ * The same for a union of Results: narrows it to its Errs.
+ * @since 1.10
+ */
+export function assertErr<R extends AnyResult>(r: R, message?: string): asserts r is Extract<R, { readonly ok: false }>
+export function assertErr(r: AnyResult, message?: string): void {
+  if (r.ok) throw new UnwrapError(message ?? textFor('assertErr'), { cause: r.value })
 }
 
 /** The key required besides `ok`; 'ok' itself for a lone `{ ok }`, as JSON.stringify drops an undefined payload. */
@@ -46,7 +58,15 @@ export function isResultJSON(value: unknown): value is ResultJSON<unknown, unkno
  * the payload types are the caller's claim: validate `value` / `error` yourself if untrusted.
  * @since 1.2 (`Result.fromJSON` since 1.0)
  */
-export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E> {
+export function fromJSON<T, E>(json: ResultJSON<T, E>): Result<T, E>
+/**
+ * The same for a union of plain forms, as `toJSON` returns on a union of Results.
+ * @since 1.10
+ */
+export function fromJSON<J extends ResultJSON<unknown, unknown>>(
+  json: J,
+): Result<Extract<J, { readonly ok: true }>['value'], Extract<J, { readonly ok: false }>['error']>
+export function fromJSON(json: ResultJSON<unknown, unknown>): AnyResult {
   if (!isResultJSON(json)) throw new TypeError(textFor('fromJSON'), { cause: json })
   return json.ok ? new Ok(json.value) : new Err(json.error)
 }
@@ -100,11 +120,22 @@ export interface TaggedBy<Key extends PropertyKey> {
     <E extends { readonly [P in Key]: PropertyKey }, R>(error: E, handlers: TagHandlers<E, R, Key>): R
   }
   /** Function form of the `catchTag` method, reading `key` instead of `type`. */
-  readonly catchTag: <T, E, K extends TagOf<E, Key>, U, F = never>(
-    r: Result<T, E>,
-    tag: K,
-    f: (error: ByTag<E, K, Key>) => Result<U, F>,
-  ) => Result<T | U, WithoutTag<E, K, Key> | F>
+  readonly catchTag: {
+    <T, E, K extends TagOf<E, Key>, U, F = never>(
+      r: Result<T, E>,
+      tag: K,
+      f: (error: ByTag<E, K, Key>) => Result<U, F>,
+    ): Result<T | U, WithoutTag<E, K, Key> | F>
+    /**
+     * The same on a union of Results.
+     * @since 1.10
+     */
+    <R extends AnyResult, K extends TagOf<ErrOf<R>, Key>, U, F = never>(
+      r: R,
+      tag: K,
+      f: (error: ByTag<ErrOf<R>, K, Key>) => Result<U, F>,
+    ): Result<OkOf<R> | U, WithoutTag<ErrOf<R>, K, Key> | F>
+  }
 }
 
 /**
@@ -117,7 +148,8 @@ export function taggedBy<Key extends PropertyKey>(key: Key): TaggedBy<Key> {
   return {
     isTagged: ((value, tag) => hasTag(key, value, tag)) as TaggedBy<Key>['isTagged'],
     matchTag: (error: { readonly [P in Key]: PropertyKey }, handlers: object) => dispatch(error, error[key], handlers),
-    catchTag: (r, tag, f) => (!r.ok && hasTag(key, r.error, tag) ? f(r.error as never) : (r as never)),
+    catchTag: (r: AnyResult, tag: unknown, f: (error: never) => AnyResult): any =>
+      !r.ok && hasTag(key, r.error, tag) ? f(r.error as never) : r,
   }
 }
 
@@ -189,7 +221,13 @@ export function all<const R extends readonly { isOk(): boolean; readonly ok: boo
  */
 export function all<T, E>(results: Iterable<Result<T, E>> & { readonly isOk?: never }): Result<T[], E>
 /**
- * A record of Results → a Result of a record with the same keys. Symbol keys are ignored, as by `Object.entries`.
+ * An iterable of a union of Results → a Result of an array.
+ * @since 1.10
+ */
+export function all<R extends AnyResult>(results: Iterable<R> & { readonly isOk?: never }): Result<OkOf<R>[], ErrOf<R>>
+/**
+ * A record of Results → a Result of a record with the same keys. Only its own enumerable string keys count, as for
+ * `Object.entries`. An optional key may be missing or undefined.
  * @example const user = all({ id: parseId(raw.id), name: parseName(raw.name) })
  * @since 1.2 (`Result.all` since 1.0)
  */

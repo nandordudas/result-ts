@@ -5,7 +5,7 @@
  * @module
  */
 import type { Messages } from './messages.ts'
-import type { AnyResult, ByTag, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
+import type { AnyResult, ByTag, ErrOf, OkOf, Result, ResultJSON, TagOf, WithoutTag } from './types.ts'
 
 // ---------- error messages ----------
 
@@ -112,6 +112,16 @@ interface ResultApi<T, E> extends Iterable<Err<never, E>, T> {
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
   ): Result<T | U, WithoutTag<E, K> | F>
+  /**
+   * The same on a union of Results, such as the inferred return type of a function with several `return err(…)`.
+   * It reads the types from `this`: a union has only the signatures that are identical in all its members.
+   * @since 1.10
+   */
+  catchTag<S extends AnyResult, K extends TagOf<ErrOf<S>>, U, F = never>(
+    this: S,
+    tag: K,
+    f: (error: ByTag<ErrOf<S>, K>) => Result<U, F>,
+  ): Result<OkOf<S> | U, WithoutTag<ErrOf<S>, K> | F>
   /** Runs a side effect on the value and returns the same instance. */
   inspect(f: (value: T) => void): this
   /** Runs a side effect on the error and returns the same instance. */
@@ -179,8 +189,14 @@ export class Ok<T, E = never> implements ResultApi<T, E> {
   catchTag<K extends TagOf<E>, U, F = never>(
     _tag: K,
     _f: (error: ByTag<E, K>) => Result<U, F>,
-  ): Result<T | U, WithoutTag<E, K> | F> {
-    return this as unknown as Ok<T, F>
+  ): Result<T | U, WithoutTag<E, K> | F>
+  catchTag<S extends AnyResult, K extends TagOf<ErrOf<S>>, U, F = never>(
+    this: S,
+    _tag: K,
+    _f: (error: ByTag<ErrOf<S>, K>) => Result<U, F>,
+  ): Result<OkOf<S> | U, WithoutTag<ErrOf<S>, K> | F>
+  catchTag(): AnyResult {
+    return this
   }
 
   inspect(f: (value: T) => void): this {
@@ -271,8 +287,14 @@ export class Err<T, E> implements ResultApi<T, E> {
   catchTag<K extends TagOf<E>, U, F = never>(
     tag: K,
     f: (error: ByTag<E, K>) => Result<U, F>,
-  ): Result<T | U, WithoutTag<E, K> | F> {
-    return isTagged(this.error, tag) ? f(this.error) : (this as unknown as Err<T, WithoutTag<E, K>>)
+  ): Result<T | U, WithoutTag<E, K> | F>
+  catchTag<S extends AnyResult, K extends TagOf<ErrOf<S>>, U, F = never>(
+    this: S,
+    tag: K,
+    f: (error: ByTag<ErrOf<S>, K>) => Result<U, F>,
+  ): Result<OkOf<S> | U, WithoutTag<ErrOf<S>, K> | F>
+  catchTag(tag: unknown, f: (error: never) => AnyResult): AnyResult {
+    return hasTag('type', this.error, tag) ? f(this.error as never) : this
   }
 
   inspect(_f: (value: T) => void): this {

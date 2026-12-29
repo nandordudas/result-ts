@@ -231,6 +231,13 @@ expectType<Equal<typeof caughtInto, Result<number | string, NotFound | 'empty'>>
 declare const eitherTag: 'NotFound' | 'Conflict'
 const caughtEither = failed.catchTag(eitherTag, () => str)
 expectType<Equal<typeof caughtEither, Result<number | string, DomainError | 'empty'>>>(true)
+// a union of Results, such as the inferred return type of a function with several `return err(…)`
+declare const eitherFailed: Result<number, never> | Result<never, NotFound> | Result<never, Conflict>
+const caughtOfUnion = eitherFailed.catchTag('NotFound', e => ok(e.id))
+expectType<Equal<OkOf<typeof caughtOfUnion>, number | string>>(true)
+expectType<Equal<ErrOf<typeof caughtOfUnion>, Conflict>>(true)
+const caughtExplicitly = failed.catchTag<'NotFound', boolean>('NotFound', () => ok(true))
+expectType<Equal<typeof caughtExplicitly, Result<number | boolean, Conflict>>>(true)
 // @ts-expect-error: unknown tag
 failed.catchTag('Nope', () => ok(0))
 // @ts-expect-error: an untagged error has no tag to catch
@@ -283,6 +290,9 @@ expectType<
 >(true)
 const json = num.toJSON()
 expectType<Equal<typeof json, ResultJSON<number, 'nan'>>>(true)
+const revivedUnion = fromJSON((num as typeof num | typeof str).toJSON())
+expectType<Equal<OkOf<typeof revivedUnion>, number | string>>(true)
+expectType<Equal<ErrOf<typeof revivedUnion>, 'nan' | 'empty'>>(true)
 const revived = fromJSON(json)
 expectType<Equal<typeof revived, Result<number, 'nan'>>>(true)
 // @ts-expect-error: unchecked input must pass isResultJSON first
@@ -304,6 +314,15 @@ expectType<Equal<typeof toBeOk, Ok<number, 'nan'>>>(true)
 declare const toBeErr: Result<number, 'nan'>
 assertErr(toBeErr)
 expectType<Equal<typeof toBeErr, Err<number, 'nan'>>>(true)
+// a union of Results narrows to its Oks or Errs
+declare const eitherOk: typeof num | typeof str
+assertOk(eitherOk)
+expectType<Equal<typeof eitherOk.value, number | string>>(true)
+declare const eitherErr: typeof num | typeof str
+assertErr(eitherErr)
+expectType<Equal<typeof eitherErr.error, 'nan' | 'empty'>>(true)
+declare const explicit: Result<number, 'nan'>
+assertOk<number, 'nan'>(explicit)
 declare const notOk: ResultJSON<number, 'nan'>
 // @ts-expect-error: a plain object is not a Result
 assertOk(notOk)
@@ -789,6 +808,9 @@ expectType<Equal<typeof kindFromTable, number>>(true)
 byKind.matchTag(domain, {})
 
 declare const kindFailed: Result<string, KindError>
+const kindCaughtOfUnion = byKind.catchTag(kindFailed as typeof kindFailed | typeof num, 'Offline', () => ok(true))
+expectType<Equal<OkOf<typeof kindCaughtOfUnion>, string | number | boolean>>(true)
+expectType<Equal<ErrOf<typeof kindCaughtOfUnion>, { kind: 'Timeout'; ms: number } | 'nan'>>(true)
 const kindCaught = byKind.catchTag(kindFailed, 'Offline', () => ok(0))
 expectType<Equal<typeof kindCaught, Result<string | number, { kind: 'Timeout'; ms: number }>>>(true)
 const kindCaughtInto = byKind.catchTag(kindFailed, 'Timeout', e => ok(e))

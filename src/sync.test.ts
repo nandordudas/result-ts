@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
 
 import { raise, thrownBy } from '../test/throwing.ts'
-import type { Err, Result } from './result.ts'
+import type { AnyResult, Err, Result } from './result.ts'
 import {
   all,
   assertErr,
@@ -23,9 +23,10 @@ import {
   wrap,
 } from './result.ts'
 
+type Check = (r: AnyResult, message?: string) => void
 describe.each([
-  { name: 'assertOk', check: assertOk, pass: ok(1), fail: (payload: object) => err(payload) },
-  { name: 'assertErr', check: assertErr, pass: err('e'), fail: (payload: object) => ok(payload) },
+  { name: 'assertOk', check: assertOk as Check, pass: ok(1), fail: (payload: object) => err(payload) },
+  { name: 'assertErr', check: assertErr as Check, pass: err('e'), fail: (payload: object) => ok(payload) },
 ])('$name', ({ name, check, pass, fail }) => {
   it('passes silently on the expected case', () => {
     expect(check(pass)).toBeUndefined()
