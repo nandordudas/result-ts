@@ -40,4 +40,6 @@ The full, tested version is the [Database transaction recipe](/recipes/transacti
 
 ::: info Runtime support
 The library itself does not use `using` (it runs on Node 22 and ES2022 browsers). Your code needs Node ≥ 24, or a TypeScript / bundler target that down-levels `using`.
+
+Down-leveling covers the syntax only. `DisposableStack` and `AsyncDisposableStack` are globals of the runtime: on Node 22 and in browsers without them, add a polyfill, and in browsers without `Symbol.dispose` load it before any class that uses the symbol.
 :::

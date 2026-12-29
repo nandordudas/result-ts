@@ -58,6 +58,21 @@ function nameOf(id: string): Result<string, NotFound> {
 
 [`map` and `andThen`](./transforming) and [`Result.gen`](./generators) do this for you.
 
+## TS2345, TS2322: a callback of `andThen` or `orElse` returns two different errors {#two-errors}
+
+TypeScript takes the error type of a synchronous `andThen` or `orElse` from the first branch and rejects the others. Name the type the callback returns:
+
+```ts
+type Invalid = { type: 'Negative' } | { type: 'Zero' }
+
+r.andThen(n => (n > 0 ? ok(n) : err({ type: n < 0 ? 'Negative' : 'Zero' }))) // ✓ one err
+r.andThen(n => (n > 0 ? ok(n) : n < 0 ? err({ type: 'Negative' }) : err({ type: 'Zero' }))) // [!code error]
+
+r.andThen((n): Result<number, Invalid> => (n > 0 ? ok(n) : n < 0 ? err({ type: 'Negative' }) : err({ type: 'Zero' }))) // ✓
+```
+
+[`Result.gen`](./generators) and the methods of [`ResultPromise`](./async) collect the errors of all branches without it.
+
 ## TS2769: No overload matches this call, at `matchTag` {#ts2769}
 
 The last lines of the message name the handler:

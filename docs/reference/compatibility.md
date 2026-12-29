@@ -12,13 +12,13 @@ description: 'Supported runtimes, browsers and TypeScript versions, the package 
 | Browsers   | any ES2022 browser (Chrome 94, Firefox 93, Safari 16.4)                                              |
 | Deno / Bun | ESM import works (not covered by CI)                                                                 |
 
-`Error.isError` (ES2026) is used when present to recognize errors from other realms, otherwise `instanceof Error`.
+Errors are recognized with `instanceof Error` and, where the runtime has it, `Error.isError` (ES2026), which also knows errors from other realms.
 
 ## TypeScript
 
 - TypeScript ≥ 5.8 with `strict` (CI compiles the published types with 5.8 and 7.0). Before 6.0, a bare string returned by an error mapper [needs `as const`](./types#inference-tips).
 - `"moduleResolution": "nodenext"` or `"bundler"`; checked with `@arethetypeswrong/cli`.
-- Your own `using` / `await using` code needs `"lib": ["esnext"]` (or `esnext.disposable`) and Node ≥ 24 or a down-leveling build.
+- Your own `using` / `await using` code needs `"lib": ["esnext"]` (or `esnext.disposable`) and Node ≥ 24 or a down-leveling build. `DisposableStack` and `AsyncDisposableStack` then still [need a polyfill](/guide/resources).
 
 ## Package
 

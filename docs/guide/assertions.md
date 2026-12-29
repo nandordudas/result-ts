@@ -25,6 +25,10 @@ expect(findUser('u2')).toEqual(err({ type: 'NotFound', id: 'u2' }))
 // on a mismatch: expected { ok: true, value: … } to deeply equal { ok: false, error: … }
 ```
 
+::: warning Jest 28, Chai 4.3.5 or newer
+Jest 27 and older compare only what a result yields when iterated, so any two `Ok`s, or any two `Err`s, count as equal and the test passes for the wrong value. Compare `r.toJSON()` there. Chai before 4.3.5 finds the difference but fails with a `TypeError` instead of printing it.
+:::
+
 ## Guards
 
 <<< @/snippets/assertions.ts#guards

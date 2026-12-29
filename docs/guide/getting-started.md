@@ -70,7 +70,7 @@ Import it from a CDN:
 
 ```html
 <script type="module">
-  import { ok } from 'https://cdn.jsdelivr.net/npm/@nandordudas/result-ts/+esm'
+  import { ok } from 'https://cdn.jsdelivr.net/npm/@nandordudas/result-ts@1/+esm'
   console.log(
     ok(42)
       .map(n => n + 1)
