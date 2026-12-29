@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <path d="M200 160H1000" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M200 160V340" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M470 160V340" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M740 160V340" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="115" y="130" width="170" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="200" y="168" font-size="24" fill="#bae6fd" text-anchor="middle">read</text>
+    <rect x="385" y="130" width="170" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="470" y="168" font-size="24" fill="#bae6fd" text-anchor="middle">parse</text>
+    <rect x="645" y="130" width="190" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="740" y="168" font-size="24" fill="#bae6fd" text-anchor="middle">validate</text>
+    <rect x="910" y="130" width="220" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="1020" y="168" font-size="24" fill="#a7f3d0" text-anchor="middle">Ok(config)</text>
+    <rect x="135" y="310" width="130" height="60" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="200" y="348" font-size="24" fill="#fecdd3" text-anchor="middle">Io</text>
+    <rect x="385" y="310" width="170" height="60" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="470" y="348" font-size="24" fill="#fecdd3" text-anchor="middle">Syntax</text>
+    <rect x="640" y="310" width="200" height="60" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="740" y="348" font-size="24" fill="#fecdd3" text-anchor="middle">ports[1]</text>
+  </g>
+</svg>
