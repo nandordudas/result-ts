@@ -217,7 +217,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
    * Like `unwrap`, with your own message: state why an `Err` is impossible here.
    * @since 1.8
    */
-  async expect(message: string): Promise<T> {
+  expect(message: string): Promise<T> {
     return this.then(r => r.expect(message))
   }
 

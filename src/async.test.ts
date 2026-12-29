@@ -562,6 +562,17 @@ describe('ResultPromise chains', () => {
 })
 
 describe('ResultPromise unwrap, expect, unwrapOr and unwrapOrElse', () => {
+  it('settles in the order of the calls, whichever method unwraps', async () => {
+    const order: string[] = []
+    const log = (name: string) => () => order.push(name)
+    await Promise.all([
+      source(success).expect('seeded').then(log('expect')),
+      source(success).unwrap().then(log('unwrap')),
+      source(success).unwrapOr(0).then(log('unwrapOr')),
+    ])
+    expect(order).toStrictEqual(['expect', 'unwrap', 'unwrapOr'])
+  })
+
   const unwraps = [
     { method: 'unwrap', apply: (p: Source) => p.unwrap(), message: 'result-ts:unwrap' },
     { method: 'expect', apply: (p: Source) => p.expect('seeded at startup'), message: 'seeded at startup' },
