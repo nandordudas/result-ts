@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <text x="80" y="130" font-size="26" fill="#d4d4d8" text-anchor="start">Ada</text>
+    <text x="80" y="250" font-size="26" fill="#bae6fd" text-anchor="start">Grace</text>
+    <path d="M190 122H400" stroke="#71717a" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M400 122H860" stroke="#71717a" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="4 16"/>
+    <rect x="346" y="100" width="109" height="44" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="400" y="129" font-size="20" fill="#fecdd3" text-anchor="middle">abort</text>
+    <path d="M330 242H640" stroke="#0ea5e9" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M640 242V350H850M836 339L850 350L836 361" stroke="#10b981" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="865" y="305" width="250" height="90" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="990" y="360" font-size="30" fill="#a7f3d0" text-anchor="middle">Grace</text>
+    <text x="80" y="400" font-size="20" fill="#98989f" text-anchor="start">time</text>
+    <path d="M150 393H560M546 382L560 393L546 404" stroke="#52525b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
