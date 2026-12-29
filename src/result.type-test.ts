@@ -565,6 +565,36 @@ const { safeScale, safeScaleAsync } = service
 safeScale(2)
 // @ts-expect-error: called without its `this`
 void safeScaleAsync(2)
+// also with a mapper
+const needsThis = wrap(function (this: Service) {
+  return this.parse()
+}, zero)
+const needsThisAsync = wrapAsync(function (this: Service) {
+  return this.parse()
+}, zero)
+// @ts-expect-error: called without its `this`
+needsThis()
+// @ts-expect-error: called without its `this`
+void needsThisAsync()
+// the errors that a body with a `this` returns are inferred like the yielded ones
+const fromSelf = gen(service, function* () {
+  return (yield* num) > 0 ? num : err('negative')
+})
+expectType<Equal<typeof fromSelf, Result<number, 'nan' | 'negative'>>>(true)
+const fromSelfAsync = genAsync(service, async function* () {
+  return (yield* await fetchNum()) > 0 ? num : err('negative')
+})
+expectType<Equal<typeof fromSelfAsync, AsyncResult<number, 'timeout' | 'nan' | 'negative'>>>(true)
+// a wrapper of any function sees the form with the body alone
+declare const traced: <Args extends unknown[], R>(f: (...args: Args) => R) => (...args: Args) => R
+traced(gen)(function* () {
+  return ok(yield* num)
+})
+void traced(genAsync)(async function* () {
+  return ok(yield* await fetchNum())
+})
+expectType<Equal<Parameters<typeof gen>['length'], 1>>(true)
+expectType<Equal<Parameters<typeof genAsync>['length'], 1>>(true)
 // one that does not declare it can be called anywhere, as before
 const free = wrap((n: number) => n)
 expectType<Equal<typeof free, (n: number) => Result<number>>>(true)

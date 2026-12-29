@@ -274,6 +274,15 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
 // ---------- generators (do-notation) ----------
 
 /**
+ * Like `gen(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
+ * @example return gen(this, function* () { return ok(yield* this.load(id)) })
+ * @since 1.9
+ */
+export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
+  self: This,
+  body: (this: This) => Generator<Y, R>,
+): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+/**
  * Do-notation for Results. Inside the generator, `const x = yield* result` unwraps an Ok,
  * or stops the generator and makes `gen` return that Err.
  *
@@ -293,15 +302,6 @@ function allOf(results: Iterable<AnyResult>): AnyResult {
  */
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => Generator<Y, R>,
-): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
-/**
- * Like `gen(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
- * @example return gen(this, function* () { return ok(yield* this.load(id)) })
- * @since 1.9
- */
-export function gen<This, Y extends Err<never, unknown>, R extends AnyResult>(
-  self: This,
-  body: (this: This) => Generator<Y, R>,
 ): Result<OkOf<R>, ErrOf<Y> | ErrOf<R>>
 export function gen<Y extends Err<never, unknown>, R extends AnyResult>(
   self: unknown,

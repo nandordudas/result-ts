@@ -62,6 +62,15 @@ export function wrapAsync<A extends readonly unknown[], T, E, This = unknown>(
 // ---------- generators (do-notation) ----------
 
 /**
+ * Like `genAsync(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
+ * @example return genAsync(this, async function* () { return ok(yield* await this.load(id)) })
+ * @since 1.9
+ */
+export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResult>(
+  self: This,
+  body: (this: This) => AsyncGenerator<Y, R>,
+): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
+/**
  * Async do-notation: like `gen`, but the body is an async generator, so it can
  * `yield* await asyncResult` and use `await using` (Symbol.asyncDispose).
  * Async disposal finishes before the returned promise settles.
@@ -70,15 +79,6 @@ export function wrapAsync<A extends readonly unknown[], T, E, This = unknown>(
  */
 export function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   body: () => AsyncGenerator<Y, R>,
-): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
-/**
- * Like `genAsync(body)`, with `self` as the `this` of the body, as a generator cannot be an arrow function.
- * @example return genAsync(this, async function* () { return ok(yield* await this.load(id)) })
- * @since 1.9
- */
-export function genAsync<This, Y extends Err<never, unknown>, R extends AnyResult>(
-  self: This,
-  body: (this: This) => AsyncGenerator<Y, R>,
 ): AsyncResult<OkOf<R>, ErrOf<Y> | ErrOf<R>>
 export async function genAsync<Y extends Err<never, unknown>, R extends AnyResult>(
   self: unknown,
