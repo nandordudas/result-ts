@@ -87,7 +87,7 @@ async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
   }
 }
 
-/** Verifies registry signatures and provenance attestations of everything installed. */
+/** Verifies registry signature and provenance attestation of the only installed package. */
 function verifyProvenance(dir: string): void {
   const audit = run(dir, 'npm', ['audit', 'signatures'])
   if (!/verified attestation/.test(audit)) throw new Error(`no verified attestation:\n${audit}`)
@@ -110,7 +110,10 @@ async function check(pm: 'npm' | 'pnpm'): Promise<void> {
     writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig))
 
     const add = pm === 'npm' ? ['install', '--no-audit', '--no-fund'] : ['add']
-    await withRetry(pm, () => run(dir, pm, [...add, spec, 'typescript@^7']))
+    await withRetry(pm, () => run(dir, pm, [...add, spec]))
+    // Before TypeScript is there too: npm only counts attestations, it does not say whose they are.
+    if (pm === 'npm' && !tarball) verifyProvenance(dir)
+    run(dir, pm, [...add, 'typescript@^7'])
     const installed = JSON.parse(run(dir, 'node', ['-p', `JSON.stringify(require('${name}/package.json').version)`]))
     console.log(`  installed ${name}@${installed}`)
 
@@ -119,7 +122,6 @@ async function check(pm: 'npm' | 'pnpm'): Promise<void> {
     run(dir, pm, pm === 'npm' ? ['exec', '--', 'tsc', '-p', '.'] : ['exec', 'tsc', '-p', '.'])
     console.log('  types ok (strict, nodenext)')
 
-    if (pm === 'npm' && !tarball) verifyProvenance(dir)
     console.log(`✓ ${pm}`)
   } finally {
     rmSync(dir, { recursive: true, force: true })

@@ -32,9 +32,9 @@ ESLint itself is not used: typescript-eslint needs the TypeScript JS API, which 
 Every third-party action is pinned to a commit SHA (Dependabot keeps them current); workflows pass actionlint and zizmor.
 
 - `unit-test.yml`: lint, spell check, typecheck, build and package checks; actionlint and zizmor, in the versions of `mise.toml`; tests on Ubuntu and Windows with Node 24 and 26, for every push and pull request to `main`.
-- `verify.yml`: called by the two publishing workflows below. It checks the tag against `package.json`, runs `pnpm check`, packs the tarball and installs it on Node 22.
+- `verify.yml`: called by the two publishing workflows below. It checks the tag against `package.json` and `jsr.json`, runs `pnpm check`, packs the tarball in a separate job and installs it on Node 22.
 - `release.yml`: runs when a `v*` tag is pushed. After `verify.yml`, a separate job that installs no dependencies publishes the verified tarball to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, with provenance, no npm token stored in GitHub), then writes the GitHub release notes from conventional commits with [changelogithub](https://github.com/made-in-common/changelogithub).
-- `jsr.yml`: runs on the same `v*` tag and, after `verify.yml`, publishes the TypeScript source to JSR, once the repository variable `JSR_PUBLISH` is `true`.
+- `jsr.yml`: runs on the same `v*` tag and, after `verify.yml`, publishes the TypeScript source to JSR with the tool locked in `.github/jsr`, once the repository variable `JSR_PUBLISH` is `true`.
 - `install-test.yml`: after each release (or on demand), installs the published version with npm and pnpm on Ubuntu and Windows with Node 22, 24 and 26.
 
 Repository rulesets: `main` cannot be force-pushed or deleted; only admins can create, move or delete `v*` tags, so only they can trigger a publish.

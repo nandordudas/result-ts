@@ -11,3 +11,10 @@ updates:
         patterns: ['*']
     commit-message:
       prefix: ci
+  # The JSR command line tool that jsr.yml runs.
+  - package-ecosystem: npm
+    directory: /.github/jsr
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

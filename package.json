@@ -96,6 +96,7 @@
     "@vitest/coverage-v8": "catalog:test",
     "axe-core": "catalog:docs",
     "bumpp": "catalog:build",
+    "changelogithub": "catalog:build",
     "cspell": "catalog:lint",
     "drizzle-orm": "catalog:examples",
     "eslint-plugin-antfu": "catalog:lint",

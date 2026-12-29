@@ -32,6 +32,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
+      - name: Tarball is this package in the version of the tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          packed=$(tar -xzOf result-ts.tgz package/package.json | node -p 'const p = JSON.parse(fs.readFileSync(0, "utf8")); p.name + "@" + p.version')
+          test "$packed" = "@nandordudas/result-ts@${TAG#v}"
       - run: npm publish ./result-ts.tgz --access public
 
   notes:
@@ -51,7 +58,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: pnpm dlx changelogithub@15.0.5
+      # From the lockfile, not `pnpm dlx`: this job can write to the repository.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec changelogithub
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

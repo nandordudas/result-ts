@@ -13,7 +13,8 @@ permissions: {}
 
 jobs:
   verify:
-    if: vars.JSR_PUBLISH == 'true'
+    # A run started by hand must select a tag: a branch can hold unreleased code.
+    if: vars.JSR_PUBLISH == 'true' && github.ref_type == 'tag'
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml # zizmor: ignore[self-repository] -- only a release can test the new syntax
@@ -33,4 +34,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npx --yes jsr@0.16.1 publish
+      # From a lockfile, not `npx`: this job can publish.
+      - run: npm ci --ignore-scripts --prefix .github/jsr
+      - run: .github/jsr/node_modules/.bin/jsr publish

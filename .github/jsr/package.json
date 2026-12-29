@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Locks the JSR command line tool for .github/workflows/jsr.yml",
+  "dependencies": {
+    "jsr": "0.16.1"
+  }
+}

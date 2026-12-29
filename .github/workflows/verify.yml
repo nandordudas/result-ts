@@ -2,14 +2,17 @@ name: Verify
 
 # What must pass before a release goes out. Called by release.yml and jsr.yml, so neither
 # of them publishes an unchecked tag. Builds the exact tarball that release.yml publishes.
+#
+# The tarball is packed in a job of its own, after the checks: no test or lint dependency runs
+# where it is built, and none is still running when it is uploaded.
 on:
   workflow_call:
 
 permissions: {}
 
 jobs:
-  package:
-    name: Check and pack
+  check:
+    name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -25,14 +28,37 @@ jobs:
           # No dependency cache: caches are writable by other workflow runs, so a
           # poisoned cache could reach the published package.
           package-manager-cache: false
-      - name: Tag matches package.json version
+      - name: Tag matches the versions in package.json and jsr.json
         if: github.ref_type == 'tag'
         shell: bash
         env:
           TAG: ${{ github.ref_name }}
-        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$TAG"
+          test "v$(node -p "require('./jsr.json').version")" = "$TAG"
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+
+  package:
+    name: Pack
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          # No dependency cache: caches are writable by other workflow runs, so a
+          # poisoned cache could reach the published package.
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
       - run: pnpm pack --out result-ts.tgz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -5,6 +5,7 @@ catalogs:
     '@arethetypeswrong/cli': ^0.18.5
     '@rslib/core': ^1.1.1
     bumpp: ^12.3.0
+    changelogithub: ^15.0.5
     publint: ^0.3.25
     taze: ^21.3.0
     typescript: ^7.0.2
