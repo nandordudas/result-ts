@@ -43,6 +43,10 @@ const members = main
   .flatMap(node => [...node.members])
   .map(node => ({ name: node.name?.getText() ?? '', nodes: [node] }))
 
+/** Everything but the implementation behind a list of overloads, which nobody sees. */
+const isPublic = (node: ts.Node, _: number, nodes: readonly ts.Node[]) =>
+  nodes.length === 1 || !ts.isFunctionDeclaration(node) || !node.body
+
 /** One entry per tag on an export or a member. */
 const claims = (list: typeof all, tag: string) =>
   list.flatMap(({ name, nodes }) => nodes.flatMap(node => tagsOf(node, tag)).map(text => ({ name, text })))
@@ -54,16 +58,19 @@ const passages = api.replaceAll(/^(#.*)\r?\n\r?\n/gm, '$1 ').split('\n')
 /** Whether one passage names `name` in code and has `claim`, such as "since 1.6". */
 function isDocumented(name: string, claim: string): boolean {
   const code = new RegExp(`\`(?:class |Result\\.)?${name}\\b`)
-  return passages.some(passage => code.test(passage) && passage.toLowerCase().includes(claim))
+  const said = new RegExp(`${claim.replace('.', '\\.')}(?!\\d)`, 'i') // 1.1 is not 1.10
+  return passages.some(passage => code.test(passage) && said.test(passage))
 }
 
 /** The version a tag starts with: `1.2` of "1.2 (`Result.gen` since 1.0)". */
 const versionOf = (text: string) => /^\d+\.\d+(?= |$)/.exec(text)?.[0]
 
 describe('@since', () => {
-  it('is on every export', () => {
-    const tagged = new Set(claims(all, 'since').map(({ name, text }) => versionOf(text) && name))
-    expect(all.map(({ name }) => name).filter(name => !tagged.has(name))).toStrictEqual([])
+  it('is on every export, and on each of its overloads', () => {
+    const isTagged = (node: ts.Node) => tagsOf(node, 'since').some(versionOf)
+    const isComplete = ({ nodes }: { nodes: readonly ts.Node[] }) =>
+      nodes.some(isPublic) && nodes.filter(isPublic).every(isTagged)
+    expect(all.filter(entry => !isComplete(entry)).map(({ name }) => name)).toStrictEqual([])
   })
 
   it('agrees with docs/reference/api.md, where 1.0 is the default', () => {

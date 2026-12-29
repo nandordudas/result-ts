@@ -5,7 +5,7 @@ pnpm run --silent lint >/dev/null || {
   exit 1
 }
 git diff --cached --name-only --diff-filter=ACMR -z |
-  xargs -0 pnpm exec cspell --no-progress --no-summary --dot --no-must-find-files || {
-  echo 'pre-commit: correct the spelling, or add the word with `pnpm spell:add <word>`.' >&2
+  xargs -0 -r pnpm exec cspell --no-progress --no-summary --dot --no-must-find-files || {
+  echo 'pre-commit: correct the typos, then run `pnpm spell:add` (adds every unknown word; review the diff).' >&2
   exit 1
 }
