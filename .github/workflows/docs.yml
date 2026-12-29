@@ -13,6 +13,8 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/docs.yml
+  schedule:
+    - cron: '17 4 * * *' # publishes the blog articles whose day has come
   workflow_dispatch:
 
 permissions: {}
