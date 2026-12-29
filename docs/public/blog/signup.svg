@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <path d="M200 150H600L980 150" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M200 330H600L980 330" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="115" y="120" width="170" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="200" y="158" font-size="24" fill="#bae6fd" text-anchor="middle">ada@…</text>
+    <rect x="115" y="300" width="170" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="200" y="338" font-size="24" fill="#bae6fd" text-anchor="middle">ada@…</text>
+    <rect x="445" y="120" width="230" height="60" rx="16" fill="#27272a" stroke="#71717a" stroke-width="3"/>
+    <text x="560" y="158" font-size="24" fill="#d4d4d8" text-anchor="middle">free?  yes</text>
+    <rect x="445" y="300" width="230" height="60" rx="16" fill="#27272a" stroke="#71717a" stroke-width="3"/>
+    <text x="560" y="338" font-size="24" fill="#d4d4d8" text-anchor="middle">free?  yes</text>
+    <rect x="835" y="120" width="270" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="970" y="158" font-size="24" fill="#a7f3d0" text-anchor="middle">201 created</text>
+    <rect x="835" y="300" width="270" height="60" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="970" y="338" font-size="24" fill="#fecdd3" text-anchor="middle">409 taken</text>
+  </g>
+</svg>
