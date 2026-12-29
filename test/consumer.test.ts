@@ -32,6 +32,17 @@ describe.skipIf(!existsSync(join(root, 'dist/result.d.ts')))('the published decl
       )
     }
 
+    // A dependency may bring a copy of its own. Its Results are the same type.
+    await cp(join(root, 'dist'), join(project, 'other-copy'), { recursive: true })
+    await writeFile(
+      join(project, 'two-copies.ts'),
+      `import type { Result } from '${name}'
+      import type { Result as Foreign } from './other-copy/result.js'
+      export const mine = (r: Foreign<number, 'nan'>): Result<number, 'nan'> => r
+      export const tagged = (r: Foreign<string, { type: 'A' }>): Result<string, { type: 'A' }> => r
+      `,
+    )
+
     const compilerOptions = {
       strict: true,
       noUncheckedIndexedAccess: true,

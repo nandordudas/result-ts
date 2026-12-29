@@ -102,8 +102,6 @@ type SingleTag<K, All = K> = K extends PropertyKey
  * A `K` that is a union, or as wide as `string`, removes none: the tag is one of them, and nobody knows which.
  * @since 1.5
  */
-export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: SingleTag<K> }
-  ? [K] extends [E[Key]]
-    ? never
-    : E
-  : E
+// `Exclude`, not a conditional type of its own: TypeScript compares two of those only by identity, and the Results of
+// two copies of this package would then not be assignable to each other.
+export type WithoutTag<E, K, Key extends PropertyKey = 'type'> = Exclude<E, { readonly [P in Key]: SingleTag<K> }>
