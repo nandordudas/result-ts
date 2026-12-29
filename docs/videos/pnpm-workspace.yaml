@@ -1,0 +1,4 @@
+# A project of its own: Remotion and its browser stay out of the library's install and out of CI.
+packages: []
+allowBuilds:
+  esbuild: false # its binary comes as an optional dependency

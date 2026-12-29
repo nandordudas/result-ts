@@ -18,6 +18,8 @@ When each acquisition can fail, earlier ones must be released if a later one fai
 
 <<< @/snippets/resources.ts#stack{6}
 
+<DocsVideo name="cleanup" title="The third connection fails, so the first two are closed in reverse order. When all three open, the caller gets them." />
+
 `stack.move()` transfers everything out of the stack, so leaving the generator no longer disposes them; the returned object disposes them when the caller's `using` scope ends.
 
 ## Cleanup without a disposable: `defer`

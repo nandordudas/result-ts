@@ -1,0 +1,17 @@
+{
+  "name": "result-ts-videos",
+  "private": true,
+  "description": "Renders the short videos of the blog. Not part of the library, the site build or CI.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "render": "node render.ts"
+  },
+  "dependencies": {
+    "@fontsource/maple-mono": "^6.0.1",
+    "@remotion/cli": "4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.552"
+  }
+}

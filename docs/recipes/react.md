@@ -6,6 +6,8 @@ description: 'A React hook that loads an AsyncResult and aborts the previous req
 
 A hook that loads an `AsyncResult` for the current inputs. When the inputs change (or the component unmounts), the previous request is **aborted** through its `AbortSignal`, so a slow old response can never overwrite newer state.
 
+<DocsVideo name="react-race" title="Without an abort, the slow first answer wins. With one, it never arrives." />
+
 <<< @/../examples/react/useAsyncResult.ts
 
 ## In a component

@@ -16,6 +16,8 @@ Node's fs APIs throw errors identified by `code` strings. This recipe maps them 
 
 Readers must see either the old file or the new one, never a partial write. Write to a temp file, `fsync`, then `rename`. If **any** step fails, the temp file must disappear:
 
+<DocsVideo name="atomic-writes" title="A full disk leaves half a file behind, unless the write goes to a temporary file first." />
+
 <<< @/../examples/files.ts#atomic
 
 The temp file takes over the permissions of the file it replaces: without that, a private `0600` file would come back readable for everyone. `writeVia` takes the last step as a parameter, because `rename` replaces an existing target and `link` fails with `EEXIST`. `copyNew` in the [source](#source) uses `link`, so two copies at the same time cannot overwrite each other.

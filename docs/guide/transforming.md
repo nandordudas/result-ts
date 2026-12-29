@@ -6,6 +6,8 @@ description: 'Transform and chain results without narrowing first: map, mapErr, 
 
 Every method exists on both `Ok` and `Err`, with identical signatures - you can call them on a `Result` without narrowing first. Results are immutable: nothing is mutated, and a result that passes through unchanged is returned as the same instance, not copied.
 
+<DocsVideo name="transforming" title="Two tracks: map and andThen work on an Ok, mapErr and orElse on an Err. andThen and orElse can switch the track." />
+
 ## `map` and `mapErr`
 
 <<< @/snippets/transforming.ts#map

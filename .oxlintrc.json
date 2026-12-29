@@ -63,7 +63,8 @@
     "**/vite.config.*.timestamp-*",
     "**/yarn.lock",
     "coverage/**",
-    "dist/**"
+    "dist/**",
+    "docs/videos/**"
   ],
   "rules": {
     "complexity": ["error", 5],
@@ -769,7 +770,6 @@
         "no-unused-expressions": "off",
         "antfu/no-top-level-await": "off"
       }
-    }
     },
     {
       "files": ["docs/slides/*.ts"],
@@ -778,5 +778,6 @@
         "unicorn/numeric-separators-style": "off"
       },
       "plugins": ["typescript", "unicorn"]
+    }
   ]
 }

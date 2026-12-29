@@ -40,6 +40,8 @@ Result.all(await Promise.all([getUser(), getTeam()])) // Result<(User | Team)[],
 
 `Promise.all` waits for **every** step, even when one has already resolved to an `Err`: an `Err` is a value, not a rejection. When a later step should not start after a failure, run them one by one in [`Result.genAsync`](./generators#async-result-genasync).
 
+<DocsVideo name="parallel" title="The second of three steps fails. Promise.all still waits for the third, genAsync never starts it." />
+
 ## Collecting every error
 
 `Result.all` fails fast. Forms usually want **all** problems at once:

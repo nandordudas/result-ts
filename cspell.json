@@ -2,7 +2,15 @@
   "version": "0.2",
   "language": "en",
   "useGitignore": true,
-  "ignorePaths": [".git", "pnpm-lock.yaml", "docs/public", ".claude", "cspell.json", "*.svg"],
+  "ignorePaths": [
+    ".git",
+    "pnpm-lock.yaml",
+    "docs/videos/pnpm-lock.yaml",
+    "docs/public",
+    ".claude",
+    "cspell.json",
+    "*.svg"
+  ],
   "words": [
     "ACMR",
     "antfu",
@@ -24,9 +32,9 @@
     "EEXIST",
     "ENOENT",
     "ENOTDIR",
+    "ENOSPC",
     "EPERM",
     "esac",
-    "demi",
     "esbenp",
     "Figtree",
     "Fontsource",
