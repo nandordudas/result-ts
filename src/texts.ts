@@ -30,7 +30,8 @@ export const assertOk: string = 'Expected Ok, got Err'
 export const assertErr: string = 'Expected Err, got Ok'
 
 /**
- * `matchTag` without a handler for the tag. `tag` is quoted and escaped, so it is safe to log.
+ * `matchTag` without a handler for the tag. `tag` is quoted and escaped as in JSON, so a `\n` in it cannot start a new
+ * log line; characters beyond ASCII stay as they are.
  * @since 1.4
  */
 export const matchTag = (tag: string): string => `matchTag: no handler for ${tag}`

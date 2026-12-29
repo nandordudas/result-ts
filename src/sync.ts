@@ -73,7 +73,7 @@ export function fromJSON(json: ResultJSON<unknown, unknown>): AnyResult {
 
 // ---------- tagged errors ----------
 
-/** The text for a tag without a handler. JSON.stringify quotes the tag: no log injection. */
+/** The text for a tag without a handler. JSON.stringify quotes the tag: a `\n` in it cannot start a new log line. */
 const unhandled = (tag: PropertyKey): string => textFor('matchTag', JSON.stringify(String(tag)))
 
 /**

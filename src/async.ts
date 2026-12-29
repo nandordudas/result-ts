@@ -105,6 +105,8 @@ type MaybeAsync<R> = R | PromiseLike<R>
  * `run` starts the transaction with the callback it receives; return its promise. Anything the driver or the
  * body throws is rethrown: wrap the call in `fromAsync` to get it as an Err. A `run` that resolves before the
  * callback has a Result is a defect, and throws too.
+ *
+ * The driver must await the callback. Synchronous SQLite transactions do not: their writes stay, whatever `body` returns.
  * @example
  * const inTransaction = <T, E>(body: (trx: Transaction<Database>) => AsyncResult<T, E>) =>
  *   rollbackOnErr(callback => db.transaction().execute(callback), body)

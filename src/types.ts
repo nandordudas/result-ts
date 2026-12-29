@@ -56,7 +56,7 @@ export type ErrOf<R> = R extends (...args: any) => infer X
 
 /**
  * Discriminant values of a tagged error union (`{ type: K }`); `never` for untagged errors.
- * `Key` selects another field.
+ * `Key` selects another field (since 1.2).
  * @since 1.0
  */
 export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P in Key]: infer K extends PropertyKey }
@@ -64,7 +64,7 @@ export type TagOf<E, Key extends PropertyKey = 'type'> = E extends { readonly [P
   : never
 
 /**
- * The member(s) of a tagged union with discriminant `K`. `Key` selects another field.
+ * The member(s) of a tagged union with discriminant `K`. `Key` selects another field (since 1.2).
  * A member with several tags (`type: 'A' | 'B'`) is kept too, with its tag narrowed to `K`.
  * @since 1.0
  */
