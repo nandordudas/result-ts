@@ -4,10 +4,12 @@ import { fileURLToPath } from 'node:url'
 import { buildEndGenerateOpenGraphImages } from '@nolebase/vitepress-plugin-og-image/vitepress'
 import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
 
+import type { Post } from './blog.ts'
+
 const HOME = 'index.md'
 
 /** Pages outside the sidebar, for which llms.ts writes no Markdown. */
-const WITHOUT_MARKDOWN = new Set(['privacy.md'])
+const WITHOUT_MARKDOWN = new Set(['privacy.md', 'blog/index.md'])
 
 /** Script of the 404 page: the Hungarian pages are gone. All slashes after `/hu` go: `//host` would leave the site. */
 export const hungarianRedirect =
@@ -18,11 +20,12 @@ const sections: Record<string, { name: string; link: string }> = {
   guide: { name: 'Guide', link: '/guide/getting-started' },
   recipes: { name: 'Recipes', link: '/recipes/http' },
   reference: { name: 'Reference', link: '/reference/api' },
+  blog: { name: 'Blog', link: '/blog/' },
 }
 
 /** The parts of VitePress's context that the tags depend on. */
 type Page = Pick<TransformContext, 'title' | 'description'> & {
-  pageData: Pick<TransformContext['pageData'], 'relativePath' | 'title' | 'lastUpdated'>
+  pageData: Pick<TransformContext['pageData'], 'relativePath' | 'title' | 'lastUpdated' | 'frontmatter'>
 }
 
 /** The `<head>` tags that differ from page to page. The preview image is added by `writePreviewImages`. */
@@ -52,13 +55,14 @@ export async function writePreviewImages(config: SiteConfig, site: string): Prom
       byCustomGetter: ({ link = '' }) => sections[link.split('/')[1]!]?.name ?? 'Typed errors for TypeScript',
     },
   })
-  // The plugin draws the pages of the sidebar only, and these two are not in it.
+  // The plugin draws the pages of the sidebar only, and these are not in it.
   const { themeConfig } = config.site
   const others = [
     {
       items: [
         { text: 'Errors you can see in the type', link: '/' },
         { text: 'Privacy', link: '/privacy' },
+        { text: 'Blog', link: '/blog/' },
       ],
     },
   ]
@@ -85,6 +89,7 @@ function homeData(url: string, description: string): object[] {
 /** The page and its place in the site. */
 function articleData({ pageData, description }: Page, url: string, site: string): object[] {
   const { title: headline, relativePath, lastUpdated } = pageData
+  const { post } = pageData.frontmatter as { post?: Post }
   const section = sections[relativePath.split('/', 1)[0]!]
   const crumbs = [
     { name: 'result-ts', item: `${site}/` },
@@ -98,12 +103,23 @@ function articleData({ pageData, description }: Page, url: string, site: string)
       description,
       url,
       ...(lastUpdated ? { dateModified: new Date(lastUpdated).toISOString() } : {}),
+      ...(post ? postData(post) : {}),
     },
     {
       '@type': 'BreadcrumbList',
       'itemListElement': crumbs.map((crumb, i) => ({ '@type': 'ListItem', 'position': i + 1, ...crumb })),
     },
   ]
+}
+
+/** What an article of the blog adds. Its own dates replace the one from git. */
+function postData({ author, date, updated }: Post): object {
+  return {
+    '@type': 'BlogPosting',
+    'author': { '@type': 'Person', 'name': author },
+    'datePublished': date,
+    'dateModified': updated,
+  }
 }
 
 /** Structured data (https://schema.org). `<` is escaped, so a text cannot close the script. */

@@ -1,10 +1,11 @@
 import type { Theme } from 'vitepress'
-import { useData, useRoute } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
 // Without Inter (loaded from Google Fonts); Figtree and Maple Mono are self-hosted below.
 import DefaultTheme from 'vitepress/theme-without-fonts'
 import { defineAsyncComponent, h, hydrateOnVisible, onMounted, watch } from 'vue'
 
 import ArchifyDiagram from './ArchifyDiagram.vue'
+import PostHeader from './blog/PostHeader.vue'
 import ChartImage from './ChartImage.vue'
 import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
@@ -19,9 +20,11 @@ import '@fontsource/maple-mono/700.css'
 import 'virtual:group-icons.css'
 import './custom.css'
 
+import './ui.css'
+import './blog/blog.css'
 // A page or two use each of these: they are not part of what every page loads.
 const ExperimentalBanner = defineAsyncComponent(() => import('./ExperimentalBanner.vue'))
-import './ui.css'
+const BlogIndex = defineAsyncComponent(() => import('./blog/BlogIndex.vue'))
 const SlidevDeck = defineAsyncComponent(() => import('./walkthrough/SlidevDeck.vue'))
 const WrapStory = defineAsyncComponent({
   loader: () => import('./walkthrough/WrapStory.vue'),
@@ -29,6 +32,8 @@ const WrapStory = defineAsyncComponent({
 })
 
 export default {
+type Story = { title: string; link: string }
+
   extends: DefaultTheme,
   Layout: () => {
     const { frontmatter } = useData()
@@ -36,13 +41,17 @@ export default {
       'home-hero-image': () => h(HeroLogo),
       'layout-top': () => h(ConsentBanner),
       // Pages with `experimental: true` in their frontmatter get a warning banner.
-      'doc-before': () => (frontmatter.value.experimental ? h(ExperimentalBanner) : null),
+      'doc-before': () => [
+        frontmatter.value.experimental ? h(ExperimentalBanner) : null,
+        frontmatter.value.post ? h(PostHeader, { post: frontmatter.value.post }) : null,
+      ],
+      // A recipe that an article explains links to it. Set by `blogData` once the article is published.
+      'doc-footer-before': () => (frontmatter.value.story ? storyLink(frontmatter.value.story as Story) : null),
     })
   },
   setup() {
     // VitePress gives only its doc pages a <main>.
     const route = useRoute()
-    const markMain = () => document.querySelector('.VPHome, .NotFound')?.setAttribute('role', 'main')
     onMounted(() => watch(() => route.path, markMain, { immediate: true, flush: 'post' }))
   },
   enhanceApp({ app, router }) {
@@ -50,6 +59,8 @@ export default {
     app.component('ArchifyDiagram', ArchifyDiagram)
     app.component('ChartImage', ChartImage)
     app.component('ConsentButton', ConsentButton)
+    app.component('BlogIndex', BlogIndex)
+    app.component('DocsVideo', DocsVideo)
     app.component('SlidevDeck', SlidevDeck)
     app.component('WrapStory', WrapStory)
   },

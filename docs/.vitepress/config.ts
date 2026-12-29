@@ -1,11 +1,14 @@
 import { execFileSync } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import ui from '@nuxt/ui/vite'
 import { defineConfig } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
-import ui from '@nuxt/ui/vite'
 
 import pkg from '../../package.json' with { type: 'json' }
+import { atomFeed, blogData, readPosts, sitePosts } from './blog.ts'
 import { writeLlmsFiles } from './llms.ts'
 import { hungarianRedirect, pageHead, writePreviewImages } from './seo.ts'
 import { dark, light } from './theme/code-themes.ts'
@@ -25,31 +28,28 @@ const release = `v${pkg.version}`
 /** The commit this site is built from: `main` may be ahead of the release. */
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
+const docs = fileURLToPath(new URL('..', import.meta.url))
+
+const posts = sitePosts(docs)
+
+/** Scheduled articles: the dev server shows them, a build leaves them out until a daily run of docs.yml finds them due. */
+const hidden = readPosts(docs).filter(({ link }) => !posts.some(post => post.link === link))
+
+const feed = () => atomFeed(readPosts(docs), { title: 'result-ts blog', url: site })
+
 export default defineConfig({
   title: 'result-ts',
   description: 'Typed Result<T, E> for TypeScript: generator do-notation, using / await using cleanup, tagged errors.',
   lang: 'en-US',
   cleanUrls: true,
   // Slidev deck sources, built separately by `pnpm slides:build` into public/slides/.
-  srcExclude: ['slides/**'],
+  srcExclude: ['slides/**', ...hidden.map(({ link }) => `${link.slice(1)}.md`)],
   vite: {
     // The walkthrough runs the library in the browser; resolve it to the source, like the snippets do.
     resolve: { alias: { '@nandordudas/result-ts': fileURLToPath(new URL('../../src/result.ts', import.meta.url)) } },
+    ssr: { noExternal: ['@nuxt/ui'] },
     // Icons in the tabs of code groups, matched by label. The plugin knows package managers and file extensions.
     plugins: [
-      groupIconVitePlugin({
-        customIcon: {
-          with: 'vscode-icons:file-type-typescript', // "with throw", "with Result"
-          skills: 'vscode-icons:file-type-shell',
-          zod: 'logos:zod',
-          valibot: 'vscode-icons:file-type-typescript', // has no icon of its own
-        },
-      }),
-    ],
-  },
-    ssr: { noExternal: ['@nuxt/ui'] },
-  lastUpdated: true,
-  // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
       // Components are imported by name, and only the listed ones get their styles (test/docs-theme.test.ts).
       // VitePress has its own router and color mode.
       ui({
@@ -61,36 +61,67 @@ export default defineConfig({
         theme: { prefix: 'tw' },
         experimental: { componentDetection: ['Alert', 'Badge', 'Button'] },
       }),
+      groupIconVitePlugin({
         customIcon: {
           with: 'vscode-icons:file-type-typescript', // "with throw", "with Result"
           skills: 'vscode-icons:file-type-shell',
           zod: 'logos:zod',
+          valibot: 'vscode-icons:file-type-typescript', // has no icon of its own
+        },
+      }),
+      {
+        // A build writes the file (`buildEnd`).
+        name: 'feed-in-dev',
+        configureServer({ middlewares }) {
+          middlewares.use('/feed.xml', (_, response) => {
+            response.setHeader('content-type', 'application/xml; charset=utf-8')
+            response.end(feed())
+          })
+        },
+      },
+    ],
+  },
+  lastUpdated: true,
+  // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
   // server-side redirects, so its 404 page sends /hu/... to the English page.
   // Every other page names its canonical URL and gets its own link preview.
   transformHead(context) {
     return context.page === '404.md' ? [['script', {}, hungarianRedirect]] : pageHead(context, site)
+  },
+  transformPageData({ relativePath, frontmatter }) {
+    Object.assign(frontmatter, blogData(relativePath, sitePosts(docs)))
   },
   sitemap: { hostname: `${site}/` },
   async buildEnd(siteConfig) {
     const { outDir, srcDir } = siteConfig
     const { title, description } = siteConfig.site
     writeLlmsFiles(outDir, { title, description, url: site, srcDir, sidebar: navigation().sidebar })
+    writeFileSync(join(outDir, 'feed.xml'), feed())
     await writePreviewImages(siteConfig, site)
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'alternate', type: 'application/atom+xml', title: 'result-ts blog', href: `${site}/feed.xml` }],
     ['meta', { name: 'theme-color', content: '#10b981' }],
     ['meta', { property: 'og:site_name', content: 'result-ts' }],
   ],
   markdown: {
     theme: { light, dark },
     lineNumbers: true,
+    image: { lazyLoad: true },
+    // A file shown as a whole has the `// #region` lines that other pages cut it by. Highlighted lines count without them.
+    codeTransformers: [
+      { name: 'no-regions', preprocess: code => code.replaceAll(/^ *\/\/ #(?:end)?region\b.*\n?/gm, '') },
+    ],
     config: md => void md.use(groupIconMdPlugin),
   },
   themeConfig: {
     ...navigation(),
     logo: '/logo.svg',
-    socialLinks: [{ icon: 'github', link: repo }],
+    socialLinks: [
+      { icon: 'rss', link: '/feed.xml', ariaLabel: 'Feed of the blog' },
+      { icon: 'github', link: repo },
+    ],
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
     search: { provider: 'local' },
     outline: { level: [2, 3] },
@@ -108,6 +139,7 @@ function navigation() {
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'Recipes', link: '/recipes/http', activeMatch: '/recipes/' },
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
+      { text: 'Blog', link: '/blog/', activeMatch: '/blog/' },
       {
         text: release,
         items: [
@@ -192,6 +224,7 @@ function navigation() {
           items: [{ text: 'Decorators', link: '/recipes/decorators' }],
         },
       ],
+      '/blog/': [{ text: 'Blog', items: posts.map(({ title, link }) => ({ text: title, link })) }],
       '/reference/': [
         {
           text: 'Reference',

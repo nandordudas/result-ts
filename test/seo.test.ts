@@ -7,8 +7,8 @@ import { hungarianRedirect, pageHead } from '../docs/.vitepress/seo.ts'
 
 const site = 'https://example.com'
 
-function headOf(relativePath: string, title = 'A page') {
-  const pageData = { relativePath, title, lastUpdated: Date.UTC(2_026, 0, 2) }
+function headOf(relativePath: string, title = 'A page', frontmatter = {}) {
+  const pageData = { relativePath, title, frontmatter, lastUpdated: Date.UTC(2_026, 0, 2) }
   const head = pageHead({ pageData, title, description: 'About </script>' }, site)
   const json = head.find(([tag]) => tag === 'script')![2]!
   return { head, json, graph: JSON.parse(json)['@graph'] as Record<string, unknown>[] }
@@ -37,6 +37,16 @@ describe('page head', () => {
     ['privacy.md', false], // not in the sidebar, so llms.ts writes no Markdown for it
   ])('%s names a Markdown version: %s', (path, hasMarkdown) => {
     expect(headOf(path).head.some(([, attributes]) => attributes.type === 'text/markdown')).toBe(hasMarkdown)
+  })
+
+  it('names the author and the dates of a blog article', () => {
+    const post = { author: 'Ada', date: '2026-03-01', updated: '2026-03-09' }
+    expect(headOf('blog/a.md', 'A', { post }).graph[0]).toMatchObject({
+      '@type': 'BlogPosting',
+      'author': { name: 'Ada' },
+      'datePublished': '2026-03-01',
+      'dateModified': '2026-03-09', // not the date from git
+    })
   })
 
   it('keeps a text from closing the script', () => {

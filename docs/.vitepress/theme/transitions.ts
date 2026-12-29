@@ -13,15 +13,18 @@ export function animatePageChanges(router: Hooks): void {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let started = false
   let browserAnimates = false
+  /** The page on the screen. */
+  let current = location.pathname
   /** Tells the browser that the new page is in the document. */
   let finish: (() => void) | undefined
 
   // A swipe back on a phone already comes with the browser's own animation.
   addEventListener('popstate', event => (browserAnimates = event.hasUAVisualTransition), { capture: true })
 
-  router.onAfterPageLoad = () => {
+  router.onAfterPageLoad = to => {
     finish?.()
     if (!started || browserAnimates || reduced.matches) return
+    markCard(to)
     // VitePress puts the page into the document once this resolves.
     return new Promise(swap => {
       const transition = document.startViewTransition(() => {
@@ -33,10 +36,19 @@ export function animatePageChanges(router: Hooks): void {
     })
   }
 
-  router.onAfterRouteChange = async () => {
+  router.onAfterRouteChange = async to => {
     started = true
     browserAnimates = false
     await nextTick() // the page is rendered and scrolled
+    markCard(current)
+    current = to
     finish?.()
   }
+}
+
+/** On the blog's index, picks the card of the article that comes next or came before: it grows into the page (blog.css). */
+function markCard(href: string): void {
+  const { pathname } = new URL(href, location.href)
+  for (const card of document.querySelectorAll('.post-card'))
+    card.classList.toggle('current', card.querySelector('a')?.pathname === pathname)
 }

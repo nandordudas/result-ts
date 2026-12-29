@@ -1,0 +1,83 @@
+/* What an article and its card on the index have in common, and the parts of an article that Markdown renders. */
+.post-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+}
+
+.post-header .post-cover {
+  border-radius: 14px;
+}
+
+.blog-post .vp-doc h1 {
+  text-wrap: balance;
+}
+
+.blog-post .vp-doc p {
+  text-wrap: pretty;
+}
+
+/*
+ * From the index to an article and back, the card grows into the header: `transitions.ts` marks the one card that takes
+ * part. Text keeps its proportions only if its box is as wide as the text.
+ */
+.post-header .post-cover,
+.post-card.current .post-cover {
+  view-transition-name: post-cover;
+}
+
+.blog-post .vp-doc h1,
+.post-card.current h2 {
+  width: fit-content;
+  view-transition-name: post-title;
+}
+
+/* How much of the article is read: its end, not the end of the page, is 100 %. Browsers without it show no bar. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (timeline-scope: --article)) {
+    .blog-post {
+      timeline-scope: --article;
+
+      .vp-doc {
+        view-timeline: --article;
+      }
+
+      &::before {
+        content: '';
+        position: fixed;
+        z-index: calc(var(--vp-z-index-nav) + 1);
+        inset: 0 0 auto;
+        height: 3px;
+        background: linear-gradient(90deg, #10b981 30%, #0ea5e9 70%, #f43f5e);
+        transform-origin: 0 50%;
+        animation: read auto linear both;
+        animation-timeline: --article;
+        animation-range: contain;
+        view-transition-name: read-progress;
+      }
+    }
+  }
+}
+
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* On a recipe: the article that explains it. */
+.story {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--vp-c-brand-soft);
+
+  a {
+    font-weight: 600;
+    color: var(--vp-c-brand-1);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
