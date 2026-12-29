@@ -42,6 +42,7 @@ export function track(event: Tracked): void {
 /** Acts on the visitor's earlier choice, or asks. Global Privacy Control counts as a no. */
 export function startAnalytics(): void {
   if ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl) return
+  addEventListener('storage', onOtherTab)
   const choice = readChoice()
   if (choice === 'yes') load()
   asking.value = choice === null
@@ -54,7 +55,12 @@ export function answer(choice: 'yes' | 'no'): void {
     localStorage.setItem(CHOICE, choice)
   } catch {} // blocked storage: the banner comes back on the next visit
   if (choice === 'yes') load()
-  else if (globalThis.dataLayer) withdraw()
+  else withdraw()
+}
+
+/** A "no" in another tab counts here too. The event does not fire in the tab that stored the answer. */
+function onOtherTab({ key, newValue }: StorageEvent): void {
+  if (key === CHOICE && newValue === 'no') withdraw()
 }
 
 function readChoice(): string | null {
@@ -77,12 +83,12 @@ function load(): void {
   document.addEventListener('input', onInput)
 }
 
-/** Deletes Google's cookies. A loaded script cannot be unloaded, so the page starts again without it. */
+/** Deletes Google's cookies, also those of an earlier visit. A loaded script stays, so the page starts again without it. */
 function withdraw(): void {
   for (const [name] of document.cookie.matchAll(/\b_ga[^=;]*/g))
     for (const domain of ['', `; domain=${location.hostname}`]) document.cookie = `${name}=; Max-Age=0; path=/${domain}`
 
-  location.reload()
+  if (globalThis.dataLayer) location.reload()
 }
 
 function onClick({ target }: Event): void {

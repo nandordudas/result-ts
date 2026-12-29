@@ -6,7 +6,7 @@ import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-i
 
 import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
-import { pageHead, writePreviewImages } from './seo.ts'
+import { hungarianRedirect, pageHead, writePreviewImages } from './seo.ts'
 import { dark, light } from './theme/code-themes.ts'
 
 const repo = 'https://github.com/nandordudas/result-ts'
@@ -23,9 +23,6 @@ const release = `v${pkg.version}`
 
 /** The commit this site is built from: `main` may be ahead of the release. */
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-
-const hungarianRedirect =
-  "if (location.pathname.startsWith('/hu/')) location.replace(location.pathname.replace('/hu/', '/') + location.hash)"
 
 export default defineConfig({
   title: 'result-ts',

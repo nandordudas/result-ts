@@ -17,15 +17,21 @@ const last = () => globalThis.dataLayer!.at(-1)
 
 let page: AbortController
 let append: MockInstance<typeof document.head.append>
+let reload: MockInstance<typeof location.reload>
 
 beforeEach(() => {
   page = new AbortController()
   const { signal } = page
   // Ends with the test, like the listeners of a page that is left.
   const listen = document.addEventListener.bind(document)
+  const listenToWindow = globalThis.addEventListener.bind(globalThis)
   vi.spyOn(document, 'addEventListener').mockImplementation((type, listener) => listen(type, listener, { signal }))
   // The real request would leave the test.
   append = vi.spyOn(document.head, 'append').mockImplementation(() => {})
+  reload = vi.spyOn(location, 'reload').mockImplementation(() => {})
+  vi.spyOn(globalThis, 'addEventListener').mockImplementation((type: string, listener: unknown) =>
+    listenToWindow(type, listener as EventListener, { signal }),
+  )
   vi.stubGlobal('dataLayer', undefined)
   localStorage.clear()
   document.body.innerHTML = ''
@@ -55,6 +61,31 @@ describe('consent', () => {
     const { asking, startAnalytics } = await visit()
     startAnalytics()
     expect([asking.value, requested()]).toEqual([false, loads])
+  })
+
+  it.each([
+    ['yes', true],
+    ['no', false], // nothing is loaded, but an earlier visit can have left cookies
+  ] as const)('"no" deletes the cookies of Google after an earlier "%s"', async (before, reloads) => {
+    document.cookie = '_ga_X1=1; path=/'
+    localStorage.setItem('result-ts:analytics', before)
+    const { answer, startAnalytics } = await visit()
+    startAnalytics()
+    answer('no')
+    // happy-dom keeps the name of an expired cookie.
+    expect([document.cookie.includes('_ga_X1=1'), reload.mock.calls.length > 0]).toEqual([false, reloads])
+  })
+
+  it('"no" in one tab stops the others', async () => {
+    const { answer, startAnalytics } = await visit()
+    startAnalytics()
+    answer('yes')
+    const say = (newValue: string) =>
+      globalThis.dispatchEvent(new StorageEvent('storage', { key: 'result-ts:analytics', newValue }))
+    say('yes')
+    expect(reload).not.toHaveBeenCalled()
+    say('no')
+    expect(reload).toHaveBeenCalledOnce()
   })
 
   it('takes Global Privacy Control as a no', async () => {

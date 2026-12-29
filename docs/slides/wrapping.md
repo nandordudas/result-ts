@@ -4,9 +4,10 @@ info: Walkthrough deck for @nandordudas/result-ts
 theme: default
 routerMode: hash
 colorSchema: dark
-# Slidev would load its fonts from Google, which the privacy page rules out.
+# Slidev would load its fonts from Google and its icon from a CDN, which the privacy page rules out.
 fonts:
   provider: none
+favicon: /logo.svg
 transition: slide-left
 mdc: true
 ---
@@ -164,9 +165,10 @@ const config = await Result.fromAsync(
 
 ---
 
+```yaml
 layout: center
 class: text-center
----
+```
 
 # Wrap once, at the edge
 

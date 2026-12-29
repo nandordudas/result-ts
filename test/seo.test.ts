@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 
 import { describe, expect, it } from 'vitest'
 
-import { pageHead } from '../docs/.vitepress/seo.ts'
+import { hungarianRedirect, pageHead } from '../docs/.vitepress/seo.ts'
 
 const site = 'https://example.com'
 
@@ -31,11 +32,28 @@ describe('page head', () => {
     ])
   })
 
+  it.each([
+    ['guide/why.md', true],
+    ['privacy.md', false], // not in the sidebar, so llms.ts writes no Markdown for it
+  ])('%s names a Markdown version: %s', (path, hasMarkdown) => {
+    expect(headOf(path).head.some(([, attributes]) => attributes.type === 'text/markdown')).toBe(hasMarkdown)
+  })
+
   it('keeps a text from closing the script', () => {
     const { json, graph } = headOf('guide/why.md')
     expect(json).not.toContain('<')
     expect(graph[0]!.description).toBe('About </script>')
   })
+})
+
+it.each([
+  ['/hu/guide/why', '/guide/why#x'],
+  ['/hu//evil.example/phish', '/evil.example/phish#x'], // `//host` would leave the site
+  ['/guide/hu/', undefined],
+])('sends the old Hungarian address %s to %s', (pathname, expected) => {
+  let target: string | undefined
+  runInNewContext(hungarianRedirect, { location: { pathname, hash: '#x', replace: (to: string) => (target = to) } })
+  expect(target).toBe(expected)
 })
 
 it('robots.txt names the sitemap of the deployed site', () => {

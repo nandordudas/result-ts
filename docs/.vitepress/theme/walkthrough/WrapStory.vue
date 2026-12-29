@@ -123,14 +123,13 @@ const inline = (text: string) =>
 <template>
   <section class="wrap-story" tabindex="0" @keydown="onKey">
     <header class="ws-head">
-      <div class="ws-inputs" role="radiogroup" :aria-label="t.input">
+      <div class="ws-inputs" role="group" :aria-label="t.input">
         <span class="ws-label">{{ t.input }}</span>
         <button
           v-for="item in inputs[mode]"
           :key="item.id"
           type="button"
-          role="radio"
-          :aria-checked="input === item.id"
+          :aria-pressed="input === item.id"
           :class="{ active: input === item.id }"
           @click="input = item.id"
         >

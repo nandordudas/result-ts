@@ -6,6 +6,13 @@ import type { HeadConfig, SiteConfig, TransformContext } from 'vitepress'
 
 const HOME = 'index.md'
 
+/** Pages outside the sidebar, for which llms.ts writes no Markdown. */
+const WITHOUT_MARKDOWN = new Set(['privacy.md'])
+
+/** Script of the 404 page: the Hungarian pages are gone. All slashes after `/hu` go: `//host` would leave the site. */
+export const hungarianRedirect =
+  "if (location.pathname.startsWith('/hu/')) location.replace(location.pathname.replace(/^\\/hu\\/+/, '/') + location.hash)"
+
 /** First path segment of a page → the name and the first page of its section. */
 const sections: Record<string, { name: string; link: string }> = {
   guide: { name: 'Guide', link: '/guide/getting-started' },
@@ -29,12 +36,10 @@ export function pageHead({ pageData, title, description }: Page, site: string): 
     ['meta', { property: 'og:description', content: description }],
   ]
   if (relativePath === HOME) return [...head, jsonLd(...homeData(site, description))]
-  return [
-    ...head,
-    // The page as Markdown, written by llms.ts.
-    ['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }],
-    jsonLd(...articleData({ pageData, title, description }, url, site)),
-  ]
+  // The page as Markdown, written by llms.ts.
+  if (!WITHOUT_MARKDOWN.has(relativePath))
+    head.push(['link', { rel: 'alternate', type: 'text/markdown', href: `${url}.md` }])
+  return [...head, jsonLd(...articleData({ pageData, title, description }, url, site))]
 }
 
 /** Draws `og-<page>.png` next to every page and adds its `og:image` and `twitter:*` tags. */
