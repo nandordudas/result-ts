@@ -23,16 +23,16 @@ beforeAll(async () => {
   await client.exec('create table accounts (id text primary key, owner text not null, balance integer not null)')
 })
 
-afterAll(async () => {
-  await client.close()
-})
-
 beforeEach(async () => {
   await db.delete(accounts)
   await db.insert(accounts).values([
     { id: 'a', owner: 'Ada', balance: 100 },
     { id: 'b', owner: 'Bob', balance: 0 },
   ])
+})
+
+afterAll(async () => {
+  await client.close()
 })
 
 const balances = async () => Object.fromEntries((await db.select().from(accounts)).map(r => [r.id, r.balance]))

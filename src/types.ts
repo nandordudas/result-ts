@@ -91,7 +91,8 @@ export type TagHandlers<
 /** `K` if it is one known tag, `never` if it is a union or a wide type such as `string`: `{}` has all keys of a wide one. */
 type SingleTag<K, All = K> = K extends PropertyKey
   ? [All] extends [K]
-    ? {} extends { [P in K]: unknown }
+    ? // eslint-disable-next-line typescript/no-empty-object-type -- the type without any key is the point
+      {} extends { [P in K]: unknown }
       ? never
       : K
     : never

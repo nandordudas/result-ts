@@ -49,7 +49,7 @@
     "**/CHANGELOG*.md",
     "**/LICENSE*",
     "**/__snapshots__",
-    "**/auto-import?(s).d.ts",
+    "**/auto-import{,s}.d.ts",
     "**/bun.lockb",
     "**/components.d.ts",
     "**/coverage",
@@ -429,7 +429,7 @@
       }
     },
     {
-      "files": ["**/*.?([cm])[jt]s?(x)"],
+      "files": ["**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       "rules": {
         "node/handle-callback-err": ["error", "^(err|error)$"],
         "node/no-exports-assign": "error",
@@ -445,6 +445,7 @@
         "jsdoc/require-property-description": "warn",
         "jsdoc/require-property-name": "warn",
         "jsdoc/require-returns-description": "warn",
+        "jsdoc/require-yields": "off",
         "unicorn/consistent-empty-array-spread": "error",
         "unicorn/error-message": "error",
         "unicorn/escape-case": "error",
@@ -464,7 +465,7 @@
       "plugins": ["node", "jsdoc", "unicorn"]
     },
     {
-      "files": ["**/*.?([cm])ts", "**/*.?([cm])tsx"],
+      "files": ["**/*.{ts,cts,mts,tsx}"],
       "rules": {
         "constructor-super": "off",
         "getter-return": "off",
@@ -475,12 +476,7 @@
         "no-import-assign": "off",
         "no-new-native-nonconstructor": "off",
         "no-obj-calls": "off",
-        "no-redeclare": [
-          "error",
-          {
-            "builtinGlobals": false
-          }
-        ],
+        "no-redeclare": "off",
         "no-setter-return": "off",
         "no-this-before-super": "off",
         "no-unreachable": "off",
@@ -501,7 +497,6 @@
             "allowTernary": true
           }
         ],
-        "no-unused-vars": "off",
         "no-useless-constructor": "off",
         "no-use-before-define": [
           "error",
@@ -545,7 +540,7 @@
         "typescript/prefer-namespace-keyword": "error",
         "typescript/triple-slash-reference": "off",
         "typescript/unified-signatures": "off",
-        "typescript/consistent-type-definitions": ["error", "interface"],
+        "typescript/consistent-type-definitions": "off",
         "typescript/consistent-type-imports": [
           "error",
           {
@@ -554,16 +549,9 @@
             "prefer": "type-imports"
           }
         ],
-        "typescript/method-signature-style": ["error", "property"],
+        "typescript/method-signature-style": "off",
         "typescript/no-import-type-side-effects": "error",
-        "typescript/explicit-function-return-type": [
-          "error",
-          {
-            "allowExpressions": true,
-            "allowHigherOrderFunctions": true,
-            "allowIIFEs": true
-          }
-        ],
+        "typescript/explicit-function-return-type": "off",
         "no-implied-eval": "off",
         "typescript/dot-notation": [
           "error",
@@ -575,24 +563,18 @@
         "typescript/no-floating-promises": "error",
         "typescript/no-for-in-array": "error",
         "typescript/no-implied-eval": "error",
-        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-promises": ["error", { "checksVoidReturn": false }],
         "typescript/no-unnecessary-type-assertion": "error",
         "typescript/no-unsafe-argument": "error",
         "typescript/no-unsafe-assignment": "error",
         "typescript/no-unsafe-call": "error",
         "typescript/no-unsafe-member-access": "error",
         "typescript/no-unsafe-return": "error",
-        "typescript/promise-function-async": "error",
+        "typescript/promise-function-async": "off",
         "typescript/restrict-plus-operands": "error",
         "typescript/restrict-template-expressions": "error",
         "typescript/return-await": ["error", "in-try-catch"],
-        "typescript/strict-boolean-expressions": [
-          "error",
-          {
-            "allowNullableBoolean": true,
-            "allowNullableObject": true
-          }
-        ],
+        "typescript/strict-boolean-expressions": "off",
         "typescript/switch-exhaustiveness-check": "error",
         "typescript/unbound-method": "error"
       }
@@ -622,11 +604,11 @@
     },
     {
       "files": [
-        "**/__tests__/**/*.?([cm])[jt]s?(x)",
-        "**/*.spec.?([cm])[jt]s?(x)",
-        "**/*.test.?([cm])[jt]s?(x)",
-        "**/*.bench.?([cm])[jt]s?(x)",
-        "**/*.benchmark.?([cm])[jt]s?(x)"
+        "**/__tests__/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+        "**/*.spec.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+        "**/*.test.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+        "**/*.bench.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
+        "**/*.benchmark.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"
       ],
       "rules": {
         "vitest/consistent-test-it": [
@@ -639,7 +621,10 @@
         "vitest/no-identical-title": "error",
         "vitest/no-import-node-test": "error",
         "vitest/prefer-hooks-in-order": "error",
-        "vitest/prefer-lowercase-title": "error",
+        "vitest/prefer-lowercase-title": "off",
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/require-to-throw-message": "off",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
         "antfu/no-top-level-await": "off",
         "e18e/prefer-static-regex": "off",
         "no-unused-expressions": "off",
@@ -649,7 +634,7 @@
       "plugins": ["vitest"]
     },
     {
-      "files": ["**/scripts/**/*.?([cm])[jt]s?(x)"],
+      "files": ["**/scripts/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       "rules": {
         "antfu/no-top-level-await": "off",
         "no-console": "off",
@@ -658,7 +643,7 @@
       "jsPlugins": ["eslint-plugin-antfu"]
     },
     {
-      "files": ["**/cli/**/*.?([cm])[jt]s?(x)", "**/cli.?([cm])[jt]s?(x)"],
+      "files": ["**/cli/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}", "**/cli.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       "rules": {
         "antfu/no-top-level-await": "off",
         "no-console": "off"
@@ -666,7 +651,7 @@
       "jsPlugins": ["eslint-plugin-antfu"]
     },
     {
-      "files": ["**/bin/**/*", "**/bin.?([cm])[jt]s?(x)"],
+      "files": ["**/bin/**/*", "**/bin.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       "rules": {
         "antfu/no-import-dist": "off",
         "antfu/no-import-node-modules-by-path": "off"
@@ -674,7 +659,7 @@
       "jsPlugins": ["eslint-plugin-antfu"]
     },
     {
-      "files": ["**/*.d.?([cm])ts"],
+      "files": ["**/*.d.{ts,cts,mts}"],
       "rules": {
         "eslint-comments/no-unlimited-disable": "off",
         "unused-imports/no-unused-vars": "off"
@@ -694,7 +679,7 @@
       }
     },
     {
-      "files": ["**/*.config.?([cm])[jt]s?(x)", "**/*.config.*.?([cm])[jt]s?(x)"],
+      "files": ["**/*.config.{js,jsx,cjs,mjs,ts,tsx,cts,mts}", "**/*.config.*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       "rules": {
         "antfu/no-top-level-await": "off",
         "no-console": "off",
@@ -726,9 +711,30 @@
       "rules": {
         "typescript/no-explicit-any": "off",
         "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unnecessary-type-assertion": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
         "no-console": "off",
         "unicorn/consistent-function-scoping": "off"
       }
+    },
+    {
+      "files": ["scripts/**", "docs/.vitepress/**"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      "files": ["src/result.property.test.ts"],
+      "rules": {
+        "vitest/no-conditional-expect": "off"
+      },
+      "plugins": ["vitest"]
     },
     {
       "files": ["**/*.type-test.ts"],

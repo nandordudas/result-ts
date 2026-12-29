@@ -50,7 +50,9 @@ describe('files', () => {
     const copies = await Promise.all(sources.map(name => copyNew(join(dir, name), target)))
     const winners = sources.filter((_, i) => copies[i]?.ok)
     expect(winners).toStrictEqual([await readFile(target, 'utf8')])
-    expect(copies.flatMap(r => (r.isErr() ? [r.error.type] : []))).toStrictEqual(Array(3).fill('AlreadyExists'))
+    expect(copies.flatMap(r => (r.isErr() ? [r.error.type] : []))).toStrictEqual(
+      Array.from({ length: 3 }).fill('AlreadyExists'),
+    )
     expect(await readdir(dir)).toStrictEqual([...sources, 'target'])
   })
 

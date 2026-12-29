@@ -423,7 +423,7 @@ export const caught = <E>(thrown: unknown, mapper: ((thrown: unknown) => E) | un
  * The type is checked, not the number of arguments: `bodies.map(gen)` passes an index too.
  */
 export const start = <G>(self: unknown, body: unknown): G =>
-  typeof body === 'function' ? body.call(self) : (self as () => G)()
+  typeof body === 'function' ? (body.call(self) as G) : (self as () => G)()
 
 /**
  * Ok or Err (brand-based, so it also recognizes instances from another copy of this module).

@@ -55,7 +55,7 @@ function table(file: string, header: string): string[][] {
 /** The leading number of a cell; throws when there is none. */
 function number(cell: string | undefined): number {
   const value = Number.parseFloat(cell ?? '')
-  if (Number.isNaN(value)) throw new Error(`Not a number: "${cell}"`)
+  if (Number.isNaN(value)) throw new TypeError(`Not a number: "${cell}"`)
   return value
 }
 

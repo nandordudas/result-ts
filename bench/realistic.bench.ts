@@ -3,7 +3,7 @@ import type { Result as R } from '@nandordudas/result-ts'
 // Realistic workload: a request handler that parses a JSON body, validates three fields and
 // computes a response. 100 requests per iteration, at 0%, 10% and 50% invalid input.
 // Compares the usual throwing style with Result in three styles (andThen, Result.gen, manual).
-import { test } from 'vitest'
+import { it } from 'vitest'
 
 const { Result, err, ok } = lib
 /** Shorthand for the library type. */
@@ -111,7 +111,7 @@ function runResult(bodies: string[], handle: (body: string) => Result<number, Or
 const options = { time: 400 }
 
 for (const rate of [0, 0.1, 0.5]) {
-  test(`order handler, ${rate * 100}% invalid requests (100 per iteration)`, async ({ bench }) => {
+  it(`order handler, ${rate * 100}% invalid requests (100 per iteration)`, async ({ bench }) => {
     const bodies = batch(rate)
     await bench.compare(
       bench('throw / catch', () => runThrowing(bodies)),

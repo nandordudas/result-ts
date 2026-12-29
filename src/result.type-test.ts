@@ -13,6 +13,7 @@ import type {
   TaggedBy,
   TagHandlers,
   TagOf,
+  UnwrapError,
   WithoutTag,
 } from './result.ts'
 import {
@@ -37,7 +38,6 @@ import {
   setMessages,
   taggedBy,
   tryCatch,
-  UnwrapError,
   wrap,
   wrapAsync,
 } from './result.ts'

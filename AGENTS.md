@@ -28,7 +28,7 @@ Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive 
 
 ## Toolchain gotchas
 
-- **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint.
+- **TypeScript 7 has no JS compiler API.** typescript-eslint and `@antfu/eslint-config` cannot run here. Linting is oxlint with antfu's rules ported via `@oxlint/migrate` (`.oxlintrc.json`); type-aware rules run on tsgolint. oxlint ignores a glob with `?(…)` without a word, so write `{ts,tsx}` (`test/lint.test.ts` guards it). Off on purpose: `promise-function-async` (`async` adds ticks and hides a synchronous throw), `method-signature-style` (properties would change the variance of the public types), `consistent-type-definitions`, `explicit-function-return-type` (`isolatedDeclarations` checks the library in the build) and `strict-boolean-expressions`.
 - **Style is antfu's**: single quotes, no semicolons, top-level `import type`. oxfmt enforces it; do not hand-format.
   Exception: `docs/snippets/**` and `examples/**` (except their tests) are excluded from oxfmt so every `Result` / `ResultPromise` method chain can start each call on a new line (`ok(21)⏎  .map(f)`); oxfmt would join short chains. Hand-format those files in the same style; oxlint still checks them.
 - **Complexity is at most 5** per function (`complexity`), in every linted file. Split a function rather than disabling the rule.

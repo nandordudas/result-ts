@@ -154,7 +154,7 @@ export class ResultPromise<T, E = Error> extends Promise<Result<T, E>> {
   /** Wraps a Result or a Promise of one (returned as is if it already is a ResultPromise). */
   static from<R extends MaybeAsync<AnyResult>>(source: R): ResultPromise<OkOf<R>, ErrOf<R>> {
     return source instanceof ResultPromise
-      ? source
+      ? (source as ResultPromise<OkOf<R>, ErrOf<R>>)
       : new ResultPromise<OkOf<R>, ErrOf<R>>(resolve => resolve(source as MaybeAsync<Result<OkOf<R>, ErrOf<R>>>))
   }
 

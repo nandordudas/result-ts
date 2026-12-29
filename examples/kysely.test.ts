@@ -24,10 +24,6 @@ beforeAll(async () => {
     .execute()
 })
 
-afterAll(async () => {
-  await db.destroy()
-})
-
 beforeEach(async () => {
   await db.deleteFrom('accounts').execute()
   await db
@@ -37,6 +33,10 @@ beforeEach(async () => {
       { id: 'b', owner: 'Bob', balance: 0 },
     ])
     .execute()
+})
+
+afterAll(async () => {
+  await db.destroy()
 })
 
 const balances = async () =>

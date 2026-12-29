@@ -80,7 +80,7 @@ async function scan(send: Send, { page, mode }: Job): Promise<Violation[]> {
   await evaluate(send, `${axe};0`)
   const isDark = await evaluate(send, `document.documentElement.classList.contains('dark')`)
   if (isDark !== (mode === 'dark')) throw new Error(`${page} is not in ${mode} mode`)
-  return await evaluate(
+  return evaluate(
     send,
     `axe.run(document, { iframes: false, resultTypes: ['violations'] })
       .then(r => r.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => ({ target: n.target })) })))`,
