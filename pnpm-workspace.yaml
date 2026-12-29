@@ -13,11 +13,13 @@ catalogs:
     '@fontsource-variable/figtree': ^5.3.0
     '@fontsource/maple-mono': ^5.3.0
     '@nolebase/vitepress-plugin-og-image': ^2.21.1
+    '@nuxt/ui': ^4.13.3
     '@shikijs/magic-move': ^4.6.0
     '@slidev/cli': ^53.2.1
     '@slidev/theme-default': ^0.25.0
     axe-core: ^4.14.1
     shiki: ^4.6.0
+    tailwindcss: ^4.3.5
     vitepress: 2.0.0-alpha.21
     vitepress-plugin-group-icons: ^1.8.2
     vue: ^3.5.47
@@ -73,3 +75,4 @@ cleanupUnusedCatalogs: true
 allowBuilds:
   taze: false
   '@slidev/cli': false
+  vue-demi: false

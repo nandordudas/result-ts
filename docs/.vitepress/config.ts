@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vitepress'
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons'
+import ui from '@nuxt/ui/vite'
 
 import pkg from '../../package.json' with { type: 'json' }
 import { writeLlmsFiles } from './llms.ts'
@@ -46,8 +47,20 @@ export default defineConfig({
       }),
     ],
   },
+    ssr: { noExternal: ['@nuxt/ui'] },
   lastUpdated: true,
   // The Hungarian docs were removed; older READMEs on npm still link to them. GitHub Pages has no
+      // Components are imported by name, and only the listed ones get their styles (test/docs-theme.test.ts).
+      // VitePress has its own router and color mode.
+      ui({
+        router: false,
+        colorMode: false,
+        autoImport: false,
+        components: false,
+        dts: false,
+        theme: { prefix: 'tw' },
+        experimental: { componentDetection: ['Alert', 'Badge', 'Button'] },
+      }),
   // server-side redirects, so its 404 page sends /hu/... to the English page.
   // Every other page names its canonical URL and gets its own link preview.
   transformHead(context) {

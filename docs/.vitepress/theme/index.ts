@@ -8,7 +8,6 @@ import ArchifyDiagram from './ArchifyDiagram.vue'
 import ChartImage from './ChartImage.vue'
 import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
-import ExperimentalBanner from './ExperimentalBanner.vue'
 import HeroLogo from './HeroLogo.vue'
 import { animatePageChanges } from './transitions.ts'
 
@@ -20,7 +19,9 @@ import '@fontsource/maple-mono/700.css'
 import 'virtual:group-icons.css'
 import './custom.css'
 
-// One page each uses these: they are not part of what every page loads.
+// A page or two use each of these: they are not part of what every page loads.
+const ExperimentalBanner = defineAsyncComponent(() => import('./ExperimentalBanner.vue'))
+import './ui.css'
 const SlidevDeck = defineAsyncComponent(() => import('./walkthrough/SlidevDeck.vue'))
 const WrapStory = defineAsyncComponent({
   loader: () => import('./walkthrough/WrapStory.vue'),

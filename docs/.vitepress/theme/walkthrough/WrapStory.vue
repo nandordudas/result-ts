@@ -1,6 +1,8 @@
 <!-- Steps through wrapping a throwing call in a Result, animating the code with
      @shikijs/magic-move and showing the toolset the wrapped value gains. -->
 <script setup lang="ts">
+import UBadge from '@nuxt/ui/components/Badge.vue'
+import UButton from '@nuxt/ui/components/Button.vue'
 import { ShikiMagicMove } from '@shikijs/magic-move/vue'
 import type { HighlighterCore } from 'shiki/core'
 import { useData } from 'vitepress'
@@ -13,7 +15,7 @@ import '@shikijs/magic-move/style.css'
 
 // Registered here, not only used in the template: oxlint's unused-imports fix cannot see
 // template usage and would delete a template-only import (test/docs-theme.test.ts guards this).
-defineOptions({ components: { ShikiMagicMove } })
+defineOptions({ components: { ShikiMagicMove, UBadge, UButton } })
 
 const props = withDefaults(defineProps<{ mode?: Mode }>(), { mode: 'sync' })
 
@@ -115,6 +117,12 @@ const grouped = computed(() =>
   Object.entries(groups).map(([id, label]) => ({ id, label, tools: tools.filter(tool => tool.group === id) })),
 )
 
+/** The look of a button: the chosen one of a group stands out. */
+const choice = (chosen: boolean) =>
+  chosen
+    ? ({ size: 'sm', color: 'primary', variant: 'subtle', class: 'ws-chosen' } as const)
+    : ({ size: 'sm', color: 'neutral', variant: 'outline' } as const)
+
 // Minimal inline markdown: `code` only.
 const inline = (text: string) =>
   text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!).replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -125,21 +133,19 @@ const inline = (text: string) =>
     <header class="ws-head">
       <div class="ws-inputs" role="group" :aria-label="t.input">
         <span class="ws-label">{{ t.input }}</span>
-        <button
+        <UButton
           v-for="item in inputs[mode]"
           :key="item.id"
-          type="button"
+          v-bind="choice(input === item.id)"
           :aria-pressed="input === item.id"
-          :class="{ active: input === item.id }"
+          :label="item.label"
           @click="input = item.id"
-        >
-          {{ item.label }}
-        </button>
+        />
       </div>
       <div class="ws-controls">
-        <button type="button" :disabled="index === 0" @click="go(index - 1)">← {{ t.prev }}</button>
-        <button type="button" @click="toggle">{{ playing ? t.pause : t.play }}</button>
-        <button type="button" :disabled="index === steps.length - 1" @click="go(index + 1)">{{ t.next }} →</button>
+        <UButton v-bind="choice(false)" :disabled="index === 0" @click="go(index - 1)">← {{ t.prev }}</UButton>
+        <UButton v-bind="choice(false)" :label="playing ? t.pause : t.play" @click="toggle" />
+        <UButton size="sm" :disabled="index === steps.length - 1" @click="go(index + 1)">{{ t.next }} →</UButton>
       </div>
     </header>
 
@@ -182,9 +188,9 @@ const inline = (text: string) =>
         <span class="ws-box-label">{{ t.out }}</span>
         <Transition name="ws-pop" mode="out-in">
           <div :key="output" class="ws-box-value">
-            <span v-if="kind === 'ok'" class="tag">Ok</span>
-            <span v-else-if="kind === 'err'" class="tag">Err</span>
-            <span v-else-if="kind === 'throws'" class="tag">💥</span>
+            <UBadge v-if="kind === 'ok'" color="success" size="sm" label="Ok" />
+            <UBadge v-else-if="kind === 'err'" color="error" size="sm" label="Err" />
+            <span v-else-if="kind === 'throws'">💥</span>
             <code>{{ output }}</code>
           </div>
         </Transition>
@@ -205,17 +211,16 @@ const inline = (text: string) =>
           <div class="ws-groups">
             <div v-for="(group, g) in grouped" :key="group.id" class="ws-group" :style="{ '--d': `${g * 90}ms` }">
               <span class="ws-group-label">{{ group.label }}</span>
-              <button
+              <UButton
                 v-for="tool in group.tools"
                 :key="tool.id"
-                type="button"
+                v-bind="choice(step.tool?.id === tool.id)"
                 class="ws-tool"
-                :class="{ active: step.tool?.id === tool.id }"
                 :title="tool.says"
                 @click="go(toolIndex(tool.id))"
               >
                 <code>{{ tool.name }}</code>
-              </button>
+              </UButton>
             </div>
           </div>
         </div>
@@ -240,30 +245,8 @@ const inline = (text: string) =>
   box-shadow: 0 0 0 2px var(--vp-c-brand-1);
 }
 
-button {
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 999px;
-  background: var(--vp-c-bg);
-  font-size: 0.85rem;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    color 0.2s;
-}
-
-button:hover:not(:disabled) {
-  border-color: var(--vp-c-brand-1);
-}
-
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-button.active {
-  border-color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
+/* The brand color is too faint on its own tint over the gray card (WCAG AA). */
+.wrap-story :deep(.ws-chosen) {
   color: var(--vp-code-color);
 }
 
@@ -306,6 +289,7 @@ button.active {
   border: 0;
   border-radius: 3px;
   background: var(--vp-c-divider);
+  transition: background-color 0.2s;
 }
 
 .ws-dots button.wrapped {
@@ -417,27 +401,6 @@ button.active {
   font-size: 0.82rem;
 }
 
-.tag {
-  padding: 0.05rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: white;
-  background: var(--vp-c-text-3);
-}
-
-.ok .tag {
-  background: #047857;
-}
-
-.err .tag {
-  background: #be123c;
-}
-
-.throws .tag {
-  background: transparent;
-}
-
 .ws-toolset {
   margin-top: 1rem;
   padding-top: 0.8rem;
@@ -476,10 +439,6 @@ button.active {
   border-radius: 10px;
   background: var(--vp-c-bg);
   animation: ws-rise 0.45s var(--d) both ease-out;
-}
-
-.ws-tool {
-  border-radius: 6px;
 }
 
 .ws-tool code {

@@ -1,0 +1,29 @@
+/*
+ * Nuxt UI for the few components that use it, in the colors of the site. Without Tailwind's reset: VitePress has its
+ * own. The utilities have a prefix, so none of them can match a class of VitePress or of a page.
+ */
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(tw);
+@import '@nuxt/ui';
+
+/* VitePress's variables know the color mode, and unlike Nuxt UI's palettes they are there before any script runs. */
+:root {
+  --ui-primary: var(--vp-c-brand-1);
+  --ui-success: var(--vp-c-success-1);
+  --ui-warning: var(--vp-c-warning-1);
+  --ui-error: var(--vp-c-danger-1);
+  --ui-bg: var(--vp-c-bg);
+  --ui-bg-muted: var(--vp-c-bg-soft);
+  --ui-bg-elevated: var(--vp-c-default-soft);
+  --ui-bg-accented: var(--vp-c-default-3);
+  --ui-bg-inverted: var(--vp-c-text-1);
+  --ui-text: var(--vp-c-text-1);
+  --ui-text-dimmed: var(--vp-c-text-3);
+  --ui-text-muted: var(--vp-c-text-2);
+  --ui-text-toned: var(--vp-c-text-2);
+  --ui-text-highlighted: var(--vp-c-text-1);
+  --ui-text-inverted: var(--vp-c-bg);
+  --ui-border: var(--vp-c-divider);
+  --ui-border-muted: var(--vp-c-divider);
+  --ui-border-accented: var(--vp-c-border);
+}
