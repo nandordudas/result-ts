@@ -215,6 +215,7 @@ describe('tryCatch', () => {
     { title: 'an Error', thrown: new Error('e') },
     { title: 'a subclass of Error', thrown: new HttpError('404') },
     { title: 'an Error from another realm', thrown: runInNewContext('new TypeError("far")') as Error },
+    { title: 'an error made without calling Error, as before ES2015', thrown: Object.create(Error.prototype) as Error },
   ])('keeps $title as the error', ({ thrown }) => {
     expect(tryCatch(raise(thrown)).unwrapErr()).toBe(thrown)
   })
@@ -234,6 +235,14 @@ describe('tryCatch', () => {
     expect(error).toStrictEqual(new Error(message, { cause: thrown }))
     expect(Object.hasOwn(error, 'cause')).toBe(true)
     expect(error.cause).toBe(thrown)
+  })
+
+  it('wraps even a revoked Proxy, for which `instanceof` throws', () => {
+    const { proxy, revoke } = Proxy.revocable({}, {})
+    revoke()
+    const error = tryCatch(raise(proxy)).unwrapErr()
+    expect(error.message).toBe('result-ts:nonError')
+    expect(error.cause === proxy).toBe(true)
   })
 
   it('gives the mapper the thrown value itself, and returns Err of its result', () => {

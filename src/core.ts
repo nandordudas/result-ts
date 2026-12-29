@@ -380,27 +380,27 @@ export function err<const E, T = never>(error: E): Result<T, E> {
 
 // ---------- thrown values ----------
 
-// Error.isError (ES2026) also recognizes Errors from other realms (vm, iframes).
-// Runtimes without it (older browsers) fall back to instanceof.
-const isError: (value: unknown) => value is Error =
-  typeof Error.isError === 'function'
-    ? (value): value is Error => Error.isError(value)
-    : (value): value is Error => value instanceof Error
+/**
+ * Error.isError (ES2026) also recognizes Errors from other realms (vm, iframes); older runtimes do not have it.
+ * It is false for errors made without calling `Error`, such as those of `util.inherits`: `instanceof` finds these.
+ */
+const isError = (value: unknown): value is Error =>
+  value instanceof Error || (typeof Error.isError === 'function' && Error.isError(value))
 
 /**
- * Text for a thrown non-Error value.
- * String() throws for a null-prototype object or a throwing toString; the default mapper must never throw.
+ * Default mapper: an Error is kept, anything else is wrapped in one with the original as `cause`. It must never throw:
+ * `instanceof` does for a revoked Proxy, `String` for a null-prototype object or a throwing toString.
  */
-function describe(thrown: unknown): string {
+function toError(thrown: unknown): Error {
+  let text
   try {
-    return String(thrown)
+    if (isError(thrown)) return thrown
+    text = String(thrown)
   } catch {
-    return textFor('nonError')
+    text = textFor('nonError')
   }
+  return new Error(text, { cause: thrown })
 }
-
-/** Default mapper: an Error is kept, anything else is wrapped in one with the original as `cause`. */
-const toError = (e: unknown): Error => (isError(e) ? e : new Error(describe(e), { cause: e }))
 
 /**
  * The Err for a thrown value. Anything but a function counts as "no mapper":
