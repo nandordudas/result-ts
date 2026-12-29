@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600">
+    <path d="M150 170H1050" stroke="#10b981" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M430 170V345H610" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M720 170V345" stroke="#f43f5e" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="89" y="140" width="121" height="60" rx="16" fill="#10242e" stroke="#0ea5e9" stroke-width="3"/>
+    <text x="150" y="178" font-size="24" fill="#bae6fd" text-anchor="middle">begin</text>
+    <rect x="369" y="140" width="121" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="430" y="178" font-size="24" fill="#a7f3d0" text-anchor="middle">debit</text>
+    <rect x="652" y="140" width="136" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="720" y="178" font-size="24" fill="#a7f3d0" text-anchor="middle">credit</text>
+    <rect x="972" y="140" width="136" height="60" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="1040" y="178" font-size="24" fill="#a7f3d0" text-anchor="middle">commit</text>
+    <rect x="637" y="315" width="165" height="60" rx="16" fill="#2a1a22" stroke="#f43f5e" stroke-width="3"/>
+    <text x="720" y="353" font-size="24" fill="#fecdd3" text-anchor="middle">rollback</text>
+  </g>
+</svg>
