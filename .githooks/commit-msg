@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # changelogithub builds the release notes from conventional commits.
 types='feat|fix|docs|build|test|style|refactor|perf|ci|chore|revert'
 head -n 1 "$1" | grep -Eq "^(($types)(\([a-z0-9/-]+\))?!?: .+|Merge |Revert |Reapply |fixup! |squash! |amend! )" || {

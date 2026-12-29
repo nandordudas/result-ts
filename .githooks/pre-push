@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # The checks of CI, before a branch is pushed. Pushing a tag or deleting a branch changes no code.
 while read -r _ sha ref _; do
   case "$ref $sha" in

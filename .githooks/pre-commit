@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Enabled by `pnpm install` (the `prepare` script). Takes about two seconds.
 pnpm run --silent lint >/dev/null || {
   echo 'pre-commit: lint failed. Run `pnpm lint:fix`, then `pnpm lint`.' >&2
