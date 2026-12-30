@@ -37,6 +37,10 @@ Jest 27 and older compare only what a result yields when iterated, so any two `O
 
 The brand is public by design (any copy of the package must find it), so a guard **identifies** results, it does not authenticate them: code in the same realm can forge one. Data from JSON or `postMessage` cannot carry the symbol; check it with [`Result.isJSON`](./serialization#receiving) instead.
 
+::: warning Do not extend `Ok` or `Err`
+A subclass inherits the brand check, so `instanceof` finds every `Err` in it: with `class NotFound extends Err<never, string> {}`, `err('x') instanceof NotFound` is `true`. To tell failures apart, give the error a `type`: see [tagged errors](./tagged-errors).
+:::
+
 For hot paths, `r.ok` is the fastest check - see [Performance](/reference/performance).
 
 ## `UnwrapError`
