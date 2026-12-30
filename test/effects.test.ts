@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import { applyEffects, chosen, followEffects } from '../docs/.vitepress/theme/effects.ts'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
+
+import { animateAppearance } from '../docs/.vitepress/theme/appearance.ts'
+import { applyEffects, chosen, effects, followEffects } from '../docs/.vitepress/theme/effects.ts'
 
 const root = document.documentElement
 
@@ -38,5 +43,77 @@ describe('the stored choices', () => {
     localStorage.removeItem('fx:cards')
     dispatchEvent(new Event(event))
     expect(root.hasAttribute('data-fx-cards')).toBe(false)
+  })
+
+  // A misspelled selector changes nothing, without a word.
+  it('has only selectors for variants that exist', () => {
+    const css = readFileSync(join(import.meta.dirname, '../docs/.vitepress/theme/effects.css'), 'utf8')
+    const known = Object.entries(effects).flatMap(([effect, variants]) => variants.map(name => `${effect}=${name}`))
+    const used = [...css.matchAll(/\[data-(?:fx-(\w+)|switch)='(\w+)'\]/g)].map(
+      ([, name = 'theme', v]) => `${name}=${v}`,
+    )
+    expect(used.length).toBeGreaterThan(0)
+    expect(used.filter(variant => !known.includes(variant))).toEqual([])
+  })
+})
+
+describe('the switch between light and dark', () => {
+  const isDark = ref(false)
+  let starts: { finish: () => void }[]
+  let animate: (event: Event) => void
+
+  /** Presses a switch whose middle is at 50, 20. */
+  function press() {
+    const button = document.createElement('button')
+    button.getBoundingClientRect = () => new DOMRect(40, 10, 20, 20)
+    button.addEventListener('click', animate)
+    button.click()
+  }
+
+  beforeEach(() => {
+    starts = []
+    isDark.value = false
+    animate = animateAppearance(isDark)
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    Object.assign(document, {
+      startViewTransition: (update: () => Promise<void>) => {
+        const { promise, resolve } = Promise.withResolvers<void>()
+        starts.push({ finish: resolve })
+        return { ready: update(), finished: promise }
+      },
+    })
+  })
+
+  it('spreads the chosen effect from the middle of the switch and cleans up', async () => {
+    localStorage.setItem('fx:theme', 'wipe')
+    press()
+    expect(isDark.value).toBe(true)
+    expect(root.dataset.switch).toBe('wipe')
+    expect(root.style.getPropertyValue('--switch-x')).toBe('50px')
+    expect(root.style.getPropertyValue('--switch-y')).toBe('20px')
+    starts[0]!.finish()
+    await vi.waitFor(() => expect(root.dataset.switch).toBeUndefined())
+  })
+
+  it('leaves the second of two quick switches alone when the first one ends', async () => {
+    press()
+    press()
+    expect(isDark.value).toBe(false)
+    starts[0]!.finish()
+    await nextTick()
+    await nextTick()
+    expect(root.dataset.switch).toBe('ripple')
+  })
+
+  it.each([
+    ['the effect is off', () => localStorage.setItem('fx:theme', 'none')],
+    ['the visitor prefers reduced motion', () => vi.stubGlobal('matchMedia', () => ({ matches: true }))],
+    ['the browser has no view transitions', () => Reflect.deleteProperty(document, 'startViewTransition')],
+  ])('changes the colors at once when %s', (_, arrange) => {
+    arrange()
+    press()
+    expect(isDark.value).toBe(true)
+    expect(starts).toEqual([])
+    expect(root.dataset.switch).toBeUndefined()
   })
 })

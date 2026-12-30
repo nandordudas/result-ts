@@ -1,0 +1,110 @@
+/*
+ * The effects of effects.ts. A default has no attribute on <html>, so it is there before any script runs; every other
+ * variant is `data-fx-<effect>="<variant>"`.
+ */
+@property --wave {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --sweep {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/*
+ * theme: light to dark and back (appearance.ts). `data-switch` is there only while it runs. The group moves the edge, and
+ * the two pictures in it are masked along that edge.
+ */
+:root[data-switch] * {
+  view-transition-name: none !important;
+}
+
+:root[data-switch]::view-transition {
+  pointer-events: none;
+}
+
+:root[data-switch]::view-transition-old(root),
+:root[data-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* A soft wave with a crest in the colors of the logo, which shows where the old picture is gone and the new one is faint. */
+:root[data-switch='ripple'] {
+  &::view-transition-group(root) {
+    background: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      #10b981 calc(var(--wave) - 9rem),
+      #0ea5e9 calc(var(--wave) - 4rem),
+      #f43f5e var(--wave)
+    );
+    animation: wave 0.9s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-old(root) {
+    mask: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      transparent calc(var(--wave) - 5rem),
+      #000 var(--wave)
+    );
+  }
+
+  &::view-transition-new(root) {
+    mask: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      #000 calc(var(--wave) - 9rem),
+      transparent calc(var(--wave) - 1rem)
+    );
+  }
+}
+
+:root[data-switch='circle'] {
+  &::view-transition-group(root) {
+    animation: wave 0.6s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    clip-path: circle(var(--wave) at var(--switch-x) var(--switch-y));
+  }
+}
+
+:root[data-switch='wipe'] {
+  &::view-transition-group(root) {
+    animation: sweep 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    mask: linear-gradient(255deg, #000 var(--sweep), transparent calc(var(--sweep) + 25%));
+  }
+}
+
+:root[data-switch='fade'] {
+  &::view-transition-new(root) {
+    animation: fade-in 0.35s ease both;
+  }
+}
+
+/* Past the farthest corner, by the width of the soft edge. */
+@keyframes wave {
+  to {
+    --wave: calc(var(--switch-r) + 9rem);
+  }
+}
+
+@keyframes sweep {
+  from {
+    --sweep: -25%;
+  }
+  to {
+    --sweep: 100%;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

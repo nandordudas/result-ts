@@ -2,8 +2,9 @@ import type { Theme } from 'vitepress'
 import { useData, useRoute, withBase } from 'vitepress'
 // Without Inter (loaded from Google Fonts); Figtree and Maple Mono are self-hosted below.
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { defineAsyncComponent, h, hydrateOnVisible, onMounted, watch } from 'vue'
+import { defineAsyncComponent, h, hydrateOnVisible, onMounted, provide, watch } from 'vue'
 
+import { animateAppearance } from './appearance.ts'
 import ArchifyDiagram from './ArchifyDiagram.vue'
 import PostHeader from './blog/PostHeader.vue'
 import ChartImage from './ChartImage.vue'
@@ -23,6 +24,7 @@ import 'virtual:group-icons.css'
 import './custom.css'
 import './ui.css'
 import './blog/blog.css'
+import './effects.css'
 
 // A page or two use each of these: they are not part of what every page loads.
 const BlogIndex = defineAsyncComponent(() => import('./blog/BlogIndex.vue'))
@@ -52,6 +54,7 @@ export default {
     })
   },
   setup() {
+    provide('toggle-appearance', animateAppearance(useData().isDark))
     // VitePress gives only its doc pages a <main>.
     const route = useRoute()
     const markMain = () => document.querySelector('.VPHome, .VPPage, .NotFound')?.setAttribute('role', 'main')
