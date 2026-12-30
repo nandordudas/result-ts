@@ -110,6 +110,14 @@ describe('the switch between light and dark', () => {
     await vi.waitFor(() => expect(root.dataset.switch).toBeUndefined())
   })
 
+  // happy-dom has no WebGL, like some browsers.
+  it('takes another effect when the liquid cannot be drawn', async () => {
+    localStorage.setItem('fx:theme', 'liquid')
+    press()
+    await vi.waitFor(() => expect(root.dataset.switch).toBe('ripple'))
+    expect(isDark.value).toBe(true)
+  })
+
   it('leaves the second of two quick switches alone when the first one ends', async () => {
     press()
     press()

@@ -4,7 +4,7 @@
 /** Every effect with its variants, the default first. `none` and `plain` turn an effect off. */
 export const effects = {
   /** The switch between light and dark (appearance.ts). */
-  theme: ['ripple', 'circle', 'wipe', 'fade', 'none'],
+  theme: ['ripple', 'circle', 'wipe', 'fade', 'liquid', 'none'],
   /** The change from page to page (transitions.ts). */
   page: ['blur', 'rise', 'fade', 'zoom', 'jelly', 'none'],
   /** The border of the cards on the home page and in the blog. */

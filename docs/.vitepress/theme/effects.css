@@ -146,6 +146,61 @@
   }
 }
 
+/*
+ * The liquid (liquid/wave.ts) is a picture of its own above the page. It moves `--wave` too, so that the edge of the new
+ * picture stays under it.
+ */
+:root[data-switch='liquid'] {
+  .liquid-wave {
+    view-transition-name: liquid !important;
+  }
+
+  &::view-transition-group(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    clip-path: circle(max(0px, var(--wave) - 45px) at var(--switch-x) var(--switch-y));
+  }
+
+  &::view-transition-group(liquid),
+  &::view-transition-new(liquid) {
+    animation: none;
+  }
+
+  &::view-transition-old(liquid) {
+    display: none;
+  }
+}
+
+/* The copy of the page that the liquid bends (liquid/page.ts). It stands still, as a picture does. */
+.page-copy {
+  width: 100vw;
+  height: 100vh;
+  background: var(--vp-c-bg);
+
+  > div {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    view-transition-name: none !important;
+  }
+}
+
+.liquid-wave,
+.page-picture {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
 /* Past the farthest corner, by the width of the soft edge. */
 @keyframes wave {
   to {
