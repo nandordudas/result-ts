@@ -1,4 +1,4 @@
-<!-- The effects of the site, at the end of the menu of the version. VitePress shows it in the bar, in the `⋯` menu and on
+<!-- The effects and fonts of the site, at the end of the menu of the version. VitePress shows it in the bar, in the `⋯` menu and on
      the screen of a phone. -->
 <script setup lang="ts">
 import { computed, onMounted, reactive, useId, useTemplateRef } from 'vue'
@@ -19,10 +19,13 @@ const labels: Record<Effect, string> = {
   cards: 'Cards',
   hero: 'Home page title',
   details: 'Details',
+  text: 'Text',
+  code: 'Code',
 }
 
 const groups: { title: string; choices: Effect[] }[] = [
   { title: 'Effects', choices: ['theme', 'page', 'cards', 'hero', 'details'] },
+  { title: 'Fonts', choices: ['text', 'code'] },
 ]
 
 const id = useId()

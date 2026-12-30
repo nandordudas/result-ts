@@ -411,6 +411,31 @@
   --hl-tile: 0.5;
 }
 
+/* fonts */
+:root[data-fx-text='atkinson'] {
+  --vp-font-family-base: 'Atkinson Hyperlegible Next Variable', sans-serif;
+}
+
+:root[data-fx-text='system'] {
+  --vp-font-family-base: system-ui, sans-serif;
+}
+
+/* A serif for long texts: the menus stay in Figtree. */
+:root[data-fx-text='literata'] .vp-doc {
+  font-family: 'Literata Variable', Georgia, serif;
+}
+
+/* The features of a font mean something else in the next one. */
+:root[data-fx-code='ioskeley'] {
+  --vp-font-family-mono: 'Ioskeley Mono', ui-monospace, monospace;
+  --code-features: 'calt';
+}
+
+:root[data-fx-code='obel'] {
+  --vp-font-family-mono: 'Obel Mono', ui-monospace, monospace;
+  --code-features: normal;
+}
+
 /* details */
 :root:not([data-fx-details='plain']) {
   --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 78%, transparent);

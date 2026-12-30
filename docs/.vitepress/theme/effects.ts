@@ -14,6 +14,10 @@ export const effects = {
   hero: ['aurora', 'grid', 'liquid', 'plain'],
   /** Hairlines, frames, buttons and the bar at the top. */
   details: ['refined', 'bouncy', 'plain'],
+  /** The font of the pages (fonts.css). */
+  text: ['figtree', 'atkinson', 'literata', 'system'],
+  /** The font of the code. */
+  code: ['maple', 'ioskeley', 'obel'],
 } as const satisfies Record<string, readonly [string, ...string[]]>
 
 export type Effect = keyof typeof effects

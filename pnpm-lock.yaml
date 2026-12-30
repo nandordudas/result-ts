@@ -205,9 +205,15 @@ catalogs:
       specifier: ^7.0.2
       version: 7.0.2
   docs:
+    '@fontsource-variable/atkinson-hyperlegible-next':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource-variable/figtree':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource-variable/literata':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource/maple-mono':
       specifier: ^5.3.0
       version: 5.3.0
@@ -360,9 +366,15 @@ importers:
       '@electric-sql/pglite':
         specifier: catalog:examples
         version: 0.6.1
+      '@fontsource-variable/atkinson-hyperlegible-next':
+        specifier: catalog:docs
+        version: 5.3.1
       '@fontsource-variable/figtree':
         specifier: catalog:docs
         version: 5.3.0
+      '@fontsource-variable/literata':
+        specifier: catalog:docs
+        version: 5.3.1
       '@fontsource/maple-mono':
         specifier: catalog:docs
         version: 5.3.0
@@ -1072,8 +1084,14 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
+  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1':
+    resolution: {integrity: sha512-5WrRLGrLfPmNgLWayN2e5PF7VUk6UE9D1FhQ0QVWZJ4vvCyet5+4n0egqBYTtituEr6JGl/L3DUk2Rd11sl3uA==}
+
   '@fontsource-variable/figtree@5.3.0':
     resolution: {integrity: sha512-VRVodD7OiG7apQwE8/2fMjaqpY/a0qRJqL5HtYj8CKIVps+9amaFcdfKmDIf7iqYQx6iPLlArVXAfKeIZmVcNQ==}
+
+  '@fontsource-variable/literata@5.3.1':
+    resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
 
   '@fontsource/maple-mono@5.3.0':
     resolution: {integrity: sha512-8N3FVDWphO/971tZIig9D558j9jf09fWYIXFjgv7DKJEvDjtgfATx1ScWHdTCsf+tufFS5M1bAa4AumVBKPhSQ==}
@@ -7342,7 +7360,11 @@ snapshots:
       '@floating-ui/utils': 0.2.13
       vue: 3.5.47(typescript@7.0.2)
 
+  '@fontsource-variable/atkinson-hyperlegible-next@5.3.1': {}
+
   '@fontsource-variable/figtree@5.3.0': {}
+
+  '@fontsource-variable/literata@5.3.1': {}
 
   '@fontsource/maple-mono@5.3.0': {}
 
@@ -8827,7 +8849,7 @@ snapshots:
 
   '@tiptap/extension-bubble-menu@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)':
     dependencies:
-      '@floating-ui/dom': 1.8.0
+      '@floating-ui/dom': 1.8.1
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
 
@@ -8864,7 +8886,7 @@ snapshots:
 
   '@tiptap/extension-drag-handle@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/extension-collaboration@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@tiptap/y-tiptap@3.3.3(prosemirror-model@1.26.0)(prosemirror-state@1.4.4)(prosemirror-view@1.46.0)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33))(@tiptap/extension-node-range@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@tiptap/y-tiptap@3.3.3(prosemirror-model@1.26.0)(prosemirror-state@1.4.4)(prosemirror-view@1.46.0)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))':
     dependencies:
-      '@floating-ui/dom': 1.8.0
+      '@floating-ui/dom': 1.8.1
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/extension-collaboration': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@tiptap/y-tiptap@3.3.3(prosemirror-model@1.26.0)(prosemirror-state@1.4.4)(prosemirror-view@1.46.0)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(yjs@13.6.33)
       '@tiptap/extension-node-range': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)

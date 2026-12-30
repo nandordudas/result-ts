@@ -85,6 +85,8 @@ describe('the stored choices', () => {
     )
     expect(used.length).toBeGreaterThan(0)
     expect(used.filter(variant => !known.includes(variant))).toEqual([])
+    const fonts = [...effects.text.slice(1).map(v => `text=${v}`), ...effects.code.slice(1).map(v => `code=${v}`)]
+    expect(used).toEqual(expect.arrayContaining(fonts))
   })
 })
 

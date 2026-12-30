@@ -1,0 +1,44 @@
+/*
+ * The fonts next to Figtree and Maple Mono. A browser loads a file only when the page uses the font, so whoever stays
+ * with the defaults never does. Obel and Ioskeley are cut down to Latin, punctuation and box drawing, with
+ * `pyftsubset`: the full Ioskeley is 500 kB per style. Their license is in fonts/OFL.txt.
+ */
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource-variable/literata/wght.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+
+@font-face {
+  font-family: 'Obel Mono';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/obel-mono.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Obel Mono';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/obel-mono-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Ioskeley Mono';
+  font-display: swap;
+  src: url('./fonts/ioskeley-mono.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Ioskeley Mono';
+  font-style: italic;
+  font-display: swap;
+  src: url('./fonts/ioskeley-mono-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Ioskeley Mono';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/ioskeley-mono-bold.woff2') format('woff2');
+}
