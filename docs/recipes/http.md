@@ -6,7 +6,7 @@ description: 'A fetch wrapper with a tagged error for every failure mode, and a 
 
 A `fetch` wrapper where every failure mode is a tagged error in the signature: network, timeout, caller abort, HTTP status, invalid JSON, and decoding. A generic `withRetry` retries only what is transient.
 
-<ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" :height="640" />
+<ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" />
 
 ## Highlights
 

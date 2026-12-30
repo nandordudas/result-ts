@@ -53,7 +53,7 @@ Messages have no return value. You send one, and at some point others come in. S
 
 `Promise.withResolvers` returns a promise together with its `resolve`. The listener from above finds it by the number and calls it.
 
-<ArchifyDiagram name="worker" title="Results across a worker thread" :height="680" />
+<ArchifyDiagram name="worker" title="Results across a worker thread" />
 
 ## Nobody waits forever
 

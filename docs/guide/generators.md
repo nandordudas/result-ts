@@ -21,7 +21,7 @@ Real operations have several steps that each can fail. With combinators the nest
 
 It is Rust's `?` operator, spelled `yield*`.
 
-<ArchifyDiagram name="gen" title="Result.gen: how one call runs" :height="560" />
+<ArchifyDiagram name="gen" title="Result.gen: how one call runs" />
 
 ## Async: `Result.genAsync`
 

@@ -55,7 +55,7 @@ Embed: `<DocsVideo name="<name>" title="What happens in it, for those who do not
 
 Use the `archify` skill. Source in `docs/diagrams/<name>.<type>.json`, delivered HTML in `docs/public/diagrams/<name>.html`, citations pinned to a pushed commit.
 
-Embed: `<ArchifyDiagram name="<name>" title="…" :height="640" />`. Choose the height so that the whole drawing shows without scrolling inside the frame.
+Embed: `<ArchifyDiagram name="<name>" title="…" />`. The frame takes the proportions of the drawing from the delivered HTML.
 
 ### Cover
 

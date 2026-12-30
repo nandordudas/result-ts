@@ -41,7 +41,7 @@ Each variant carries what its handler needs and nothing more: a timeout knows it
 
 ## One function that never rejects
 
-<ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" :height="640" />
+<ArchifyDiagram name="http" title="HTTP client: every failure is a tagged Err" />
 
 The top row is the path you hope for. Every step can leave it, and each exit has its own tag. In code:
 
