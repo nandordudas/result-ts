@@ -280,3 +280,65 @@
     translate: 0 -3rem;
   }
 }
+
+/* details */
+:root:not([data-fx-details='plain']) {
+  --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 78%, transparent);
+  --vp-nav-backdrop-filter: blur(14px) saturate(1.6);
+
+  /* There the bar scrolls with the page and is transparent: a filter would only cut a band out of the aurora. */
+  @media (width < 60rem) {
+    .VPNavBar.home {
+      --vp-nav-backdrop-filter: none;
+    }
+  }
+
+  .vp-doc h2 {
+    border-top-color: transparent;
+    border-image: linear-gradient(90deg, var(--vp-c-brand-2), var(--vp-c-divider) 6rem, transparent) 1;
+  }
+
+  /* Around the block, where highlighted lines do not cover it. A block with tabs or a title has one frame. */
+  .vp-doc :is(div[class*='language-'], .vp-code-group, .vp-code-block-title) {
+    outline: 1px solid var(--vp-c-divider);
+  }
+
+  .vp-doc :is(.vp-code-group, .vp-code-block-title) {
+    border-radius: 8px;
+
+    div[class*='language-'] {
+      outline: none;
+    }
+  }
+
+  /* The margin below the code would be inside the frame. */
+  .vp-doc .vp-code-block-title {
+    margin-bottom: 16px;
+
+    > div[class*='language-'] {
+      margin-bottom: 0;
+    }
+  }
+
+  .VPButton.brand {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 2px rgb(0 0 0 / 0.2);
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s;
+
+    &:hover {
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        0 6px 24px -6px rgb(16 185 129 / 0.6);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .VPButton:active {
+      scale: 0.97;
+    }
+  }
+}
