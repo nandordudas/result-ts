@@ -2,6 +2,8 @@
 // with localStorage['fx:theme'] = 'wipe'. The styles are in effects.css. Only what a visitor picks is stored.
 import { shallowReactive } from 'vue'
 
+import { changeFont } from './fonts.ts'
+
 /** Every effect with its variants, the default first. `none` and `plain` turn an effect off. */
 export const effects = {
   /** The switch between light and dark (appearance.ts). */
@@ -34,7 +36,7 @@ export function chosen(effect: Effect): string {
 /** What was picked where the browser blocks the storage: it counts until the page is closed. */
 const unsaved: { [effect in Effect]?: string } = {}
 
-/** Stores a choice and applies it. The default is not stored: whoever has it also gets the next one. */
+/** Stores a choice and applies it; a font fades in. The default is not stored: whoever has it also gets the next one. */
 export function choose(effect: Effect, variant: string): void {
   try {
     if (variant === effects[effect][0]) localStorage.removeItem(`fx:${effect}`)
@@ -42,7 +44,8 @@ export function choose(effect: Effect, variant: string): void {
   } catch {
     unsaved[effect] = variant
   }
-  applyEffects()
+  if (effect === 'text' || effect === 'code') void changeFont(variant, applyEffects)
+  else applyEffects()
 }
 
 /** Puts every choice other than the default on <html>, as `data-fx-…`, for effects.css. */

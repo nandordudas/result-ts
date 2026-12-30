@@ -173,6 +173,94 @@ describe('the switch between light and dark', () => {
   })
 })
 
+describe('the change of a font', () => {
+  let starts: { fonts: string[]; names: string[]; finish: () => void }[]
+  let load: (font: string) => Promise<unknown>
+  let loaded: string[]
+
+  const names = () => Array.from(document.querySelectorAll<HTMLElement>('p'), part => part.style.viewTransitionName)
+
+  beforeEach(() => {
+    starts = []
+    loaded = []
+    load = () => Promise.resolve()
+    // One paragraph is on the screen, one on its edge, and one below.
+    document.body.innerHTML = '<div class="vp-doc"><div><p></p><p></p><p></p></div></div>'
+    for (const [index, part] of document.querySelectorAll('p').entries())
+      part.getBoundingClientRect = () => new DOMRect(0, (index * innerHeight) / 1.5, 100, 50)
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    Object.assign(document, {
+      fonts: Object.assign([{ family: '"Figtree Variable"' }, { family: '"Literata Variable"' }], {
+        load: async (font: string) => {
+          await load(font)
+          loaded.push(font)
+        },
+      }),
+      startViewTransition: (update: () => void) => {
+        const { promise, resolve } = Promise.withResolvers<void>()
+        starts.push({ fonts: [...loaded], names: names(), finish: resolve })
+        update()
+        return { ready: Promise.resolve(), finished: promise }
+      },
+    })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    Reflect.deleteProperty(document, 'startViewTransition')
+    Reflect.deleteProperty(document, 'fonts')
+  })
+
+  it('loads the font, then moves the blocks on the screen on their own, and cleans up', async () => {
+    choose('text', 'literata')
+    expect(root.hasAttribute('data-fx-text')).toBe(false)
+    await vi.waitFor(() => expect(root.getAttribute('data-fx-text')).toBe('literata'))
+    expect(starts[0]!.fonts).toEqual(['1em', 'bold 1em', 'italic 1em'].map(style => `${style} "Literata Variable"`))
+    expect(starts[0]!.names).toEqual(['font-0', 'font-1', ''])
+    expect(root.dataset.fontChange).toBe('')
+    starts[0]!.finish()
+    await vi.waitFor(() => expect(root.dataset.fontChange).toBeUndefined())
+    expect(names()).toEqual(['', '', ''])
+  })
+
+  it('leaves the second of two quick changes alone when the first one ends', async () => {
+    choose('text', 'literata')
+    choose('text', 'figtree')
+    await vi.waitFor(() => expect(starts).toHaveLength(2))
+    expect(root.hasAttribute('data-fx-text')).toBe(false)
+    starts[0]!.finish()
+    await nextTick()
+    await nextTick()
+    expect(root.dataset.fontChange).toBe('')
+    expect(names()).toEqual(['font-0', 'font-1', ''])
+    starts[1]!.finish()
+    await vi.waitFor(() => expect(names()).toEqual(['', '', '']))
+  })
+
+  it.each([
+    ['does not wait for a slow network for more than a second', () => new Promise(() => {})],
+    ['takes the next font of the list without the network', () => Promise.reject(new Error('offline'))],
+  ])('%s', async (_, answer) => {
+    vi.useFakeTimers()
+    load = answer
+    choose('text', 'literata')
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(root.getAttribute('data-fx-text')).toBe('literata')
+    expect(starts[0]!.fonts).toEqual([])
+  })
+
+  it.each([
+    ['the visitor prefers reduced motion', () => vi.stubGlobal('matchMedia', () => ({ matches: true }))],
+    ['the browser has no view transitions', () => Reflect.deleteProperty(document, 'startViewTransition')],
+  ])('happens at once when %s', (_, arrange) => {
+    arrange()
+    choose('text', 'literata')
+    expect(root.getAttribute('data-fx-text')).toBe('literata')
+    expect(starts).toEqual([])
+    expect(names()).toEqual(['', '', ''])
+  })
+})
+
 // What moves by itself may not go on for more than five seconds (WCAG 2.2.2).
 describe('the moving parts come to rest', () => {
   /** How many seconds it takes, in steps of a frame. */
