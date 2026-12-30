@@ -14,9 +14,10 @@ describe('docs snippets', () => {
 
   it('getting-started: a URL gives its port or the error that stopped it', async () => {
     const { describePort } = await import('./getting-started.ts')
-    expect(['http://localhost:8080', 'http://localhost', 'nope'].map(describePort)).toEqual([
+    expect(['http://localhost:8080', 'http://localhost', 'http://localhost:80', 'nope'].map(describePort)).toEqual([
       'port 8080',
-      'the URL has no port',
+      'no port, or the default one',
+      'no port, or the default one',
       'not a URL: nope',
     ])
   })

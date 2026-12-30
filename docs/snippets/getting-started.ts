@@ -58,7 +58,7 @@ export function describePort(raw: string): string {
       err: e =>
         Result.matchTag(e, {
           InvalidUrl: ({ raw }) => `not a URL: ${raw}`,
-          InvalidPort: () => 'the URL has no port',
+          InvalidPort: () => 'no port, or the default one',
         }),
     })
 }
