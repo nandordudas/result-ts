@@ -54,6 +54,13 @@ When you upgrade: code that relied on the `false` branch of `isTagged` with such
 
 1.10.2 changes no code of the library. The documentation has a [blog](/blog/) with a [feed](https://result-ts.dev/feed.xml): its articles tell the stories behind the recipes. Short videos show how results move, for example in [Transforming](/guide/transforming) and [Resource cleanup](/guide/resources).
 
+1.10.3 fixes two rare cases in which an error got lost:
+
+- A [text function](/guide/messages) that throws no longer hides the error it should describe. The `UnwrapError` and its `cause` were lost, and [`rollbackOnErr`](./api#rollbackonerr) and `Result.try` threw instead of returning the `Err`. The error now shows its key, as it does when the function returns nothing.
+- [`rollbackOnErr`](./api#rollbackonerr) with a driver that retries: the call could return `Ok` for a transaction that failed, when the driver gave up with the error of an earlier attempt, or the `Err` of an earlier attempt while the last one was still running. It now rejects in both cases.
+
+Visitors of the documentation can choose its effects and fonts, in the menu of the version.
+
 ## 1.9
 
 New:
