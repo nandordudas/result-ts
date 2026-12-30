@@ -108,3 +108,54 @@
     opacity: 0;
   }
 }
+
+/* page: the default, `blur`, is in custom.css. */
+:root[data-fx-page='rise']:not([data-switch]) {
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: page-in 0.24s 0.06s ease-out both;
+  }
+}
+
+:root[data-fx-page='fade']:not([data-switch]) {
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: fade-in 0.24s ease-out both;
+  }
+}
+
+:root[data-fx-page='zoom']:not([data-switch]) {
+  &::view-transition-old(root) {
+    animation: zoom-out 0.16s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: zoom-in 0.28s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes zoom-out {
+  to {
+    opacity: 0;
+    scale: 1.02;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

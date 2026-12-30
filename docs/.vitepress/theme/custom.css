@@ -96,7 +96,7 @@ html:not(.dark) .only-dark {
 }
 
 /*
- * Page changes (theme/transitions.ts): the old page fades out, the new one rises in. The bar and the sidebar are the
+ * Page changes (theme/transitions.ts): the old page blurs out, the new one comes into focus. The bar and the sidebar are the
  * same on both pages, so they have names of their own and stand still.
  */
 /* Only while a page changes: a name cuts the bar off from the page behind it, and its glass would not blur that. */
@@ -117,16 +117,24 @@ html:not(.dark) .only-dark {
 }
 
 ::view-transition-old(root) {
-  animation: page-out 0.12s ease-in both;
+  animation: blur-out 0.18s ease-in both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 0.24s 0.06s ease-out both;
+  animation: blur-in 0.32s 0.08s ease-out both;
 }
 
-@keyframes page-out {
+@keyframes blur-out {
   to {
     opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
   }
 }
 
