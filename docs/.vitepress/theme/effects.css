@@ -227,3 +227,56 @@
     --beam: 360deg;
   }
 }
+
+/* hero */
+:root:not([data-fx-hero='plain']) .VPHero {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Fine lines that fade out before they reach the text. */
+  &::before {
+    background:
+      linear-gradient(var(--hero-line) 1px, transparent 1px) 50% 0 / 4rem 4rem,
+      linear-gradient(90deg, var(--hero-line) 1px, transparent 1px) 50% 0 / 4rem 4rem;
+    mask: radial-gradient(60% 75% at 68% 40%, #000, transparent);
+  }
+}
+
+:root {
+  --hero-line: rgb(15 23 42 / 0.055);
+  --aurora: 0.16;
+}
+
+.dark {
+  --hero-line: rgb(255 255 255 / 0.045);
+  --aurora: 0.2;
+}
+
+:root:not([data-fx-hero]) .VPHero::after {
+  background:
+    radial-gradient(45% 60% at 18% 0%, rgb(16 185 129 / var(--aurora)), transparent),
+    radial-gradient(40% 55% at 55% -5%, rgb(14 165 233 / var(--aurora)), transparent),
+    radial-gradient(35% 50% at 92% 5%, rgb(244 63 94 / calc(var(--aurora) * 0.45)), transparent);
+  mask: linear-gradient(#000 40%, transparent);
+
+  /* Once, when the page opens: nothing here may keep moving next to text (WCAG 2.2.2). */
+  @media (prefers-reduced-motion: no-preference) {
+    animation: aurora 1.8s ease-out both;
+  }
+}
+
+@keyframes aurora {
+  from {
+    opacity: 0;
+    translate: 0 -3rem;
+  }
+}
