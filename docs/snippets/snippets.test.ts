@@ -39,6 +39,12 @@ describe('docs snippets', () => {
     expect(saved.unwrapErr()).toEqual({ type: 'DiskFull' })
   })
 
+  it('interop: fromAsync leaves the promise of an async mapper in the Err, mapErr waits for it', async () => {
+    const { held, settled } = await import('./interop.ts')
+    expect(held.unwrapErr()).toBeInstanceOf(Promise)
+    expect(settled.unwrapErr()).toEqual({ type: 'Network' })
+  })
+
   it('everyday: a port that is no number and settings of another shape are caught', async () => {
     const { isTheme, readSaved, toPort } = await import('./everyday.ts')
     expect(toPort('abc').unwrapErr()).toEqual({ type: 'InvalidEnv', name: 'PORT', raw: 'abc' })

@@ -1,4 +1,4 @@
-import { Result } from '@nandordudas/result-ts'
+import { Result, ResultPromise } from '@nandordudas/result-ts'
 
 // #region try
 const config = Result.try(() => JSON.parse('{"port": 8080}') as unknown) // Result<unknown, Error>
@@ -52,6 +52,17 @@ const wrong = Result.try(async () => 42) // Result<Promise<number>, Error>: a re
 const right = await Result.fromAsync(async () => 42) // Result<number, Error>
 // #endregion async-pitfall
 
+// #region async-mapper
+const offline = async (): Promise<string> => {
+  throw new Error('ECONNREFUSED')
+}
+const toNetwork = async () => ({ type: 'Network' }) as const
+
+const held = await Result.fromAsync(offline, toNetwork) // ✗ Result<string, Promise<{ readonly type: 'Network' }>>
+const settled = await ResultPromise.from(Result.fromAsync(offline))
+  .mapErr(toNetwork) // ✅ Result<string, { readonly type: 'Network' }>
+// #endregion async-mapper
+
 // #region rethrow
 class HttpError extends Error {
   readonly status: number
@@ -74,4 +85,4 @@ const reply = await Result.fromAsync(
 ) // Err({ type: 'NotFound' })
 // #endregion rethrow
 
-export { body, config, file, reply, right, saved, typed, wrong }
+export { body, config, file, held, reply, right, saved, settled, typed, wrong }
