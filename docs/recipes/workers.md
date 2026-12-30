@@ -6,7 +6,7 @@ description: 'Send results across a Node worker thread and rebuild them on the o
 
 Results across a thread boundary. Class instances do not survive structured clone, so the worker sends `toJSON()` and the client validates with `Result.isJSON` before `Result.fromJSON`.
 
-<ArchifyDiagram name="worker" title="Results across a worker thread" :height="680" />
+<ArchifyDiagram name="worker" title="Results across a worker thread" />
 
 ## Highlights
 

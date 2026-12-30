@@ -88,7 +88,7 @@ setMessages(defineMessages(hungarian))
 
 ### With an i18n library {#i18n}
 
-A text can be a function. It runs when the error is thrown, so it can use the current language. If it returns nothing, the error shows its key:
+A text can be a function. It runs when the error is thrown, so it can use the current language. If it returns nothing or throws, the error shows its key, so a broken translation never hides the error it describes. What it threw is dropped:
 
 <<< @/snippets/messages.ts#i18n
 

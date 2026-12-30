@@ -65,8 +65,8 @@ Use `Result.gen` for clarity; switch the hottest loops to `andThen` or manual ch
 
 | File                             | gzip    |
 | -------------------------------- | ------- |
-| `dist/result.js` (ESM, readable) | 2.41 kB |
-| `dist/result.min.js`             | 1.73 kB |
+| `dist/result.js` (ESM, readable) | 2.42 kB |
+| `dist/result.min.js`             | 1.75 kB |
 
 A size budget in CI fails the build if either grows past its limit.
 

@@ -6,6 +6,8 @@ Issues and pull requests are welcome. For a larger change, open an issue first s
 
 ## Development
 
+Development needs Node 24 or later: the tests use `DisposableStack`, which Node 22 does not have. The package itself supports Node 22.
+
 ```sh
 pnpm install
 pnpm check   # lint (oxfmt --check + oxlint) → typecheck → build (+ size budget) → lint:pkg (publint, attw) → test (100% coverage gate)

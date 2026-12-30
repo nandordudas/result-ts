@@ -391,6 +391,42 @@ describe('rollbackOnErr', () => {
     await expect(rollbackOnErr(retrying, () => bodies.shift()!())).rejects.toBe(defect)
   })
 
+  it('rejects when the driver fails with the error of an earlier attempt, not with the last Ok', async () => {
+    const results = [okOr('conflict'), okOr(2)]
+    const giveUp = (callback: (tx: undefined) => Promise<void>) =>
+      callback(undefined).catch(async (first: unknown) => {
+        await callback(undefined)
+        throw first
+      })
+    await expect(rollbackOnErr(giveUp, () => results.shift()!)).rejects.toThrow(
+      new UnwrapError('result-ts:unwrap', { cause: 'conflict' }),
+    )
+  })
+
+  it('rejects when run resolves before the last attempt has finished', async () => {
+    const bodies = [() => okOr('conflict'), () => new Promise<never>(() => {})]
+    const careless = async (callback: (tx: undefined) => Promise<void>) => {
+      await callback(undefined).catch(() => {})
+      void callback(undefined)
+      return 'early'
+    }
+    await expect(rollbackOnErr(careless, () => bodies.shift()!())).rejects.toThrow(
+      new Error('result-ts:rollbackOnErr', { cause: 'early' }),
+    )
+  })
+
+  it('ignores an earlier attempt that finishes after the last one', async () => {
+    const slow = Promise.withResolvers<Result<number, string>>()
+    const bodies = [() => slow.promise, () => okOr(2)]
+    const impatient = async (callback: (tx: undefined) => Promise<void>) => {
+      const abandoned = callback(undefined).catch(() => {})
+      await callback(undefined)
+      slow.resolve(okOr('too late'))
+      await abandoned
+    }
+    expect(await rollbackOnErr(impatient, () => bodies.shift()!())).toStrictEqual(ok(2))
+  })
+
   it('returns the Err even when the driver swallows the error', async () => {
     expect(
       await rollbackOnErr(

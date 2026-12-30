@@ -217,6 +217,35 @@ describe('setMessages', () => {
   })
 })
 
+describe('a text function that throws', () => {
+  const down = raise(new Error('i18n down'))
+
+  it('leaves the class and the cause of the error alone', () => {
+    setMessages({ unwrap: down })
+
+    expect(() => err('real').unwrap()).toThrow(new UnwrapError('result-ts:unwrap', { cause: 'real' }))
+  })
+
+  it('does not stop rollbackOnErr from returning the Err', async () => {
+    setMessages({ unwrap: down })
+
+    expect(
+      await rollbackOnErr(
+        callback => callback(undefined),
+        () => err('OutOfStock'),
+      ),
+    ).toStrictEqual(err('OutOfStock'))
+  })
+
+  it('does not make the default mapper throw', () => {
+    setMessages({ nonError: down })
+
+    const { message, cause } = tryCatch(raise(unprintable)).unwrapErr()
+    expect(message).toBe('result-ts:nonError')
+    expect(cause).toBe(unprintable)
+  })
+})
+
 describe('the matchTag text', () => {
   const unhandled = (tag: PropertyKey) => () => matchTag({ type: tag } as never, {})
 

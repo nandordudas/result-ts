@@ -6,7 +6,7 @@ description: 'A money transfer that rolls back on any Err, with await using and 
 
 A money transfer inside a transaction. `await using` plus `Result.genAsync` means **any** `Err` rolls back automatically; only the happy path reaches `commit()`.
 
-<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" :height="720" />
+<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" />
 
 ## Highlights
 

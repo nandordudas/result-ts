@@ -36,7 +36,7 @@ Callbacks run in reverse order. Register each one right after the step it undoes
 
 `Result.genAsync` awaits `[Symbol.asyncDispose]` before its promise settles, so the rollback is finished when the caller sees the `Err`.
 
-<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" :height="720" />
+<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" />
 
 The full, tested version is the [Database transaction recipe](/recipes/transaction).
 

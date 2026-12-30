@@ -30,6 +30,14 @@ The returned promise **never rejects** (unless the mapper itself throws, see bel
 Use `fromAsync` / `wrapAsync` for anything that returns a promise.
 :::
 
+::: warning The mapper is not awaited
+An async mapper gives an `Err` that holds a promise, and only the type says so. The `mapErr` of a [`ResultPromise`](./async) does wait for its callback:
+
+<<< @/snippets/interop.ts#async-mapper
+
+The same goes for the mapper of `wrapAsync`.
+:::
+
 ## Mapping only what you expect
 
 A mapper that turns **every** thrown value into one `Err` also converts bugs into "expected" failures. Map the causes you recognize and rethrow the rest:

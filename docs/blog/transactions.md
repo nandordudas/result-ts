@@ -40,7 +40,7 @@ There is one question to answer: did somebody commit? If not, roll back. No call
 
 Every `yield*` is a possible exit. An unknown account or a balance that is too low ends the function at that line, `tx` is disposed on the way out, and the caller gets the `Err`. The only way to the commit is through all of them.
 
-<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" :height="720" />
+<ArchifyDiagram name="transaction" title="Transaction with await using: commit or roll back" />
 
 The order of the lines matters in two places:
 

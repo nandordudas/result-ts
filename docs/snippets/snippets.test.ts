@@ -14,9 +14,10 @@ describe('docs snippets', () => {
 
   it('getting-started: a URL gives its port or the error that stopped it', async () => {
     const { describePort } = await import('./getting-started.ts')
-    expect(['http://localhost:8080', 'http://localhost', 'nope'].map(describePort)).toEqual([
+    expect(['http://localhost:8080', 'http://localhost', 'http://localhost:80', 'nope'].map(describePort)).toEqual([
       'port 8080',
-      'the URL has no port',
+      'no port, or the default one',
+      'no port, or the default one',
       'not a URL: nope',
     ])
   })
@@ -36,6 +37,12 @@ describe('docs snippets', () => {
   it('interop: a wrapped field reads `this` and returns the failure', async () => {
     const { saved } = await import('./interop.ts')
     expect(saved.unwrapErr()).toEqual({ type: 'DiskFull' })
+  })
+
+  it('interop: fromAsync leaves the promise of an async mapper in the Err, mapErr waits for it', async () => {
+    const { held, settled } = await import('./interop.ts')
+    expect(held.unwrapErr()).toBeInstanceOf(Promise)
+    expect(settled.unwrapErr()).toEqual({ type: 'Network' })
   })
 
   it('everyday: a port that is no number and settings of another shape are caught', async () => {

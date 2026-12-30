@@ -161,23 +161,20 @@ export async function rollbackOnErr<Tx, R extends AnyResult>(
   run: (callback: (tx: Tx) => Promise<void>) => PromiseLike<unknown>,
   body: (tx: Tx) => MaybeAsync<R>,
 ): AsyncResult<OkOf<R>, ErrOf<R>> {
-  let result = undefined as AnyResult | undefined // not an annotation: TypeScript would take it for undefined below
-  let outcome: unknown
-  let signal: UnwrapError | undefined
+  // A driver may call back again to retry: the last attempt counts, and an earlier one leaves nothing behind.
+  let last: { result?: AnyResult; error?: UnwrapError } = {}
   try {
-    // A driver may call back again to retry: the last attempt counts.
-    outcome = await run(async tx => {
-      result = await body(tx)
-      if (result.ok) return
-      signal = new UnwrapError(textFor('unwrap'), { cause: result.error })
-      throw signal
+    const outcome = await run(async tx => {
+      const attempt: typeof last = (last = {})
+      const result = (attempt.result = await body(tx))
+      if (!result.ok) throw (attempt.error = new UnwrapError(textFor('unwrap'), { cause: result.error }))
     })
+    if (!last.result) throw new Error(textFor('rollbackOnErr'), { cause: outcome })
   } catch (thrown) {
-    // Only our own signal means "rolled back because of the Err". A failed commit or rollback is something else.
-    if (!signal || thrown !== signal) throw thrown
+    // Only our own error means "rolled back because of the Err". A failed commit or rollback is something else.
+    if (!last.error || thrown !== last.error) throw thrown
   }
-  if (!result) throw new Error(textFor('rollbackOnErr'), { cause: outcome })
-  return result as Result<OkOf<R>, ErrOf<R>>
+  return last.result as Result<OkOf<R>, ErrOf<R>>
 }
 
 // ---------- async chaining ----------

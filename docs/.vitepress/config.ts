@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -36,6 +36,15 @@ const posts = sitePosts(docs)
 const hidden = readPosts(docs).filter(({ link }) => !posts.some(post => post.link === link))
 
 const feed = () => atomFeed(readPosts(docs), { title: 'result-ts blog', url: site })
+
+/** A page has to agree to `frame-sizing` (ArchifyDiagram.vue). The sources are generated, so only the built copies do. */
+function allowFrameSizing(folder: string): void {
+  const consent = '<meta name="responsive-embedded-sizing" content="allow-origins=*">'
+  for (const file of readdirSync(folder).filter(name => name.endsWith('.html'))) {
+    const path = join(folder, file)
+    writeFileSync(path, readFileSync(path, 'utf8').replace('<head>', `<head>${consent}`))
+  }
+}
 
 export default defineConfig({
   title: 'result-ts',
@@ -98,6 +107,7 @@ export default defineConfig({
     writeLlmsFiles(outDir, { title, description, url: site, srcDir, sidebar: navigation().sidebar })
     writeFileSync(join(outDir, 'feed.xml'), feed())
     await writePreviewImages(siteConfig, site)
+    allowFrameSizing(join(outDir, 'diagrams'))
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
