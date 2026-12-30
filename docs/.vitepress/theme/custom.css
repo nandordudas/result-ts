@@ -99,8 +99,15 @@ html:not(.dark) .only-dark {
  * Page changes (theme/transitions.ts): the old page fades out, the new one rises in. The bar and the sidebar are the
  * same on both pages, so they have names of their own and stand still.
  */
-.VPNav {
+/* Only while a page changes: a name cuts the bar off from the page behind it, and its glass would not blur that. */
+:root:active-view-transition .VPNav {
   view-transition-name: nav;
+}
+
+@supports not selector(:active-view-transition) {
+  .VPNav {
+    view-transition-name: nav;
+  }
 }
 
 @media (min-width: 960px) {
