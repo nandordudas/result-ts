@@ -7,6 +7,7 @@ import { nextTick, ref } from 'vue'
 
 import { animateAppearance } from '../docs/.vitepress/theme/appearance.ts'
 import { applyEffects, chosen, effects, followEffects, lightCards } from '../docs/.vitepress/theme/effects.ts'
+import { swingAt } from '../docs/.vitepress/theme/jelly.ts'
 
 const root = document.documentElement
 
@@ -129,5 +130,14 @@ describe('the switch between light and dark', () => {
     expect(isDark.value).toBe(true)
     expect(starts).toEqual([])
     expect(root.dataset.switch).toBeUndefined()
+  })
+})
+
+// What moves by itself may not go on for more than five seconds (WCAG 2.2.2).
+describe('the moving parts come to rest', () => {
+  it('after the page was poked', () => {
+    expect(swingAt(0)).toBe(0)
+    expect(Math.abs(swingAt(0.08))).toBeGreaterThan(20)
+    expect(Math.abs(swingAt(1.1))).toBeLessThan(0.5)
   })
 })

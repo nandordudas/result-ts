@@ -4,6 +4,7 @@ import type { Router } from 'vitepress'
 import { nextTick } from 'vue'
 
 import { chosen } from './effects.ts'
+import { watchPokes, wobblePage } from './jelly.ts'
 
 type Hooks = Pick<Router, 'onAfterPageLoad' | 'onAfterRouteChange'>
 
@@ -15,6 +16,7 @@ export function animatePageChanges(router: Hooks): void {
   if (typeof document === 'undefined' || !('startViewTransition' in document)) return
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const isOff = () => reduced.matches || chosen('page') === 'none'
+  watchPokes()
   let started = false
   let browserAnimates = false
   /** The page on the screen. */
@@ -36,7 +38,10 @@ export function animatePageChanges(router: Hooks): void {
         return new Promise<void>(resolve => (finish = resolve))
       })
       // Rejects when the next transition replaces this one, or the tab is hidden. The page changes all the same.
-      transition.ready.catch(() => {})
+      transition.ready.then(
+        () => chosen('page') === 'jelly' && wobblePage(),
+        () => {},
+      )
     })
   }
 

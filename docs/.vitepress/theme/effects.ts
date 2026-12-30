@@ -6,13 +6,13 @@ export const effects = {
   /** The switch between light and dark (appearance.ts). */
   theme: ['ripple', 'circle', 'wipe', 'fade', 'none'],
   /** The change from page to page (transitions.ts). */
-  page: ['blur', 'rise', 'fade', 'zoom', 'none'],
+  page: ['blur', 'rise', 'fade', 'zoom', 'jelly', 'none'],
   /** The border of the cards on the home page and in the blog. */
-  cards: ['spotlight', 'beam', 'plain'],
+  cards: ['spotlight', 'beam', 'jelly', 'plain'],
   /** What is behind the title of the home page. */
   hero: ['aurora', 'grid', 'plain'],
   /** Hairlines, frames, buttons and the bar at the top. */
-  details: ['refined', 'plain'],
+  details: ['refined', 'bouncy', 'plain'],
 } as const satisfies Record<string, readonly [string, ...string[]]>
 
 export type Effect = keyof typeof effects

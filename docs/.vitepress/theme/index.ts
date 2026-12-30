@@ -11,8 +11,9 @@ import ChartImage from './ChartImage.vue'
 import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
 import DocsVideo from './DocsVideo.vue'
-import { applyEffects, followEffects, lightCards } from './effects.ts'
+import { applyEffects, chosen, followEffects, lightCards } from './effects.ts'
 import HeroLogo from './HeroLogo.vue'
+import { squeezeCards } from './jelly.ts'
 import { animatePageChanges } from './transitions.ts'
 
 import '@fontsource-variable/figtree/wght.css'
@@ -65,6 +66,7 @@ export default {
     if (!import.meta.env.SSR) {
       followEffects()
       lightCards()
+      squeezeCards(() => chosen('cards') === 'jelly' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       // While working on the site, a choice counts at once, also one made in the panels of the developer tools.
       if (import.meta.env.DEV) setInterval(applyEffects, 300)
     }

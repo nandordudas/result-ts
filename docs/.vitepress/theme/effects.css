@@ -2,6 +2,53 @@
  * The effects of effects.ts. A default has no attribute on <html>, so it is there before any script runs; every other
  * variant is `data-fx-<effect>="<variant>"`.
  */
+/* A spring that swings about three times. */
+:root {
+  --spring: linear(
+    0,
+    0.082,
+    0.293,
+    0.57,
+    0.857,
+    1.106,
+    1.285,
+    1.381,
+    1.397,
+    1.346,
+    1.251,
+    1.137,
+    1.025,
+    0.933,
+    0.871,
+    0.842,
+    0.845,
+    0.872,
+    0.913,
+    0.959,
+    1.002,
+    1.036,
+    1.056,
+    1.064,
+    1.06,
+    1.047,
+    1.029,
+    1.011,
+    0.995,
+    0.983,
+    0.976,
+    0.974,
+    0.977,
+    0.983,
+    0.99,
+    0.998,
+    1.004,
+    1.008,
+    1.01,
+    1.01,
+    1
+  );
+}
+
 @property --wave {
   syntax: '<length>';
   inherits: true;
@@ -152,6 +199,27 @@
   }
 }
 
+/* The wobble is on the page itself (jelly.ts): the transition only has to get out of its way. */
+:root[data-fx-page='jelly']:not([data-switch]) {
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: fade-in 0.16s ease-out both;
+  }
+}
+
+.jelly-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 @keyframes zoom-out {
   to {
     opacity: 0;
@@ -198,7 +266,7 @@
 }
 
 /* The light is on while the pointer is anywhere among the cards, and reaches the ones next to it. */
-:root:not([data-fx-cards]) :is(.VPFeatures .VPFeature, .blog .post-card article) {
+:root:not([data-fx-cards='plain'], [data-fx-cards='beam']) :is(.VPFeatures .VPFeature, .blog .post-card article) {
   --at: circle at var(--light-x, 50%) var(--light-y, 0%);
   --border: radial-gradient(
     18rem var(--at),
@@ -210,7 +278,9 @@
   transition: --lit 0.35s ease;
 }
 
-:root:not([data-fx-cards]) :is(.VPFeatures, .blog ul):hover :is(.VPFeature, .post-card article) {
+:root:not([data-fx-cards='plain'], [data-fx-cards='beam'])
+  :is(.VPFeatures, .blog ul):hover
+  :is(.VPFeature, .post-card article) {
   --lit: 1;
 }
 
@@ -339,6 +409,44 @@
   @media (prefers-reduced-motion: no-preference) {
     .VPButton:active {
       scale: 0.97;
+    }
+  }
+}
+
+/* Springs, on top of what is refined. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fx-details='bouncy'] {
+    .VPButton,
+    .VPSocialLink,
+    .VPNavBarTitle .logo {
+      transition:
+        color 0.25s,
+        background-color 0.25s,
+        box-shadow 0.25s,
+        scale 0.8s var(--spring);
+
+      &:hover {
+        scale: 1.07;
+      }
+
+      &:active {
+        scale: 1.12 0.88;
+        transition-duration: 0.1s;
+      }
+    }
+
+    .VPSwitch .check {
+      transition: transform 0.8s var(--spring) !important;
+    }
+
+    .VPSwitch:active .check {
+      scale: 1.25 0.8;
+    }
+
+    .outline-marker {
+      transition:
+        top 0.8s var(--spring),
+        opacity 0.25s;
     }
   }
 }
