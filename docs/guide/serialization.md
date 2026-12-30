@@ -32,7 +32,12 @@ description: 'Send results over JSON, workers and postMessage, rebuild them safe
 Log the original `Err` (with its `cause`) on the server; send only the mapped one. The same applies to `UnwrapError`, whose `cause` is the full payload.
 
 ::: tip Tagged errors serialize; `Error` instances don't
-`JSON.stringify(new Error('x'))` is `{}`. Plain tagged errors keep every field across the boundary.
+`JSON.stringify(new Error('x'))` is `{}`. A tagged error keeps the fields that are plain data themselves:
+
+- **In JSON**, a `cause` that is an `Error` arrives as `{}`, or with only its enumerable fields, and a `Date` as a string.
+- **Structured clone** keeps a `Date`, and the message and stack of an `Error`, but not its class or the fields added to it. A function anywhere in the payload makes `postMessage` throw a `DataCloneError`.
+
+So keep `cause` for the log, and copy what the receiver needs into fields of its own.
 :::
 
 The [worker threads recipe](/recipes/workers) applies this end to end.

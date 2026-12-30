@@ -16,12 +16,12 @@ Prefer plain objects with a literal `type` over `Error` instances:
 
 <<< @/snippets/creating.ts#tagged{1,5}
 
-| Property                           | Tagged object     | `Error` instance                                                        |
-| ---------------------------------- | ----------------- | ----------------------------------------------------------------------- |
-| Exhaustive `matchTag` / `catchTag` | ✅                | ❌                                                                      |
-| Cost                               | two small objects | captures a stack trace (over 100× slower, see [below](#no-stack-trace)) |
-| `JSON.stringify`                   | full payload      | `message` and `stack` are lost: a plain `Error` gives `{}`              |
-| Crosses workers / `postMessage`    | ✅                | partially                                                               |
+| Property                           | Tagged object                                                               | `Error` instance                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Exhaustive `matchTag` / `catchTag` | ✅                                                                          | ❌                                                                      |
+| Cost                               | two small objects                                                           | captures a stack trace (over 100× slower, see [below](#no-stack-trace)) |
+| `JSON.stringify`                   | the fields that are [plain data](./serialization#sending-errors-to-clients) | `message` and `stack` are lost: a plain `Error` gives `{}`              |
+| Crosses workers / `postMessage`    | ✅ if its fields are plain data                                             | partially                                                               |
 
 Keep `Error` for defects - the things you throw.
 
