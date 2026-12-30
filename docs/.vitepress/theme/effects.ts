@@ -1,5 +1,5 @@
-// The looks that can be swapped while the site is open. To try one, set it in the console: localStorage['fx:theme'] = 'wipe'
-// The styles are in effects.css. Nothing here writes to the storage, so a visitor always gets the defaults.
+// The looks that can be swapped while the site is open: in the menu of the version (EffectMenu.vue), or in the console
+// with localStorage['fx:theme'] = 'wipe'. The styles are in effects.css. Only what a visitor picks is stored.
 import { shallowReactive } from 'vue'
 
 /** Every effect with its variants, the default first. `none` and `plain` turn an effect off. */
@@ -25,6 +25,20 @@ export const current = shallowReactive<{ [effect in Effect]?: string }>({})
 export function chosen(effect: Effect): string {
   const variants: readonly [string, ...string[]] = effects[effect]
   return variants.find(variant => variant === stored(effect)) ?? variants[0]
+}
+
+/** What was picked where the browser blocks the storage: it counts until the page is closed. */
+const unsaved: { [effect in Effect]?: string } = {}
+
+/** Stores a choice and applies it. The default is not stored: whoever has it also gets the next one. */
+export function choose(effect: Effect, variant: string): void {
+  try {
+    if (variant === effects[effect][0]) localStorage.removeItem(`fx:${effect}`)
+    else localStorage.setItem(`fx:${effect}`, variant)
+  } catch {
+    unsaved[effect] = variant
+  }
+  applyEffects()
 }
 
 /** Puts every choice other than the default on <html>, as `data-fx-…`, for effects.css. */
@@ -62,10 +76,10 @@ function cardsAround(target: Element): HTMLElement[] {
   return Array.from(cards ?? [])
 }
 
-function stored(effect: Effect): string | null {
+function stored(effect: Effect): string | null | undefined {
   try {
     return localStorage.getItem(`fx:${effect}`)
   } catch {
-    return null // blocked storage
+    return unsaved[effect]
   }
 }

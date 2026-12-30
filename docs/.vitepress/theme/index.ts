@@ -11,6 +11,7 @@ import ChartImage from './ChartImage.vue'
 import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
 import DocsVideo from './DocsVideo.vue'
+import EffectMenu from './EffectMenu.vue'
 import { applyEffects, chosen, current, followEffects, lightCards } from './effects.ts'
 import HeroLogo from './HeroLogo.vue'
 import { squeezeCards } from './jelly.ts'
@@ -80,6 +81,7 @@ export default {
     app.component('DocsVideo', DocsVideo)
     app.component('ChartImage', ChartImage)
     app.component('ConsentButton', ConsentButton)
+    app.component('EffectMenu', EffectMenu)
     app.component('SlidevDeck', SlidevDeck)
     app.component('WrapStory', WrapStory)
   },

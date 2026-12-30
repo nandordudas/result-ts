@@ -6,7 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import { animateAppearance } from '../docs/.vitepress/theme/appearance.ts'
-import { applyEffects, chosen, effects, followEffects, lightCards } from '../docs/.vitepress/theme/effects.ts'
+import {
+  applyEffects,
+  choose,
+  chosen,
+  current,
+  effects,
+  followEffects,
+  lightCards,
+} from '../docs/.vitepress/theme/effects.ts'
 import { swingAt } from '../docs/.vitepress/theme/jelly.ts'
 import { Drops } from '../docs/.vitepress/theme/liquid/drops.ts'
 
@@ -45,6 +53,27 @@ describe('the stored choices', () => {
     localStorage.removeItem('fx:cards')
     dispatchEvent(new Event(event))
     expect(root.hasAttribute('data-fx-cards')).toBe(false)
+  })
+
+  it('keep what a visitor picks, but not a default', () => {
+    choose('hero', 'grid')
+    expect([localStorage.getItem('fx:hero'), root.getAttribute('data-fx-hero'), current.hero]).toEqual(
+      Array.from({ length: 3 }).fill('grid'),
+    )
+    choose('hero', 'aurora')
+    expect(localStorage.length).toBe(0)
+    expect(root.hasAttribute('data-fx-hero')).toBe(false)
+  })
+
+  it('last until the page is closed when the browser blocks the storage', () => {
+    const blocked = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked })
+    choose('details', 'bouncy')
+    expect(root.getAttribute('data-fx-details')).toBe('bouncy')
+    choose('details', 'refined')
+    expect(root.hasAttribute('data-fx-details')).toBe(false)
   })
 
   // A misspelled selector changes nothing, without a word.

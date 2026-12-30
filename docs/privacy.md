@@ -12,6 +12,8 @@ Until you choose **Allow**, the site loads nothing from Google and sets no analy
 
 <ConsentButton />
 
+If you pick another effect in the menu of the version, your browser stores that choice too. It is not sent anywhere.
+
 If you change your answer to **No, thanks**, the site deletes its Google Analytics cookies and stops measuring.
 
 ## What is measured

@@ -159,6 +159,7 @@ function navigation() {
           { text: 'JSR', link: jsr },
           { text: 'Changes since this release', link: `${repo}/compare/${release}...main` },
           { text: 'Privacy', link: '/privacy' },
+          { component: 'EffectMenu' },
         ],
       },
     ],
