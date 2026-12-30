@@ -40,6 +40,23 @@ export function followEffects(): void {
   addEventListener('focus', applyEffects)
 }
 
+/** Tells every card where the pointer is, so that the light on their borders runs from one to the next. */
+export function lightCards(): void {
+  addEventListener('pointermove', ({ target, clientX, clientY, pointerType }) => {
+    if (pointerType !== 'mouse' || !(target instanceof Element)) return
+    const boxes = cardsAround(target).map(card => ({ card, box: card.getBoundingClientRect() }))
+    for (const { card, box } of boxes) {
+      card.style.setProperty('--light-x', `${clientX - box.left}px`)
+      card.style.setProperty('--light-y', `${clientY - box.top}px`)
+    }
+  })
+}
+
+function cardsAround(target: Element): HTMLElement[] {
+  const cards = target.closest('.VPFeatures, .blog')?.querySelectorAll<HTMLElement>('.VPFeature, .post-card article')
+  return Array.from(cards ?? [])
+}
+
 function stored(effect: Effect): string | null {
   try {
     return localStorage.getItem(`fx:${effect}`)

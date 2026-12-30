@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import { animateAppearance } from '../docs/.vitepress/theme/appearance.ts'
-import { applyEffects, chosen, effects, followEffects } from '../docs/.vitepress/theme/effects.ts'
+import { applyEffects, chosen, effects, followEffects, lightCards } from '../docs/.vitepress/theme/effects.ts'
 
 const root = document.documentElement
 
@@ -55,6 +55,20 @@ describe('the stored choices', () => {
     expect(used.length).toBeGreaterThan(0)
     expect(used.filter(variant => !known.includes(variant))).toEqual([])
   })
+})
+
+it('puts the light of the pointer on every card, relative to the card', () => {
+  document.body.innerHTML = '<div class="VPFeatures"><i class="VPFeature"></i><i class="VPFeature"></i></div>'
+  const cards = [...document.querySelectorAll<HTMLElement>('.VPFeature')]
+  cards.forEach((card, index) => (card.getBoundingClientRect = () => new DOMRect(index * 100, 10, 90, 90)))
+  lightCards()
+  cards[0]!.dispatchEvent(
+    new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: 40, clientY: 30 }),
+  )
+  expect(cards.map(({ style }) => [style.getPropertyValue('--light-x'), style.getPropertyValue('--light-y')])).toEqual([
+    ['40px', '20px'],
+    ['-60px', '20px'],
+  ])
 })
 
 describe('the switch between light and dark', () => {

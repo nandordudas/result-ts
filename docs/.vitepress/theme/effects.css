@@ -14,6 +14,18 @@
   initial-value: 0%;
 }
 
+@property --lit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --beam {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 /*
  * theme: light to dark and back (appearance.ts). `data-switch` is there only while it runs. The group moves the edge, and
  * the two pictures in it are masked along that edge.
@@ -157,5 +169,61 @@
 @keyframes fade-out {
   to {
     opacity: 0;
+  }
+}
+
+/*
+ * cards: three layers under a transparent border. The surface ends at the padding, so what is below it shows only in the
+ * border: first the light, then a hairline that is lit from above.
+ */
+:root {
+  --hairline: linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0.05));
+  --surface-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.dark {
+  --hairline: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+:root:not([data-fx-cards='plain']) :is(.VPFeatures .VPFeature, .blog .post-card article) {
+  --border: linear-gradient(transparent, transparent);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--vp-c-bg-soft), var(--vp-c-bg-soft)) padding-box,
+    var(--border) border-box,
+    var(--hairline) border-box,
+    linear-gradient(var(--vp-c-bg), var(--vp-c-bg)) border-box;
+  box-shadow: var(--surface-shadow);
+}
+
+/* The light is on while the pointer is anywhere among the cards, and reaches the ones next to it. */
+:root:not([data-fx-cards]) :is(.VPFeatures .VPFeature, .blog .post-card article) {
+  --at: circle at var(--light-x, 50%) var(--light-y, 0%);
+  --border: radial-gradient(
+    18rem var(--at),
+    rgb(16 185 129 / var(--lit)),
+    rgb(14 165 233 / calc(var(--lit) * 0.8)) 45%,
+    rgb(244 63 94 / calc(var(--lit) * 0.35)) 75%,
+    transparent
+  );
+  transition: --lit 0.35s ease;
+}
+
+:root:not([data-fx-cards]) :is(.VPFeatures, .blog ul):hover :is(.VPFeature, .post-card article) {
+  --lit: 1;
+}
+
+:root[data-fx-cards='beam'] :is(.VPFeatures .VPFeature, .blog .post-card article):hover {
+  --border: conic-gradient(from var(--beam), transparent 55%, #10b981 70%, #0ea5e9 82%, #f43f5e 94%, transparent);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: beam 3s linear infinite;
+  }
+}
+
+@keyframes beam {
+  to {
+    --beam: 360deg;
   }
 }
