@@ -35,7 +35,7 @@ Log the original `Err` (with its `cause`) on the server; send only the mapped on
 `JSON.stringify(new Error('x'))` is `{}`. A tagged error keeps the fields that are plain data themselves:
 
 - **In JSON**, a `cause` that is an `Error` arrives as `{}`, or with only its enumerable fields, and a `Date` as a string.
-- **Structured clone** keeps a `Date`, and the message and stack of an `Error`, but not its class or the fields added to it. A function anywhere in the payload makes `postMessage` throw a `DataCloneError`.
+- **Structured clone** keeps a `Date`, and the message and stack of an `Error`, but not a class of your own or the fields added to it: a `TypeError` stays one, a `class DbError extends Error` becomes an `Error`. A function anywhere in the payload makes `postMessage` throw a `DataCloneError`.
 
 So keep `cause` for the log, and copy what the receiver needs into fields of its own.
 :::
