@@ -10,6 +10,7 @@ import ChartImage from './ChartImage.vue'
 import ConsentBanner from './ConsentBanner.vue'
 import ConsentButton from './ConsentButton.vue'
 import DocsVideo from './DocsVideo.vue'
+import { applyEffects, followEffects } from './effects.ts'
 import HeroLogo from './HeroLogo.vue'
 import { animatePageChanges } from './transitions.ts'
 
@@ -58,6 +59,11 @@ export default {
   },
   enhanceApp({ app, router }) {
     animatePageChanges(router)
+    if (!import.meta.env.SSR) {
+      followEffects()
+      // While working on the site, a choice counts at once, also one made in the panels of the developer tools.
+      if (import.meta.env.DEV) setInterval(applyEffects, 300)
+    }
     app.component('ArchifyDiagram', ArchifyDiagram)
     app.component('BlogIndex', BlogIndex)
     app.component('DocsVideo', DocsVideo)
