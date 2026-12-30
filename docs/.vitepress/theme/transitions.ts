@@ -1,6 +1,10 @@
-// Cross-fades from page to page with the View Transitions API. The look is in custom.css (`::view-transition-*`).
+// Cross-fades from page to page with the View Transitions API. The look is in custom.css (`::view-transition-*`), its
+// variants in effects.css.
 import type { Router } from 'vitepress'
 import { nextTick } from 'vue'
+
+import { chosen } from './effects.ts'
+import { watchPokes, wobblePage } from './jelly.ts'
 
 type Hooks = Pick<Router, 'onAfterPageLoad' | 'onAfterRouteChange'>
 
@@ -11,6 +15,8 @@ type Hooks = Pick<Router, 'onAfterPageLoad' | 'onAfterRouteChange'>
 export function animatePageChanges(router: Hooks): void {
   if (typeof document === 'undefined' || !('startViewTransition' in document)) return
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const isOff = () => reduced.matches || chosen('page') === 'none'
+  watchPokes()
   let started = false
   let browserAnimates = false
   /** The page on the screen. */
@@ -23,7 +29,7 @@ export function animatePageChanges(router: Hooks): void {
 
   router.onAfterPageLoad = to => {
     finish?.()
-    if (!started || browserAnimates || reduced.matches) return
+    if (!started || browserAnimates || isOff()) return
     markCard(to)
     // VitePress puts the page into the document once this resolves.
     return new Promise(swap => {
@@ -32,7 +38,10 @@ export function animatePageChanges(router: Hooks): void {
         return new Promise<void>(resolve => (finish = resolve))
       })
       // Rejects when the next transition replaces this one, or the tab is hidden. The page changes all the same.
-      transition.ready.catch(() => {})
+      transition.ready.then(
+        () => chosen('page') === 'jelly' && wobblePage(),
+        () => {},
+      )
     })
   }
 

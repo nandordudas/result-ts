@@ -10,7 +10,9 @@ catalogs:
     taze: ^21.3.0
     typescript: ^7.0.2
   docs:
+    '@fontsource-variable/atkinson-hyperlegible-next': ^5.3.1
     '@fontsource-variable/figtree': ^5.3.0
+    '@fontsource-variable/literata': ^5.3.1
     '@fontsource/maple-mono': ^5.3.0
     '@nolebase/vitepress-plugin-og-image': ^2.21.1
     '@nuxt/ui': ^4.13.3

@@ -1,0 +1,559 @@
+/*
+ * The effects of effects.ts. A default has no attribute on <html>, so it is there before any script runs; every other
+ * variant is `data-fx-<effect>="<variant>"`.
+ */
+/* A spring that swings about three times. */
+:root {
+  --spring: linear(
+    0,
+    0.082,
+    0.293,
+    0.57,
+    0.857,
+    1.106,
+    1.285,
+    1.381,
+    1.397,
+    1.346,
+    1.251,
+    1.137,
+    1.025,
+    0.933,
+    0.871,
+    0.842,
+    0.845,
+    0.872,
+    0.913,
+    0.959,
+    1.002,
+    1.036,
+    1.056,
+    1.064,
+    1.06,
+    1.047,
+    1.029,
+    1.011,
+    0.995,
+    0.983,
+    0.976,
+    0.974,
+    0.977,
+    0.983,
+    0.99,
+    0.998,
+    1.004,
+    1.008,
+    1.01,
+    1.01,
+    1
+  );
+}
+
+@property --wave {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --sweep {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --lit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --beam {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/*
+ * theme: light to dark and back (appearance.ts). `data-switch` is there only while it runs. The group moves the edge, and
+ * the two pictures in it are masked along that edge.
+ */
+:root[data-switch] * {
+  view-transition-name: none !important;
+}
+
+:root[data-switch]::view-transition {
+  pointer-events: none;
+}
+
+:root[data-switch]::view-transition-old(root),
+:root[data-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* A soft wave with a crest in the colors of the logo, which shows where the old picture is gone and the new one is faint. */
+:root[data-switch='ripple'] {
+  &::view-transition-group(root) {
+    background: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      #10b981 calc(var(--wave) - 9rem),
+      #0ea5e9 calc(var(--wave) - 4rem),
+      #f43f5e var(--wave)
+    );
+    animation: wave 0.9s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-old(root) {
+    mask: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      transparent calc(var(--wave) - 5rem),
+      #000 var(--wave)
+    );
+  }
+
+  &::view-transition-new(root) {
+    mask: radial-gradient(
+      circle at var(--switch-x) var(--switch-y),
+      #000 calc(var(--wave) - 9rem),
+      transparent calc(var(--wave) - 1rem)
+    );
+  }
+}
+
+:root[data-switch='circle'] {
+  &::view-transition-group(root) {
+    animation: wave 0.6s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    clip-path: circle(var(--wave) at var(--switch-x) var(--switch-y));
+  }
+}
+
+:root[data-switch='wipe'] {
+  &::view-transition-group(root) {
+    animation: sweep 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    mask: linear-gradient(255deg, #000 var(--sweep), transparent calc(var(--sweep) + 25%));
+  }
+}
+
+:root[data-switch='fade'] {
+  &::view-transition-new(root) {
+    animation: fade-in 0.35s ease both;
+  }
+}
+
+/*
+ * The liquid (liquid/wave.ts) is a picture of its own above the page. It moves `--wave` too, so that the edge of the new
+ * picture stays under it.
+ */
+:root[data-switch='liquid'] {
+  .liquid-wave {
+    view-transition-name: liquid !important;
+  }
+
+  &::view-transition-group(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    clip-path: circle(max(0px, var(--wave) - 45px) at var(--switch-x) var(--switch-y));
+  }
+
+  &::view-transition-group(liquid),
+  &::view-transition-new(liquid) {
+    animation: none;
+  }
+
+  &::view-transition-old(liquid) {
+    display: none;
+  }
+}
+
+/* The copy of the page that the liquid bends (liquid/page.ts). It stands still, as a picture does. */
+.page-copy {
+  width: 100vw;
+  height: 100vh;
+  background: var(--vp-c-bg);
+
+  > div {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    view-transition-name: none !important;
+  }
+}
+
+.liquid-wave,
+.page-picture {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* Past the farthest corner, by the width of the soft edge. */
+@keyframes wave {
+  to {
+    --wave: calc(var(--switch-r) + 9rem);
+  }
+}
+
+@keyframes sweep {
+  from {
+    --sweep: -25%;
+  }
+  to {
+    --sweep: 100%;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* page: the default, `blur`, is in custom.css. */
+:root[data-fx-page='rise']:not([data-switch], [data-font-change]) {
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: page-in 0.24s 0.06s ease-out both;
+  }
+}
+
+:root[data-fx-page='fade']:not([data-switch], [data-font-change]) {
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: fade-in 0.24s ease-out both;
+  }
+}
+
+:root[data-fx-page='zoom']:not([data-switch], [data-font-change]) {
+  &::view-transition-old(root) {
+    animation: zoom-out 0.16s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: zoom-in 0.28s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+/* The wobble is on the page itself (jelly.ts): the transition only has to get out of its way. */
+:root[data-fx-page='jelly']:not([data-switch], [data-font-change]) {
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  &::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: fade-in 0.16s ease-out both;
+  }
+}
+
+.jelly-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+@keyframes zoom-out {
+  to {
+    opacity: 0;
+    scale: 1.02;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * cards: three layers under a transparent border. The surface ends at the padding, so what is below it shows only in the
+ * border: first the light, then a hairline that is lit from above.
+ */
+:root {
+  --hairline: linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0.05));
+  --surface-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.dark {
+  --hairline: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+:root:not([data-fx-cards='plain']) :is(.VPFeatures .VPFeature, .blog .post-card article) {
+  --border: linear-gradient(transparent, transparent);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--vp-c-bg-soft), var(--vp-c-bg-soft)) padding-box,
+    var(--border) border-box,
+    var(--hairline) border-box,
+    linear-gradient(var(--vp-c-bg), var(--vp-c-bg)) border-box;
+  box-shadow: var(--surface-shadow);
+}
+
+/* The light is on while the pointer is anywhere among the cards, and reaches the ones next to it. */
+:root:not([data-fx-cards='plain'], [data-fx-cards='beam']) :is(.VPFeatures .VPFeature, .blog .post-card article) {
+  --at: circle at var(--light-x, 50%) var(--light-y, 0%);
+  --border: radial-gradient(
+    18rem var(--at),
+    rgb(16 185 129 / var(--lit)),
+    rgb(14 165 233 / calc(var(--lit) * 0.8)) 45%,
+    rgb(244 63 94 / calc(var(--lit) * 0.35)) 75%,
+    transparent
+  );
+  transition: --lit 0.35s ease;
+}
+
+:root:not([data-fx-cards='plain'], [data-fx-cards='beam'])
+  :is(.VPFeatures, .blog ul):hover
+  :is(.VPFeature, .post-card article) {
+  --lit: 1;
+}
+
+:root[data-fx-cards='beam'] :is(.VPFeatures .VPFeature, .blog .post-card article):hover {
+  --border: conic-gradient(from var(--beam), transparent 55%, #10b981 70%, #0ea5e9 82%, #f43f5e 94%, transparent);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: beam 3s linear infinite;
+  }
+}
+
+@keyframes beam {
+  to {
+    --beam: 360deg;
+  }
+}
+
+/* hero */
+:root:not([data-fx-hero='plain']) .VPHero {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Fine lines that fade out before they reach the text. */
+  &::before {
+    background:
+      linear-gradient(var(--hero-line) 1px, transparent 1px) 50% 0 / 4rem 4rem,
+      linear-gradient(90deg, var(--hero-line) 1px, transparent 1px) 50% 0 / 4rem 4rem;
+    mask: radial-gradient(60% 75% at 68% 40%, #000, transparent);
+  }
+}
+
+:root {
+  --hero-line: rgb(15 23 42 / 0.055);
+  --aurora: 0.16;
+}
+
+.dark {
+  --hero-line: rgb(255 255 255 / 0.045);
+  --aurora: 0.2;
+}
+
+:root:not([data-fx-hero]) .VPHero::after {
+  background:
+    radial-gradient(45% 60% at 18% 0%, rgb(16 185 129 / var(--aurora)), transparent),
+    radial-gradient(40% 55% at 55% -5%, rgb(14 165 233 / var(--aurora)), transparent),
+    radial-gradient(35% 50% at 92% 5%, rgb(244 63 94 / calc(var(--aurora) * 0.45)), transparent);
+  mask: linear-gradient(#000 40%, transparent);
+
+  /* Once, when the page opens: nothing here may keep moving next to text (WCAG 2.2.2). */
+  @media (prefers-reduced-motion: no-preference) {
+    animation: aurora 1.8s ease-out both;
+  }
+}
+
+@keyframes aurora {
+  from {
+    opacity: 0;
+    translate: 0 -3rem;
+  }
+}
+
+/* Glass, so that the drops show through the logo. The blur is in HeroLiquid.vue. */
+:root[data-fx-hero='liquid'] .hero-logo {
+  --hl-tile: 0.5;
+}
+
+/*
+ * fonts: the choices, and the change from one to the next (fonts.ts). `data-font-change` is there only while it runs. The menu
+ * with the choices is in the picture of the bar, so the pointer has to reach the real one below.
+ */
+:root[data-font-change] {
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  /* Not the blur of a page change, but the browser's own cross-fade: its two pictures always add up to a full one. */
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: revert;
+  }
+
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: ease;
+  }
+}
+
+:root[data-fx-text='atkinson'] {
+  --vp-font-family-base: 'Atkinson Hyperlegible Next Variable', sans-serif;
+}
+
+:root[data-fx-text='system'] {
+  --vp-font-family-base: system-ui, sans-serif;
+}
+
+/* A serif for long texts: the menus stay in Figtree. */
+:root[data-fx-text='literata'] .vp-doc {
+  font-family: 'Literata Variable', Georgia, serif;
+}
+
+/* The features of a font mean something else in the next one. */
+:root[data-fx-code='ioskeley'] {
+  --vp-font-family-mono: 'Ioskeley Mono', ui-monospace, monospace;
+  --code-features: 'calt';
+}
+
+:root[data-fx-code='obel'] {
+  --vp-font-family-mono: 'Obel Mono', ui-monospace, monospace;
+  --code-features: normal;
+}
+
+/* details */
+:root:not([data-fx-details='plain']) {
+  --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 78%, transparent);
+  --vp-nav-backdrop-filter: blur(14px) saturate(1.6);
+
+  /* There the bar scrolls with the page and is transparent: a filter would only cut a band out of the aurora. */
+  @media (width < 60rem) {
+    .VPNavBar.home {
+      --vp-nav-backdrop-filter: none;
+    }
+  }
+
+  .vp-doc h2 {
+    border-top-color: transparent;
+    border-image: linear-gradient(90deg, var(--vp-c-brand-2), var(--vp-c-divider) 6rem, transparent) 1;
+  }
+
+  /* Around the block, where highlighted lines do not cover it. A block with tabs or a title has one frame. */
+  .vp-doc :is(div[class*='language-'], .vp-code-group, .vp-code-block-title) {
+    outline: 1px solid var(--vp-c-divider);
+  }
+
+  .vp-doc :is(.vp-code-group, .vp-code-block-title) {
+    border-radius: 8px;
+
+    div[class*='language-'] {
+      outline: none;
+    }
+  }
+
+  /* The margin below the code would be inside the frame. */
+  .vp-doc .vp-code-block-title {
+    margin-bottom: 16px;
+
+    > div[class*='language-'] {
+      margin-bottom: 0;
+    }
+  }
+
+  .VPButton.brand {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 2px rgb(0 0 0 / 0.2);
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s;
+
+    &:hover {
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        0 6px 24px -6px rgb(16 185 129 / 0.6);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .VPButton:active {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Springs, on top of what is refined. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fx-details='bouncy'] {
+    .VPButton,
+    .VPSocialLink,
+    .VPNavBarTitle .logo {
+      transition:
+        color 0.25s,
+        background-color 0.25s,
+        box-shadow 0.25s,
+        scale 0.8s var(--spring);
+
+      &:hover {
+        scale: 1.07;
+      }
+
+      &:active {
+        scale: 1.12 0.88;
+        transition-duration: 0.1s;
+      }
+    }
+
+    .VPSwitch .check {
+      transition: transform 0.8s var(--spring) !important;
+    }
+
+    .VPSwitch:active .check {
+      scale: 1.25 0.8;
+    }
+
+    .outline-marker {
+      transition:
+        top 0.8s var(--spring),
+        opacity 0.25s;
+    }
+  }
+}

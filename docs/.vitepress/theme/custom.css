@@ -24,6 +24,8 @@
     'Segoe UI Symbol', 'Noto Color Emoji';
   --vp-font-family-mono:
     'Maple Mono', ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+  --code-features:
+    'calt', 'cv01', 'cv02', 'cv33', 'cv34', 'cv35', 'cv36', 'cv61', 'cv62', 'ss05', 'ss06', 'ss07', 'ss08', 'ss11';
 }
 
 /*
@@ -38,8 +40,7 @@ kbd,
 samp,
 pre {
   font-variant-ligatures: contextual;
-  font-feature-settings:
-    'calt', 'cv01', 'cv02', 'cv33', 'cv34', 'cv35', 'cv36', 'cv61', 'cv62', 'ss05', 'ss06', 'ss07', 'ss08', 'ss11';
+  font-feature-settings: var(--code-features);
 }
 
 .dark {
@@ -96,11 +97,18 @@ html:not(.dark) .only-dark {
 }
 
 /*
- * Page changes (theme/transitions.ts): the old page fades out, the new one rises in. The bar and the sidebar are the
+ * Page changes (theme/transitions.ts): the old page blurs out, the new one comes into focus. The bar and the sidebar are the
  * same on both pages, so they have names of their own and stand still.
  */
-.VPNav {
+/* Only while a page changes: a name cuts the bar off from the page behind it, and its glass would not blur that. */
+:root:active-view-transition .VPNav {
   view-transition-name: nav;
+}
+
+@supports not selector(:active-view-transition) {
+  .VPNav {
+    view-transition-name: nav;
+  }
 }
 
 @media (min-width: 960px) {
@@ -110,16 +118,24 @@ html:not(.dark) .only-dark {
 }
 
 ::view-transition-old(root) {
-  animation: page-out 0.12s ease-in both;
+  animation: blur-out 0.18s ease-in both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 0.24s 0.06s ease-out both;
+  animation: blur-in 0.32s 0.08s ease-out both;
 }
 
-@keyframes page-out {
+@keyframes blur-out {
   to {
     opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
   }
 }
 

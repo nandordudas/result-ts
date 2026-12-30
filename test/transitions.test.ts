@@ -24,6 +24,7 @@ function startViewTransition(update: () => Promise<void>) {
 
 beforeEach(() => {
   log = []
+  localStorage.clear()
   Object.assign(document, { startViewTransition })
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
 })
@@ -39,6 +40,7 @@ it('takes the picture before the page changes and animates after it', async () =
 it.each([
   ['the visitor prefers reduced motion', () => vi.stubGlobal('matchMedia', () => ({ matches: true }))],
   ['the browser has no view transitions', () => Reflect.deleteProperty(document, 'startViewTransition')],
+  ['the effect is off', () => localStorage.setItem('fx:page', 'none')],
 ])('changes the page at once when %s', async (_, arrange) => {
   arrange()
   const router = {}

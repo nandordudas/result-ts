@@ -36,6 +36,7 @@
       width="59.4"
       height="59.4"
       rx="13"
+      class="tile"
       fill="url(#hl-bg)"
       stroke="url(#hl-rim)"
       stroke-width=".6"
@@ -89,6 +90,10 @@
   --hl-shadow-opacity: 0.7;
   --hl-glow: 0.45;
   filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.45));
+}
+
+.tile {
+  fill-opacity: var(--hl-tile, 1);
 }
 
 .hero-logo rect,
