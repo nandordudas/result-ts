@@ -43,11 +43,17 @@ const filled = (text: Messages[keyof Messages] | undefined, tag: string): string
 
 /**
  * The message of an error: the text set for `key`, or else the key, in the `namespace:key` form of i18n libraries.
- * Never empty. `tag` is for `matchTag`: a function receives it, and in a string it replaces `{tag}`. By default
- * `{tag}` stands for itself, as it means nothing in the other texts.
+ * Never empty, and never throws. `tag` is for `matchTag`: a function receives it, and in a string it replaces `{tag}`.
+ * By default `{tag}` stands for itself, as it means nothing in the other texts.
  */
 export function textFor(key: keyof Messages, tag = '{tag}'): string {
-  return filled(globals[SHARED]?.[key], tag) || `result-ts:${key}`
+  let text
+  try {
+    text = filled(globals[SHARED]?.[key], tag)
+  } catch {
+    // Not the user's logic but the report of an error: a broken text must not replace the error it describes.
+  }
+  return text || `result-ts:${key}`
 }
 
 /**
