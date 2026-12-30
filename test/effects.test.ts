@@ -8,6 +8,7 @@ import { nextTick, ref } from 'vue'
 import { animateAppearance } from '../docs/.vitepress/theme/appearance.ts'
 import { applyEffects, chosen, effects, followEffects, lightCards } from '../docs/.vitepress/theme/effects.ts'
 import { swingAt } from '../docs/.vitepress/theme/jelly.ts'
+import { Drops } from '../docs/.vitepress/theme/liquid/drops.ts'
 
 const root = document.documentElement
 
@@ -143,6 +144,49 @@ describe('the switch between light and dark', () => {
 
 // What moves by itself may not go on for more than five seconds (WCAG 2.2.2).
 describe('the moving parts come to rest', () => {
+  /** How many seconds it takes, in steps of a frame. */
+  function secondsToRest(drops: Drops): number {
+    let frames = 1
+    while (drops.advance(1 / 60) && frames < 600) frames++
+    return frames / 60
+  }
+
+  it('in their places after the page has scrolled', () => {
+    const drops = new Drops()
+    const places = drops.toArray()
+    drops.slosh(2)
+    expect(drops.advance(1 / 60)).toBe(true)
+    expect(drops.toArray()).not.toEqual(places)
+    expect(secondsToRest(drops)).toBeLessThan(5)
+    for (const [index, value] of drops.toArray().entries()) expect(value).toBeCloseTo(places[index]!, 2)
+  })
+
+  // The places are random, so many of them.
+  it('in other places after every burst, and never leave the canvas', () => {
+    const drops = new Drops()
+    for (let round = 0; round < 40; round++) {
+      const places = drops.toArray()
+      drops.burst()
+      let frames = 0
+      while (drops.advance(1 / 60)) {
+        frames++
+        const values = drops.toArray()
+        for (let i = 0; i < values.length; i += 3)
+          expect(Math.max(Math.abs(values[i]!), Math.abs(values[i + 1]!)) + values[i + 2]!).toBeLessThan(0.5)
+      }
+      expect(frames / 60).toBeLessThan(5)
+      expect(drops.toArray()).not.toEqual(places)
+    }
+  })
+
+  it('while the pointer stands still among the drops, and after it has left', () => {
+    const drops = new Drops()
+    drops.point({ x: 0.3, y: 0.1 })
+    expect(secondsToRest(drops)).toBeLessThan(5)
+    drops.point(undefined)
+    expect(secondsToRest(drops)).toBeLessThan(5)
+  })
+
   it('after the page was poked', () => {
     expect(swingAt(0)).toBe(0)
     expect(Math.abs(swingAt(0.08))).toBeGreaterThan(20)

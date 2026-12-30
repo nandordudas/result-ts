@@ -1,5 +1,6 @@
 // The looks that can be swapped while the site is open. To try one, set it in the console: localStorage['fx:theme'] = 'wipe'
 // The styles are in effects.css. Nothing here writes to the storage, so a visitor always gets the defaults.
+import { shallowReactive } from 'vue'
 
 /** Every effect with its variants, the default first. `none` and `plain` turn an effect off. */
 export const effects = {
@@ -10,12 +11,15 @@ export const effects = {
   /** The border of the cards on the home page and in the blog. */
   cards: ['spotlight', 'beam', 'jelly', 'plain'],
   /** What is behind the title of the home page. */
-  hero: ['aurora', 'grid', 'plain'],
+  hero: ['aurora', 'grid', 'liquid', 'plain'],
   /** Hairlines, frames, buttons and the bar at the top. */
   details: ['refined', 'bouncy', 'plain'],
 } as const satisfies Record<string, readonly [string, ...string[]]>
 
 export type Effect = keyof typeof effects
+
+/** The variants in use, for components. It has the defaults until the page asks for the stored ones. */
+export const current = shallowReactive<{ [effect in Effect]?: string }>({})
 
 /** The variant in use: the stored one if there is such a variant, or else the default. */
 export function chosen(effect: Effect): string {
@@ -27,6 +31,7 @@ export function chosen(effect: Effect): string {
 export function applyEffects(): void {
   for (const effect of Object.keys(effects) as Effect[]) {
     const variant = chosen(effect)
+    current[effect] = variant
     if (variant === effects[effect][0]) document.documentElement.removeAttribute(`data-fx-${effect}`)
     else document.documentElement.setAttribute(`data-fx-${effect}`, variant)
   }

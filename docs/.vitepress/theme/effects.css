@@ -406,6 +406,11 @@
   }
 }
 
+/* Glass, so that the drops show through the logo. The blur is in HeroLiquid.vue. */
+:root[data-fx-hero='liquid'] .hero-logo {
+  --hl-tile: 0.5;
+}
+
 /* details */
 :root:not([data-fx-details='plain']) {
   --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 78%, transparent);
