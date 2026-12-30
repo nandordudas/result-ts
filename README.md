@@ -20,7 +20,7 @@ Typed `Result<T, E>` for TypeScript: a function returns either `Ok` with a value
 - Literal types survive without `as const`: in `err({ type: 'NotFound' })` and in the error mappers of `mapErr`, `Result.try`, `fromAsync`, `wrap` and `wrapAsync`.
 - Type helpers: `OkOf<typeof fn>` / `ErrOf<typeof fn>` read the types from a function, a promise or a result; `TagHandlers<E, string>` is one text per variant.
 - `unwrap()` on an `Err` throws with a key as the message (`result-ts:unwrap`) and the error in `cause`. [Readable texts](https://result-ts.dev/guide/messages) for this and the library's other errors are opt-in: English, or your own with `defineMessages`.
-- No runtime dependencies. One ESM file for Node and browsers: 1.73 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
+- No runtime dependencies. One ESM file for Node and browsers: 1.75 kB min+gzip in full, 0.7 kB if you import only `ok` / `err`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/result-flow-dark.svg">
