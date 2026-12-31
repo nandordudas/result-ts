@@ -9,3 +9,5 @@ paths:
 - `jsr.yml` publishes the same tag's TypeScript source to JSR after the same `verify.yml`, once the repository variable `JSR_PUBLISH` is `true`.
 - `release.yml`'s file name is bound to npm's trusted publisher: renaming it breaks publishing.
 - Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). After editing workflows, run `actionlint` and `zizmor .github/workflows` (`mise install` gets both; CI runs them too).
+- No workflow caches the pnpm store. It made installs slower (32 instead of 21 seconds on Windows, 10 instead of 7 on Linux), and every new lockfile added over 500 MB. Measure before bringing it back.
+- `unit-test.yml` installs pnpm, Node and the dependencies with `pnpm/setup`, which is about 20 seconds faster on Windows than `pnpm/action-setup` with `actions/setup-node`. The release workflows still use those two: on Linux it saves next to nothing, and only a release can test them.
