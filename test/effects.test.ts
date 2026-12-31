@@ -287,12 +287,16 @@ describe('the moving parts come to rest', () => {
       const places = drops.toArray()
       drops.burst()
       let frames = 0
+      // One `expect` per burst: one for every drop of every picture takes seconds.
+      let farthest = 0
       while (drops.advance(1 / 60)) {
         frames++
         const values = drops.toArray()
         for (let i = 0; i < values.length; i += 3)
-          expect(Math.max(Math.abs(values[i]!), Math.abs(values[i + 1]!)) + values[i + 2]!).toBeLessThan(0.5)
+          farthest = Math.max(farthest, Math.max(Math.abs(values[i]!), Math.abs(values[i + 1]!)) + values[i + 2]!)
       }
+      expect(farthest).toBeGreaterThan(0)
+      expect(farthest).toBeLessThan(0.5)
       expect(frames / 60).toBeLessThan(5)
       expect(drops.toArray()).not.toEqual(places)
     }
