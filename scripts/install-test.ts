@@ -80,9 +80,9 @@ async function withRetry<T>(label: string, attempt: () => T): Promise<T> {
     try {
       return attempt()
     } catch (error) {
-      if (i === 20) throw error
-      console.log(`  ${label}: not available yet, retrying (${i}/20)`)
-      await sleep(30_000)
+      if (i === 60) throw error
+      console.log(`  ${label}: not available yet, retrying (${i}/60)`)
+      await sleep(10_000)
     }
   }
 }
@@ -102,14 +102,15 @@ function verifyProvenance(dir: string): void {
 async function check(pm: 'npm' | 'pnpm'): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), `result-ts-install-${pm}-`))
   try {
-    console.log(`▶ ${pm}: ${spec} in ${dir}`)
+    console.log(`▶ ${pm}: ${spec} on Node ${process.versions.node} in ${dir}`)
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'install-test', private: true, type: 'module' }))
     writeFileSync(join(dir, 'esm.mjs'), esm)
     writeFileSync(join(dir, 'cjs.cjs'), cjs)
     writeFileSync(join(dir, 'consumer.ts'), consumer)
     writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig))
 
-    const add = pm === 'npm' ? ['install', '--no-audit', '--no-fund'] : ['add']
+    // --prefer-online: npm keeps the list of versions for five minutes, and every retry would read the old one.
+    const add = pm === 'npm' ? ['install', '--no-audit', '--no-fund', '--prefer-online'] : ['add']
     await withRetry(pm, () => run(dir, pm, [...add, spec]))
     // Before TypeScript is there too: npm only counts attestations, it does not say whose they are.
     if (pm === 'npm' && !tarball) verifyProvenance(dir)
