@@ -123,7 +123,16 @@ async function main(): Promise<void> {
     process.kill(-server.pid!) // the group: pnpm and the server it has started
     chrome.kill()
     await once(chrome, 'exit')
+    removeProfile(profile)
+  }
+}
+
+/** Chrome's child processes may still write there. A folder left behind says nothing about the pages. */
+function removeProfile(profile: string): void {
+  try {
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
+  } catch (error) {
+    console.warn(`Could not delete ${profile}:`, error)
   }
 }
 
