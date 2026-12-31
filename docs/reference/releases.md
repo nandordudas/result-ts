@@ -61,6 +61,8 @@ When you upgrade: code that relied on the `false` branch of `isTagged` with such
 
 Visitors of the documentation can choose its effects and fonts, in the menu of the version.
 
+1.10.4 fixes a rest of the first case: a [text function](/guide/messages) that returns what cannot become a string, such as a symbol, no longer replaces the `UnwrapError` with a `TypeError`. The error shows its key. The types forbid such a function, so only code without types could be affected.
+
 ## 1.9
 
 New:
