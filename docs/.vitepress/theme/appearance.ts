@@ -11,8 +11,8 @@ type Spread = { x: number; y: number; reach: number }
 /** The handler for VitePress's switch (`toggle-appearance`). */
 export function animateAppearance(isDark: Ref<boolean>): (event: Event) => void {
   let latest: ViewTransition | undefined
-  /** Loaded with the first liquid switch. */
-  let wave: Wave | undefined
+  /** Loaded with the first liquid switch. The promise, so that a second one before it is there shares the canvas. */
+  let loading: Promise<Wave | undefined> | undefined
 
   const flip = async () => {
     isDark.value = !isDark.value
@@ -41,8 +41,14 @@ export function animateAppearance(isDark: Ref<boolean>): (event: Event) => void 
     })
   }
 
+  const sharedWave = async () => {
+    const wave = await (loading ??= loadWave())
+    if (!wave) loading = undefined // the next switch tries again
+    return wave
+  }
+
   const pour = async (from: Spread) => {
-    wave ??= await loadWave()
+    const wave = await sharedWave()
     wave?.hide()
     await wave?.prepare()
     spread(wave ? 'liquid' : 'ripple', from, wave)

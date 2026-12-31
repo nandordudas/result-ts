@@ -17,6 +17,9 @@ import {
 } from '../docs/.vitepress/theme/effects.ts'
 import { swingAt } from '../docs/.vitepress/theme/jelly.ts'
 import { Drops } from '../docs/.vitepress/theme/liquid/drops.ts'
+import { createWave } from '../docs/.vitepress/theme/liquid/wave.ts'
+
+vi.mock('../docs/.vitepress/theme/liquid/wave.ts', { spy: true })
 
 const root = document.documentElement
 
@@ -148,6 +151,32 @@ describe('the switch between light and dark', () => {
     press()
     await vi.waitFor(() => expect(root.dataset.switch).toBe('ripple'))
     expect(isDark.value).toBe(true)
+  })
+
+  describe('with a liquid', () => {
+    const wave = { prepare: () => Promise.resolve(), show: () => {}, pour: () => {}, hide: () => {} }
+
+    beforeEach(() => {
+      localStorage.setItem('fx:theme', 'liquid')
+      vi.mocked(createWave).mockReset().mockReturnValue(wave)
+    })
+
+    afterEach(() => void vi.mocked(createWave).mockReset())
+
+    it('makes one canvas for two switches before it has loaded', async () => {
+      press()
+      press()
+      await vi.waitFor(() => expect(starts).toHaveLength(2))
+      expect(createWave).toHaveBeenCalledOnce()
+    })
+
+    it('tries again after it could not be made', async () => {
+      vi.mocked(createWave).mockReturnValueOnce(undefined)
+      press()
+      await vi.waitFor(() => expect(root.dataset.switch).toBe('ripple'))
+      press()
+      await vi.waitFor(() => expect(root.dataset.switch).toBe('liquid'))
+    })
   })
 
   it('leaves the second of two quick switches alone when the first one ends', async () => {
