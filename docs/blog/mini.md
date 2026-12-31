@@ -1,7 +1,7 @@
 ---
 description: 'Two functions, 0.7 kB: a bundler cannot remove a method that nobody calls. What a Result without methods looks like, what it saves, and why most projects should not switch.'
 author: Nandor Dudas
-date: '2027-02-09'
+date: '2026-12-31'
 cover: /blog/mini.svg
 ---
 
