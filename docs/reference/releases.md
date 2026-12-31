@@ -15,6 +15,7 @@ npm install @nandordudas/result-ts@latest
 
 | Added                                                                                                                   | Since |
 | ----------------------------------------------------------------------------------------------------------------------- | ----- |
+| [`@nandordudas/result-ts/mini`](/guide/mini): plain results with standalone functions                                   | 1.11  |
 | [Unions of results](./api#unions) in `catchTag`, `all`, `fromJSON`, `assertOk` and `assertErr`                          | 1.10  |
 | [`gen(this, body)`](/guide/generators#this), also for `genAsync`                                                        | 1.9   |
 | [`ResultPromise.expect`](./api#resultpromise)                                                                           | 1.8   |
@@ -28,6 +29,14 @@ npm install @nandordudas/result-ts@latest
 | Standalone `gen`, `genAsync`, `all`, `tryCatch`, `fromAsync`, `wrap`, `wrapAsync`, `isResult`, `fromJSON`               | 1.2   |
 | [Agent skill](/guide/agent-skill) in the npm package                                                                    | 1.1   |
 | Everything else in the [API](./api)                                                                                     | 1.0   |
+
+## 1.11
+
+New:
+
+- [`@nandordudas/result-ts/mini`](/guide/mini), an entry for results as plain objects. Its helpers are functions instead of methods, so a bundler keeps only those you import: `{ ok, err }` is 0.1 kB instead of 0.7 kB. Its results survive `structuredClone` and JSON, and `fromJSON` turns them into full ones.
+
+The main entry has not changed, and it stays the one to use by default.
 
 ## 1.10
 
