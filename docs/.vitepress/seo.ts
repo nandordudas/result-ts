@@ -31,7 +31,7 @@ type Page = Pick<TransformContext, 'title' | 'description'> & {
 /** The `<head>` tags that differ from page to page. The preview image is added by `writePreviewImages`. */
 export function pageHead({ pageData, title, description }: Page, site: string): HeadConfig[] {
   const { relativePath } = pageData
-  const url = `${site}/${relativePath.replace(/(?:^index)?\.md$/, '')}`
+  const url = `${site}/${relativePath.replace(/(^|\/)index\.md$|\.md$/, '$1')}`
   const head: HeadConfig[] = [
     ['link', { rel: 'canonical', href: url }],
     ['meta', { property: 'og:url', content: url }],
@@ -90,7 +90,8 @@ function homeData(url: string, description: string): object[] {
 function articleData({ pageData, description }: Page, url: string, site: string): object[] {
   const { title: headline, relativePath, lastUpdated } = pageData
   const { post } = pageData.frontmatter as { post?: Post }
-  const section = sections[relativePath.split('/', 1)[0]!]
+  // The index of a section is the section: it would be there twice.
+  const section = relativePath.endsWith('/index.md') ? undefined : sections[relativePath.split('/', 1)[0]!]
   const crumbs = [
     { name: 'result-ts', item: `${site}/` },
     ...(section ? [{ name: section.name, item: site + section.link }] : []),

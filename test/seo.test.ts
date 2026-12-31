@@ -18,6 +18,8 @@ describe('page head', () => {
   it.each([
     ['index.md', `${site}/`],
     ['guide/why.md', `${site}/guide/why`],
+    ['blog/index.md', `${site}/blog/`],
+    ['guide/reindex.md', `${site}/guide/reindex`],
   ])('%s has the canonical URL %s', (path, href) => {
     expect(headOf(path).head).toContainEqual(['link', { rel: 'canonical', href }])
   })
@@ -29,6 +31,13 @@ describe('page head', () => {
       { position: 1, item: `${site}/` },
       { position: 2, name: 'Guide' },
       { position: 3, item: `${site}/guide/why` },
+    ])
+  })
+
+  it('names the index of a section once in its breadcrumbs', () => {
+    expect(headOf('blog/index.md', 'Blog').graph[1]!.itemListElement).toMatchObject([
+      { position: 1, item: `${site}/` },
+      { position: 2, name: 'Blog', item: `${site}/blog/` },
     ])
   })
 
