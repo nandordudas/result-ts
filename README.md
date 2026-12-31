@@ -100,7 +100,7 @@ A bundler keeps only what you import:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/charts/sizes-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/public/charts/sizes-light.svg">
-  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.4 kB." src="./docs/public/charts/sizes-light.svg" width="720">
+  <img alt="Bundle size by import: ok and err 0.7 kB, with gen 0.8 kB, ok and ResultPromise 0.9 kB, the whole Result namespace 1.5 kB." src="./docs/public/charts/sizes-light.svg" width="720">
 </picture>
 
 ## Agent skill
