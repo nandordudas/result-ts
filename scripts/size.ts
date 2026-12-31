@@ -14,13 +14,14 @@ const budgets = {
   // 1.9.0: gen and genAsync take the `this` of their body (+~27 B; +~13 B minified).
   // 1.10.3: a text function that throws no longer hides the error (+7 B; +6 B minified, within its budget).
   // 1.10.3: every attempt of rollbackOnErr starts clean (+3 B; +14 B minified).
-  'dist/result.js': 2_480, // gzip bytes
+  // 1.10.4: nor does one that returns what cannot become a string, such as a symbol (+8 B; +9 B minified).
+  'dist/result.js': 2_488, // gzip bytes
   // 1.2.0: ResultPromise + taggedBy (+~200 B), and the complexity lint rule splitting all() (+~10 B).
   // 1.3.0: hardening for untrusted input: own-key checks in all(record), matchTag and isResultJSON,
   // `this` forwarding in wrap, a never-throwing default mapper, quoted tags in errors (+~60 B).
   // 1.3.x: ResultPromise.inspect / inspectErr await async callbacks (no unhandled rejection), own `ok` in isResultJSON (+~30 B).
-  // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above. 1.5.0, 1.6.0, 1.9.0 and 1.10.3: see above.
-  'dist/result.min.js': 1_790,
+  // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above. 1.5.0, 1.6.0, 1.9.0, 1.10.3 and 1.10.4: see above.
+  'dist/result.min.js': 1_799,
 } as const
 
 /** Bytes as kB with two decimals. */

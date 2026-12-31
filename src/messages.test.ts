@@ -246,6 +246,15 @@ describe('a text function that throws', () => {
   })
 })
 
+it.each([
+  { name: 'a symbol', value: Symbol('x') },
+  { name: 'an object without a prototype', value: Object.create(null) },
+])('shows the key when a text function returns $name, which cannot become a string', ({ value }) => {
+  setMessages({ unwrap: () => value as never })
+
+  expect(() => err('real').unwrap()).toThrow(new UnwrapError('result-ts:unwrap', { cause: 'real' }))
+})
+
 describe('the matchTag text', () => {
   const unhandled = (tag: PropertyKey) => () => matchTag({ type: tag } as never, {})
 

@@ -37,9 +37,12 @@ export function setMessages(messages: Partial<Messages>): void {
   globals[SHARED] = { ...messages }
 }
 
-/** `text` with the tag in it. What a function returns is final: a `{tag}` in it may come from the tag itself. */
+/**
+ * `text` with the tag in it. What a function returns is final: a `{tag}` in it may come from the tag itself. It becomes a
+ * string here, where `textFor` catches what cannot, such as a symbol.
+ */
 const filled = (text: Messages[keyof Messages] | undefined, tag: string): string | undefined =>
-  typeof text === 'function' ? text(tag) : text?.replaceAll('{tag}', () => tag)
+  typeof text === 'function' ? `${text(tag) || ''}` : text?.replaceAll('{tag}', () => tag)
 
 /**
  * The message of an error: the text set for `key`, or else the key, in the `namespace:key` form of i18n libraries.
