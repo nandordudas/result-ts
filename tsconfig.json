@@ -18,6 +18,7 @@
     // Examples, benchmarks and docs import the package by name, as users do; resolve it to the source.
     "paths": {
       "@nandordudas/result-ts": ["./src/result.ts"],
+      "@nandordudas/result-ts/mini": ["./src/mini.ts"],
       "@nandordudas/result-ts/messages": ["./src/messages.ts"]
     }
   },

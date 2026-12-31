@@ -28,7 +28,10 @@ describe.skipIf(!existsSync(join(root, 'dist/result.d.ts')))('the published decl
       const source = await readFile(join(root, 'src', file), 'utf8')
       await writeFile(
         join(project, file),
-        source.replaceAll(/'\.\/(?:result|(messages))\.ts'/g, (_, sub?: string) => `'${name}${sub ? `/${sub}` : ''}'`),
+        source.replaceAll(
+          /'\.\/(?:result|(messages|mini))\.ts'/g,
+          (_, sub?: string) => `'${name}${sub ? `/${sub}` : ''}'`,
+        ),
       )
     }
 

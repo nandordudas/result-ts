@@ -39,6 +39,10 @@
       "types": "./dist/result.d.ts",
       "default": "./dist/result.js"
     },
+    "./mini": {
+      "types": "./dist/mini.d.ts",
+      "default": "./dist/mini.js"
+    },
     "./messages": {
       "types": "./dist/messages.d.ts",
       "default": "./dist/messages.js"

@@ -33,6 +33,7 @@ import type {
   WithoutTag,
 } from '@nandordudas/result-ts'
 import { defineMessages } from '@nandordudas/result-ts/messages'
+import { map, use } from '@nandordudas/result-ts/mini' // and the others listed below
 ```
 
 Every member of the `Result` namespace is also a standalone export (`Result.gen` is `gen`, `Result.try` is `tryCatch`). Both forms are the same functions; standalone imports let a bundler drop what you do not use.
@@ -166,6 +167,22 @@ The errors the library throws show a key, such as `result-ts:unwrap`, until you 
 | `Messages` (type)          | **Since 1.4.** One text per [error key](/guide/messages#keys). A text is a string or a function that returns one. Only `matchTag` receives something: the tag, or `{tag}` in a string.                          |
 | `defineMessages(messages)` | **Since 1.5**, from `@nandordudas/result-ts/messages`. Returns the set it is given. A missing or empty text or a misspelled key is a compile error; at runtime a `TypeError` names the missing and empty texts. |
 | `unwrap`, `unwrapErr`, …   | from `@nandordudas/result-ts/messages`: the English texts, one export per key. `setMessages(await import('@nandordudas/result-ts/messages'))` turns them on.                                                    |
+
+## Mini
+
+**Since 1.11**, from `@nandordudas/result-ts/mini`. Results are plain objects and every helper is a function. [The mini entry](/guide/mini) says when to use it and what it leaves out.
+
+| Export                                                          | Description                                                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `ok(value?)`, `err(error)`                                      | **Since 1.11.** `{ ok: true, value }` and `{ ok: false, error }`; literal error types are kept      |
+| `map(r, f)`, `mapErr(r, f)`, `andThen(r, f)`                    | **Since 1.11.** transform the value, transform the error, chain a step that can fail                |
+| `unwrapOr(r, fallback)`                                         | **Since 1.11.** the value, or the fallback                                                          |
+| `all(results)`                                                  | **Since 1.11.** all values of an array or a tuple, or the first `Err`                               |
+| `tryCatch(f, onThrow)`, `fromAsync(f, onThrow)`                 | **Since 1.11.** wrap code that throws or rejects; `onThrow` is required                             |
+| `matchTag(error, handlers)`                                     | **Since 1.11.** exhaustive over `error.type`, as in the main entry                                  |
+| `gen(body)`, `genAsync(body)`, `use(r)`                         | **Since 1.11.** do-notation: `yield* use(r)` instead of `yield* r`                                  |
+| `Result<T, E = Error>`, `Ok<T>`, `Err<E>` (types)               | **Since 1.11.** the plain objects; `Result<T, E>` has the shape of `ResultJSON<T, E>`               |
+| `AsyncResult<T, E>`, `AnyResult`, `OkOf<R>`, `ErrOf<R>` (types) | **Since 1.11.** as in the main entry; `OkOf` and `ErrOf` take a result, not a promise or a function |
 
 ## Types
 

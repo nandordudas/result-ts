@@ -3,7 +3,7 @@
   "name": "@nandordudas/result-ts",
   "version": "1.10.4",
   "license": "MIT",
-  "exports": { ".": "./src/result.ts", "./messages": "./src/messages.ts" },
+  "exports": { ".": "./src/result.ts", "./mini": "./src/mini.ts", "./messages": "./src/messages.ts" },
   "publish": {
     "include": ["src/**/*.ts", "README.md", "LICENSE"],
     "exclude": ["src/**/*.test.ts", "src/**/*.type-test.ts"]

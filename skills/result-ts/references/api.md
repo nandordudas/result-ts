@@ -102,6 +102,15 @@ The library's own errors show a key, with the payload in `cause`: `result-ts:unw
 
 `const { isTagged, matchTag, catchTag } = taggedBy('_tag')`: the tag helpers for unions discriminated by another field. `catchTag(result, tag, f)` is a function. Types: `TagOf<E, '_tag'>`, `ByTag<E, K, '_tag'>`, `WithoutTag<E, K, '_tag'>`.
 
+## Mini entry (since 1.11)
+
+`@nandordudas/result-ts/mini`: results as plain objects (`{ ok: true, value }` / `{ ok: false, error }`) with functions instead of methods. Use it only where the project already does, or when bundle size or plain, cloneable results matter; otherwise use the main entry.
+
+- Functions: `ok(value?)`, `err(error)`, `map(r, f)`, `mapErr(r, f)`, `andThen(r, f)`, `unwrapOr(r, x)`, `all(array)`, `tryCatch(f, onThrow)`, `fromAsync(f, onThrow)` (`onThrow` is required), `matchTag(e, handlers)`, `gen(body)`, `genAsync(body)`, `use(r)`.
+- Write `yield* use(r)` in `gen` and `genAsync`: `yield* r` does not work on a plain object.
+- Types: `Result<T, E = Error>`, `Ok<T>`, `Err<E>`, `AsyncResult`, `AnyResult`, `OkOf<R>`, `ErrOf<R>`.
+- A full result can be passed to every mini function. A mini result needs `fromJSON(r)` before full code takes it. `isResult`, `instanceof` and `setMessages` do not know mini.
+
 ## Types
 
 `Result<T, E = Error>`, `AsyncResult<T, E = Error>` (`Promise<Result<T, E>>`), `ResultJSON<T, E>`, `OkOf<X>` / `ErrOf<X>` (X = result, promise or function), `TagOf<E, Key = 'type'>`, `ByTag<E, K, Key = 'type'>`, `WithoutTag<E, K, Key = 'type'>` (what `catchTag` leaves), `TagHandlers<E, R = unknown, Key = 'type'>` (one handler per tag, for a table outside the `matchTag` call), `AnyResult` (`Result<unknown, unknown>`, a constraint), `TaggedBy<Key>` (what `taggedBy(key)` returns).

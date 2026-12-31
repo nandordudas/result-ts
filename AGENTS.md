@@ -1,26 +1,27 @@
 # AGENTS.md
 
-`@nandordudas/result-ts`: a typed `Result<T, E>` library. The library is in `src/`: `types.ts`, `core.ts` (`Ok` / `Err`, what both sides share), `sync.ts`, `async.ts`, `result.ts`, which lists the public API, and the `/messages` entry: `messages.ts` with the English `texts.ts`. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
+`@nandordudas/result-ts`: a typed `Result<T, E>` library. The library is in `src/`: `types.ts`, `core.ts` (`Ok` / `Err`, what both sides share), `sync.ts`, `async.ts`, `result.ts`, which lists the public API, the `/messages` entry: `messages.ts` with the English `texts.ts`, and the `/mini` entry: `mini.ts`, plain-object results with functions instead of methods. Everything else is tests, examples, tooling or docs. Scripts live in `package.json`; the public API is listed in `docs/reference/api.md`, the design rules in `docs/guide/`.
 
 ## Done means
 
 `pnpm check` passes: lint (`oxfmt --check` + `oxlint`), typecheck, build with size budget, tests with **100% coverage** of the library files in `src/`. Run `pnpm lint:fix` before checking. `.githooks/` runs lint and spell check before a commit, checks its message, and runs `pnpm check` before a push; `pnpm install` enables them. Every change to the library needs tests that keep coverage at 100%:
 
-- Runtime: the test file next to the source file (`src/core.test.ts`, `sync`, `async`, `messages`). `src/result.test.ts` is about the package as a whole: its exports, a second copy of it, older runtimes.
+- Runtime: the test file next to the source file (`src/core.test.ts`, `sync`, `async`, `messages`, `mini`). `src/result.test.ts` is about the package as a whole: its exports, a second copy of it, older runtimes.
 - Laws: `src/result.property.test.ts` (fast-check). A new combinator gets one.
 - Compile time: `src/result.type-test.ts`, checked by `tsc`. `test/consumer.test.ts` compiles it again from another project against `dist/`, on TypeScript 5.8 and 7.
 
-Tests use the public API only (`./result.ts`, `./messages.ts`), so they survive a refactoring. They run in random order and never wait for real time. One rule, one test: a rule that holds for many methods is a table, a law that holds for all values is a property.
+Tests use the public API only (`./result.ts`, `./messages.ts`, `./mini.ts`), so they survive a refactoring. They run in random order and never wait for real time. One rule, one test: a rule that holds for many methods is a table, a law that holds for all values is a property.
 
 ## Library invariants
 
-- **`result.ts` is the only public entry** besides `/messages`, and names every export: `core.ts` also exports internals, so never `export *` from it. Imports go one way, `core` ← `sync` / `async` ← `result`; lint rules keep `core.ts` and `sync.ts` from importing async code and forbid cycles. A helper that returns a promise goes in `async.ts`. The build still puts everything in one `dist/result.js`.
+- **`result.ts` is the only public entry** besides `/messages` and `/mini`, and names every export: `core.ts` also exports internals, so never `export *` from it. Imports go one way, `core` ← `sync` / `async` ← `result`; lint rules keep `core.ts` and `sync.ts` from importing async code and forbid cycles. A helper that returns a promise goes in `async.ts`. The build still puts everything in one `dist/result.js`.
 - **A type that a public signature mentions by name is exported from `result.ts`**, or projects that emit declarations fail with TS2883 or TS4023 (`test/consumer.test.ts`). Types live in `types.ts`, except the classes, an interface next to the function that returns it (`TaggedBy`), and `Result`: a type and a value can share an exported name only within one file, so it is declared in `result.ts` beside the namespace.
 - **Expected failure → `Err`, defect → `throw`.** `gen`, `genAsync` and the combinators never catch exceptions. Keep it that way.
 - **`Ok` and `Err` implement `ResultApi` with identical method signatures.** That is what lets methods be called on the `Ok | Err` union without narrowing. Change both classes together and never give one a narrower return type.
 - **Erasable syntax only** (`erasableSyntaxOnly`): no parameter properties, enums or namespaces. Node runs the sources directly with type stripping, and imports keep the real `.ts` extension.
 - **Browser-safe output**: no Node built-ins or globals in the library files. `tsconfig.build.json` sets `types: []` so a Node-only API fails the build, and `test/dist.test.ts` scans the bundle.
 - **`Symbol.for('result-ts.Result@1')` joins the copies of the package**: it is the brand that makes `instanceof` work across duplicate installs, and the key on `globalThis` under which they share the error texts. Bump the `@1` only together with a breaking major version.
+- **`mini.ts` imports only types from the library**, so that `dist/mini.js` stays one small file. Its results are plain objects without the brand, its errors show an inline key (`setMessages` does not reach them), and its functions accept full results. The brand, `ResultApi` and `textFor` rules here are about the main entry. A fix to `gen`, `genAsync` or `matchTag` usually belongs in both.
 - **Every `Result` namespace member is also a standalone export** (bundlers cannot drop unused members of an object). A new helper gets both.
 - **Every export has `@since x.y`**, on each overload, and so does a member that is younger than its class. The API reference repeats every version after 1.0 (`test/since.test.ts`). For the whole order of work, deprecating included, follow the `public-api` skill.
 - **Errors show a key, texts are opt-in.** Throw with `textFor('key')` and the unexpected payload in `cause`, never with a text inline. The English texts are in `src/texts.ts`, one named export per key, and only the `/messages` entry may import them: `test/dist.test.ts` checks that `dist/result.js` has none. A new error needs its text there, its key in `messages.ts` (the types insist) and a row in `docs/guide/messages.md` (`test/docs-messages.test.ts` insists). `dist/messages.js` is a separate build. The one inline text is in `defineMessages`: it reports that texts are missing, so it cannot rely on one.

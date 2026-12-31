@@ -22,6 +22,8 @@ const budgets = {
   // 1.3.x: ResultPromise.inspect / inspectErr await async callbacks (no unhandled rejection), own `ok` in isResultJSON (+~30 B).
   // 1.4.0: setMessages, see above. 1.4.3: isResultJSON, see above. 1.5.0, 1.6.0, 1.9.0, 1.10.3 and 1.10.4: see above.
   'dist/result.min.js': 1_799,
+  // 1.11.0: the /mini entry.
+  'dist/mini.js': 619,
 } as const
 
 /** Bytes as kB with two decimals. */

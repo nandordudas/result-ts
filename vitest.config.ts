@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config'
 
 const sources: Record<string, string> = {
   '@nandordudas/result-ts': './src/result.ts',
+  '@nandordudas/result-ts/mini': './src/mini.ts',
   '@nandordudas/result-ts/messages': './src/messages.ts',
 }
 

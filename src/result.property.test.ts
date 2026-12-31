@@ -3,6 +3,7 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 
+import * as mini from './mini.ts'
 import type { Result } from './result.ts'
 import {
   all,
@@ -285,6 +286,30 @@ describe('any chain of methods', () => {
         await expect(outcomeOf(logged => run(lift(Promise.resolve(build(start))), logged), f)).resolves.toStrictEqual(
           expected,
         )
+      }),
+    )
+  })
+})
+
+describe('the functions of /mini', () => {
+  it('give the plain form of what the main entry gives, for plain and for full results', () => {
+    fc.assert(
+      fc.property(fc.record({ full: result, list: results, f: transform, next: step, fallback: payload }), input => {
+        const { full, list, f, next, fallback } = input
+        const plainStep = (value: unknown) => next(value).toJSON()
+        for (const r of [full, full.toJSON()]) {
+          expect({ ...mini.map(r, f) }).toStrictEqual({ ...full.map(f).toJSON() })
+          expect({ ...mini.mapErr(r, f) }).toStrictEqual({ ...full.mapErr(f).toJSON() })
+          expect({ ...mini.andThen(r, plainStep) }).toStrictEqual({ ...full.andThen(next).toJSON() })
+          expect(mini.unwrapOr(r, fallback)).toBe(full.unwrapOr(fallback))
+        }
+        expect(mini.all(list.map(r => r.toJSON()))).toStrictEqual(all(list).toJSON())
+        const viaGen = mini.gen(function* () {
+          const values: unknown[] = []
+          for (const r of list) values.push(yield* mini.use(r.toJSON()))
+          return mini.ok(values)
+        })
+        expect(viaGen).toStrictEqual(all(list).toJSON())
       }),
     )
   })

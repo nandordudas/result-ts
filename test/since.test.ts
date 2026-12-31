@@ -7,7 +7,7 @@ import ts from 'typescript-5.8'
 import { describe, expect, it } from 'vitest'
 
 const path = (file: string) => fileURLToPath(new URL(`../${file}`, import.meta.url))
-const entries = [path('src/result.ts'), path('src/messages.ts')]
+const entries = [path('src/result.ts'), path('src/messages.ts'), path('src/mini.ts')]
 const program = ts.createProgram(entries, {
   strict: true,
   target: ts.ScriptTarget.ESNext,
@@ -34,7 +34,8 @@ function exportsOf(file: string) {
 }
 
 const main = exportsOf(entries[0]!)
-const all = [...main, ...exportsOf(entries[1]!)]
+const mini = exportsOf(entries[2]!)
+const all = [...main, ...exportsOf(entries[1]!), ...mini]
 
 /** Members inherit the version of their class or interface; only a later one is written down. */
 const members = main
@@ -74,7 +75,7 @@ describe('@since', () => {
   })
 
   it('agrees with docs/reference/api.md, where 1.0 is the default', () => {
-    const later = claims([...main, ...members], 'since').filter(({ text }) => versionOf(text) !== '1.0')
+    const later = claims([...main, ...members, ...mini], 'since').filter(({ text }) => versionOf(text) !== '1.0')
     expect(later.map(({ name }) => name)).toContain('expect') // a member: the list is not only exports
     expect(later.filter(({ name, text }) => !isDocumented(name, `since ${versionOf(text)}`))).toStrictEqual([])
   })

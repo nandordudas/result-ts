@@ -29,6 +29,10 @@ export default defineConfig({
       source: { entry: { messages: './src/messages.ts' } },
     },
     {
+      // Results as plain objects. It shares only types with result.js, so its build is a single file too.
+      source: { entry: { mini: './src/mini.ts' } },
+    },
+    {
       source: { entry: { result: './src/result.ts' } },
       // Fully minified file for CDNs / <script type="module"> without a bundler.
       output: {

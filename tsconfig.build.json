@@ -14,5 +14,5 @@
     "lib": ["esnext"],
     "types": []
   },
-  "include": ["src/result.ts", "src/messages.ts"]
+  "include": ["src/result.ts", "src/mini.ts", "src/messages.ts"]
 }

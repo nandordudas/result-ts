@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import * as messages from '../src/messages.ts'
+import * as mini from '../src/mini.ts'
 import * as library from '../src/result.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -14,7 +15,7 @@ describe.each(['docs/reference/api.md', skill])('%s', path => {
     const page = read(path)
     // At the start of a code span: `all(results)`, `Result.all(results)`, `class ResultPromise<T, E>`.
     const isNamed = (name: string) => new RegExp(`\`(?:class |Result\\.)?${name}\\b`).test(page)
-    const names = [...Object.keys(library), 'defineMessages']
+    const names = [...Object.keys(library), ...Object.keys(mini), 'defineMessages']
     expect(names.filter(name => !isNamed(name))).toStrictEqual([])
   })
 })

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 
 import type * as Lib from '@nandordudas/result-ts'
 import type * as Messages from '@nandordudas/result-ts/messages'
+import type * as Mini from '@nandordudas/result-ts/mini'
 import { describe, expect, it } from 'vitest'
 
 // Specifiers go through a variable so typechecking does not need dist/ to exist (fresh clone);
@@ -62,8 +63,15 @@ describe.skipIf(!built)('dist', () => {
     expect(() => min.err('x').unwrap()).toThrow('result-ts:unwrap')
   })
 
+  it('mini.js is a single file without the classes, and its results become full ones', async () => {
+    const { err } = (await import('@nandordudas/result-ts/mini' as string)) as typeof Mini
+    const { Err, fromJSON } = await load('@nandordudas/result-ts')
+    expect(readFileSync(new URL('../dist/mini.js', import.meta.url), 'utf8')).not.toMatch(/^import\b|\bclass\b/m)
+    expect(fromJSON(err('e'))).toBeInstanceOf(Err)
+  })
+
   it('is browser-safe: no Node built-ins or globals in the output', () => {
-    for (const file of ['../dist/result.js', '../dist/result.min.js', '../dist/messages.js']) {
+    for (const file of ['../dist/result.js', '../dist/result.min.js', '../dist/mini.js', '../dist/messages.js']) {
       const code = readFileSync(new URL(file, import.meta.url), 'utf8')
       expect(code, file).not.toMatch(/\bnode:|\brequire\(|\bprocess\.|\bBuffer\b|__dirname/)
     }

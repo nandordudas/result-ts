@@ -1,9 +1,10 @@
-// The package as a whole: what its two entries export, the Result namespace, and how it behaves
+// The package as a whole: what its entries export, the Result namespace, and how it behaves
 // when loaded: no global changes, several copies side by side, and older runtimes.
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { raise } from '../test/throwing.ts'
 import * as messagesEntry from './messages.ts'
+import * as miniEntry from './mini.ts'
 import * as mainEntry from './result.ts'
 import {
   all,
@@ -50,6 +51,11 @@ describe('the package entries', () => {
       entry: 'the /messages entry',
       module: messagesEntry,
       names: 'assertErr assertOk defineMessages fromJSON gen matchTag nonError rollbackOnErr unwrap unwrapErr',
+    },
+    {
+      entry: 'the /mini entry',
+      module: miniEntry,
+      names: 'all andThen err fromAsync gen genAsync map mapErr matchTag ok tryCatch unwrapOr use',
     },
   ])('$entry exports exactly its public names', ({ module, names }) => {
     expect(Object.keys(module).toSorted()).toStrictEqual(names.split(' '))
