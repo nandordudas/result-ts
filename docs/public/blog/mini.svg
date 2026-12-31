@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="glow" cx=".85" cy=".3" r=".7">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#1b1b1f"/>
+  <rect width="1200" height="480" fill="url(#glow)"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="600" text-anchor="middle">
+    <rect x="90" y="70" width="420" height="270" rx="16" fill="#27272a" stroke="#71717a" stroke-width="3"/>
+    <text x="300" y="125" font-size="30" fill="#d4d4d8">Ok</text>
+    <text x="300" y="180" font-size="24" fill="#98989f">map  andThen  match</text>
+    <text x="300" y="225" font-size="24" fill="#98989f">unwrap  toJSON  …</text>
+    <text x="300" y="300" font-size="30" fill="#d4d4d8">value</text>
+    <text x="300" y="410" font-size="44" fill="#d4d4d8">0.7 kB</text>
+    <path d="M545 205H685M669 194L685 205L669 216" stroke="#10b981" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="720" y="150" width="390" height="110" rx="16" fill="#0f2a21" stroke="#10b981" stroke-width="3"/>
+    <text x="915" y="214" font-size="26" fill="#a7f3d0">{ ok: true, value }</text>
+    <text x="915" y="410" font-size="44" fill="#a7f3d0">0.1 kB</text>
+  </g>
+</svg>
