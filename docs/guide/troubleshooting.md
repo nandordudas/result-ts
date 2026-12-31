@@ -113,4 +113,6 @@ The library threw it. The key names the call, and `cause` holds the unexpected e
 setMessages(await import('@nandordudas/result-ts/messages'))
 ```
 
+Errors of [the mini entry](./mini) always show their key.
+
 If `result-ts:unwrap` is in the log of a database driver although nobody called `unwrap()`, it is [`rollbackOnErr`](/reference/api#rollbackonerr) rolling a transaction back. More in [Error messages](./messages#keys).

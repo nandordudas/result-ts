@@ -107,6 +107,7 @@ setMessages({ ...english, matchTag: tag => `matchTag: no handler for ${tag.slice
 ## Where they apply {#scope}
 
 - To every copy of the package on the page or in the process (from 1.5 on), however often it is bundled or installed. Set them in the application, never in a library.
+- Not to [the mini entry](./mini): its two errors, `result-ts:matchTag` and `result-ts:gen`, always show their key.
 - A worker is a world of its own: call `setMessages` there too.
 
 ## Texts for your users {#users}

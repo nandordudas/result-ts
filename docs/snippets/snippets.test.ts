@@ -86,4 +86,15 @@ describe('docs snippets', () => {
       translated: 'result-ts:unwrap',
     })
   })
+
+  it('mini: the plain results are what the comments promise', async () => {
+    const { answer, copy, doubled, range, readPort, shown, withMethods } = await import('./mini.ts')
+    expect(shown).toBe('http://localhost:8080')
+    expect(readPort('{')).toEqual({ ok: false, error: { type: 'NotJson' } })
+    expect(range).toEqual({ ok: false, error: { type: 'NotAPort', value: 'http' } })
+    expect(withMethods.unwrapErr()).toBe('NotAPort')
+    expect(doubled).toEqual({ ok: true, value: 42 })
+    expect(copy).toEqual(range)
+    expect(answer).toBe(-1)
+  })
 })

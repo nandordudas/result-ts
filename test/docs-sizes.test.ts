@@ -14,6 +14,7 @@ describe.skipIf(!built)('the size of', () => {
     { file: 'result.min.js', page: 'docs/index.md', stated: /([\d.]+) kB min\+gzip/ },
     { file: 'result.min.js', page: 'docs/reference/performance.md', stated: /`dist\/result\.min\.js` *\| ([\d.]+) kB/ },
     { file: 'result.js', page: 'docs/reference/performance.md', stated: /`dist\/result\.js`.*\| ([\d.]+) kB/ },
+    { file: 'mini.js', page: 'docs/reference/performance.md', stated: /`dist\/mini\.js`.*\| ([\d.]+) kB/ },
     {
       file: 'result.min.js',
       page: 'docs/diagrams/result-flow.architecture.json',

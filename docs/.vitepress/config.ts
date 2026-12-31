@@ -201,6 +201,7 @@ function navigation() {
             { text: 'Serialization', link: '/guide/serialization' },
             { text: 'Assertions & guards', link: '/guide/assertions' },
             { text: 'Error messages', link: '/guide/messages' },
+            { text: 'The mini entry', link: '/guide/mini' },
             { text: 'Migrating from try / catch', link: '/guide/migration' },
             { text: 'Troubleshooting', link: '/guide/troubleshooting' },
           ],

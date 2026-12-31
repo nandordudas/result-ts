@@ -63,12 +63,13 @@ Use `Result.gen` for clarity; switch the hottest loops to `andThen` or manual ch
 
 ## Size
 
-| File                             | gzip    |
-| -------------------------------- | ------- |
-| `dist/result.js` (ESM, readable) | 2.43 kB |
-| `dist/result.min.js`             | 1.76 kB |
+| File                                           | gzip    |
+| ---------------------------------------------- | ------- |
+| `dist/result.js` (ESM, readable)               | 2.43 kB |
+| `dist/result.min.js`                           | 1.76 kB |
+| `dist/mini.js` ([mini](/guide/mini), readable) | 0.60 kB |
 
-A size budget in CI fails the build if either grows past its limit.
+A size budget in CI fails the build if one of them grows past its limit.
 
 ### What a bundler keeps
 
@@ -84,3 +85,5 @@ The package is one ESM file with `sideEffects: false`, and every helper is also 
 | `{ ok, Result }` (the whole namespace) | 1.5 kB |
 
 Import `gen`, `all`, `fromAsync` … directly instead of through `Result.` when bundle size matters. One file is also the fastest to load without a bundler: one request, about 0.5 ms to import in Node.
+
+[The mini entry](/guide/mini) goes further: its results have no methods, so `{ ok, err }` is 0.1 kB and everything 0.5 kB.

@@ -41,3 +41,5 @@ So keep `cause` for the log, and copy what the receiver needs into fields of its
 :::
 
 The [worker threads recipe](/recipes/workers) applies this end to end.
+
+If most of your results cross a boundary, [the mini entry](./mini) has results that are plain objects from the start.

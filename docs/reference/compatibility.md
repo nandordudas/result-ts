@@ -22,7 +22,7 @@ Errors are recognized with `instanceof Error` and, where the runtime has it, `Er
 
 ## Package
 
-- ESM only, one file, `sideEffects: false`, no dependencies. The [error texts](/guide/messages) are an entry of their own, `@nandordudas/result-ts/messages`, which the main file never loads.
+- ESM only, one file, `sideEffects: false`, no dependencies. The [error texts](/guide/messages) are an entry of their own, `@nandordudas/result-ts/messages`, which the main file never loads. So is [mini](/guide/mini), `@nandordudas/result-ts/mini`, since 1.11: its results are plain objects, without the brand below.
 - Published from GitHub Actions with npm trusted publishing and provenance: `npm audit signatures` verifies it.
 - Copies of the package work together: `instanceof Ok` / `Err` and `Result.is` recognize each other's results, and `setMessages` reaches all copies that are 1.5 or newer. They meet under `Symbol.for('result-ts.Result@1')`, which changes only with a breaking major. `instanceof UnwrapError` does not work across copies: check [`error.name === 'UnwrapError'`](/guide/assertions#unwraperror).
 
