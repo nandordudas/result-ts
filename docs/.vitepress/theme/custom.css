@@ -25,15 +25,15 @@
   --vp-font-family-mono:
     'Maple Mono', ui-monospace, 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
   --code-features:
-    'calt', 'cv01', 'cv02', 'cv33', 'cv34', 'cv35', 'cv36', 'cv61', 'cv62', 'ss05', 'ss06', 'ss07', 'ss08', 'ss11';
+    'calt', 'cv03', 'cv33', 'cv34', 'cv35', 'cv36', 'cv62', 'ss05', 'ss06', 'ss07', 'ss08', 'ss11', 'zero';
 }
 
 /*
  * Maple Mono ships its ligatures (=>, ===, !==, ?., //, …) in the contextual
  * alternates feature, not `liga`. VitePress resets code to
  * `font-feature-settings: normal`; turn `calt` on explicitly so it survives.
- * The rest picks plainer glyphs: cv01 @ $ & % Q, cv34-cv36 italic k l x, cv61 , ;
- * cv62 ? and cv65 &; ss05 full backslashes, ss07 more >> ligatures, ss11 |= ?= &=.
+ * The rest picks other glyphs: zero has a dot instead of a slash, cv03 an i without its left foot, cv33-cv36
+ * italic i j k l x, cv62 a more open ?; ss05 full backslashes, ss07 more >> ligatures, ss11 |= ?= &=.
  */
 code,
 kbd,
