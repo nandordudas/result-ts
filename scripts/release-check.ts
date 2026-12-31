@@ -7,7 +7,7 @@ const [major = 0, minor = 0, patch = 0] = version.split('.').map(Number)
 
 /** `@since` tags of a version that is newer than this release. */
 const tooNew = readdirSync(new URL('../src', import.meta.url))
-  .filter(file => !file.includes('test'))
+  .filter(file => file.endsWith('.ts') && !file.includes('test'))
   .flatMap(file =>
     [...read(`src/${file}`).matchAll(/@since (\d+)\.(\d+)/g)]
       .filter(([, a, b]) => Number(a) > major || (Number(a) === major && Number(b) > minor))
