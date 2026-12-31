@@ -26,7 +26,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
+          # Restoring 285 MB takes longer than downloading the packages: 32 instead of 21 seconds on Windows.
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run spell
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm pack --out result-ts.tgz
@@ -88,7 +89,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build # test/dist.test.ts imports the built package
       - run: pnpm run test
