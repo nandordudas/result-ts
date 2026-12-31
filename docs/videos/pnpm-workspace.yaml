@@ -2,3 +2,6 @@
 packages: []
 allowBuilds:
   esbuild: false # its binary comes as an optional dependency
+# @remotion/renderer pins a vulnerable ws. Remove once `pnpm audit` is clean without it.
+overrides:
+  'ws@<8.23.4': ^8.23.4
