@@ -19,6 +19,7 @@ describe.skipIf(!built)('the size of', () => {
       page: 'docs/diagrams/result-flow.architecture.json',
       stated: /([\d.]+) kB min\+gzip/,
     },
+    { file: 'result.min.js', page: 'docs/public/diagrams/result-flow.html', stated: /([\d.]+) kB min\+gzip/ },
   ])('$file is up to date in $page: $stated', ({ file, page, stated }) => {
     const size = stated.exec(read(page).toString())?.[1] ?? 'not found'
     const decimals = size.split('.')[1]?.length ?? 0
